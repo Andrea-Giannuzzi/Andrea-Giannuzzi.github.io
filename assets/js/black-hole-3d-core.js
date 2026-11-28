@@ -194,8 +194,10 @@
   // run(params, distance), at each run, after the camera reset: a table of
   // the same hole within 5 % of the new camera distance stays, on screen or
   // in flight, so re-running with only the launch changed traces nothing; the
-  // same hole at another distance goes to the worker, as for a zoom; a new
-  // hole's table is traced on the main thread, during the run's own wait.
+  // same hole at another distance goes to the worker, as for a zoom. A new
+  // hole's table goes to the worker too, instead of holding the page still
+  // for 1.5 s after the run, and until it arrives the stars keep their true
+  // positions: the lensing of the previous hole would be the wrong one.
   // cameraMoved(distance), every frame: past 5 % from the latest table asked
   // for, the worker traces a new one while the old one stays on screen.
   // One request at a time. A camera move waits for the reply in flight. A run
@@ -237,9 +239,9 @@
       });
       worker = next;
     };
-    const ask = (nextRadius, here = false) => {
+    const ask = (nextRadius) => {
       radius = nextRadius;
-      if (here || !worker) { traceHere(); return; }
+      if (!worker) { traceHere(); return; }
       pending = true;
       // Plain numbers only, so the request survives structured cloning.
       worker.postMessage({ params: hole, cameraRadius: radius });
@@ -251,8 +253,11 @@
         if (sameHole && pending && lensingTraceRadius(distance, radius) === null) return;
         if (pending) { worker.terminate(); start(); pending = false; }
         if (sameHole && lensingTraceRadius(distance, shownRadius) === null) { radius = shownRadius; return; }
-        if (!sameHole) hole = { M: params.M, a: params.a, q: params.q };
-        ask(lensingTraceRadius(distance), !sameHole);
+        if (!sameHole) {
+          hole = { M: params.M, a: params.a, q: params.q };
+          if (worker) { shownRadius = null; onTable(null); }
+        }
+        ask(lensingTraceRadius(distance));
       },
       cameraMoved(distance) {
         if (!worker || hole === null || pending) return;
