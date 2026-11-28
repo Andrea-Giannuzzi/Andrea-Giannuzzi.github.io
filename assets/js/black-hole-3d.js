@@ -609,52 +609,57 @@
     // between the disk's inner edge (isco) and this trajectory's start from
     // 5-10% of the ISCO radius down to well under 1%.
     const seedRadius = horizonOuter + (isco - horizonOuter) * 0.99;
+    let result;
+    try {
+      const seed = P.initialStateFromConstants(params, {
+        radius: seedRadius, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
+        massive: true, radialDirection: "ingoing"
+      });
+      // A longer window (was maxLambda:100) is needed to actually reach
+      // the horizon from this much closer seed -- verified numerically
+      // (node) across a*=0..0.99 (the full range presets and custom
+      // launches can reach), Reissner-Nordstrom q*=0.3..0.999 and
+      // Kerr-Newman a*=0.1..0.99 with q*=0.05..0.95 (at most lambda~350):
+      // worst case (Schwarzschild) needs
+      // lambda~360, all cases reach the horizon margin within 400. The
+      // coarser step (was 0.01) is a deliberate cost/precision trade-off
+      // specific to this illustrative background element -- it is
+      // thinned to ~40 render samples regardless, and does not affect
+      // the step:0.01 solver used for the user's own chosen trajectory.
+      result = P.integrateGeodesic(params, seed, { guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000 });
+    } catch (_) {
+      return;
+    }
+    // Thin the raw samples out to ~40 instead of every RK4 step, keeping
+    // each kept sample's own affine time from the solver's sampleLambdas --
+    // needed here so updatePlungingRegion() can interpolate by elapsed
+    // lambda, not just by array index. The stride rarely lands on the last
+    // state, the closest approach to the horizon, so trajectorySamples
+    // appends it, as for the user's own trajectory.
+    const stride = Math.max(1, Math.floor(result.points.length / 40));
+    const { states, lambdas } = C.trajectorySamples(result, { stride, minRadius: horizonOuter });
+    // Need at least two samples to interpolate between; a fall reduced to a
+    // single valid sample (an extremely short-lived near-extremal one)
+    // cannot be animated and no plunging gas is drawn. When the ISCO itself
+    // lies within the 0.12 M horizon margin (a spin within about 7e-4 of its
+    // extremal value: Kerr a > 0.9993, Kerr-Newman a > 0.9533 at q 0.3),
+    // the seed is already inside it and the fall stops at once: these
+    // coordinates give nothing to integrate.
+    if (lambdas.length < 2) return;
+    const streamColors = states.map((state) => P.blackbodyColor(baseTemperature * (state[4] > 0 ? 1 / state[4] : 0)));
+    // Eight streams spread around the ring. The metric does not depend on
+    // phi, so they are this one fall turned about the axis: the same r,
+    // theta and four-velocity at every step, phi shifted by the stream's
+    // angle. Traced one by one from their own phi, as they were before, they
+    // came out identical in everything but phi, and within 3e-13 rad in phi
+    // (see the plunging-gas test), for eight times the cost: 2.8 s of every
+    // Schwarzschild run.
     const streamCount = 8;
     for (let stream = 0; stream < streamCount; stream += 1) {
-      let seed;
-      let result;
-      try {
-        seed = P.initialStateFromConstants(params, {
-          radius: seedRadius, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
-          massive: true, radialDirection: "ingoing"
-        });
-        seed[3] = (stream / streamCount) * 2 * Math.PI; // spread streams around the ring; phi does not affect the axisymmetric physics
-        // A longer window (was maxLambda:100) is needed to actually reach
-        // the horizon from this much closer seed -- verified numerically
-        // (node) across a*=0..0.99 (the full range presets and custom
-        // launches can reach), Reissner-Nordstrom q*=0.3..0.999 and
-        // Kerr-Newman a*=0.1..0.99 with q*=0.05..0.95 (at most lambda~350):
-        // worst case (Schwarzschild) needs
-        // lambda~360, all cases reach the horizon margin within 400. The
-        // coarser step (was 0.01) is a deliberate cost/precision trade-off
-        // specific to this illustrative background element -- it is
-        // thinned to ~40 render samples regardless, and does not affect
-        // the step:0.01 solver used for the user's own chosen trajectory.
-        result = P.integrateGeodesic(params, seed, { guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000 });
-      } catch (_) {
-        continue;
-      }
-      // Thin the raw samples out to ~40 per stream instead of every RK4
-      // step, keeping each kept sample's own affine time from the solver's
-      // sampleLambdas -- needed here so updatePlungingRegion() can
-      // interpolate by elapsed lambda, not just by array index. The stride
-      // rarely lands on the last state, the closest approach to the horizon,
-      // so trajectorySamples appends it, as for the user's own trajectory.
-      const stride = Math.max(1, Math.floor(result.points.length / 40));
-      const { states, lambdas } = C.trajectorySamples(result, { stride, minRadius: horizonOuter });
-      // Need at least two samples to interpolate between; a stream reduced
-      // to a single valid sample (an extremely short-lived near-extremal
-      // fall) cannot be animated and is dropped. When the ISCO itself lies
-      // within the 0.12 M horizon margin (a spin within about 7e-4 of its
-      // extremal value: Kerr a > 0.9993, Kerr-Newman a > 0.9533 at q 0.3),
-      // every seed is already inside it, all streams stop at once and no
-      // plunging gas is drawn: these coordinates give nothing to integrate.
-      if (lambdas.length < 2) continue;
-      const streamPositions = states.map((state) => new THREE.Vector3(...C.scenePosition(state)));
-      const streamColors = states.map((state) => P.blackbodyColor(baseTemperature * (state[4] > 0 ? 1 / state[4] : 0)));
+      const shift = (stream / streamCount) * 2 * Math.PI;
+      const streamPositions = states.map(([t, r, theta, phi]) => new THREE.Vector3(...C.scenePosition([t, r, theta, phi + shift])));
       plungingStreams.push({ lambdas, positions: streamPositions, colors: streamColors, lambdaEnd: lambdas[lambdas.length - 1] });
     }
-    if (plungingStreams.length === 0) return;
     const particleCount = plungingStreams.length * PLUNGE_PARTICLES_PER_STREAM;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(particleCount * 3), 3));
