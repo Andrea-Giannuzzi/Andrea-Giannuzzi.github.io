@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { assertClose } = require('./helpers.cjs');
 
 const context = vm.createContext({ window: {} });
 for (const file of ['black-hole-physics.js', 'black-hole-simulation.js', 'content.js', 'black-hole-3d-core.js']) {
@@ -20,9 +21,6 @@ const presetNames = [...page.match(/<select id="bh-preset"[\s\S]*?<\/select>/)[0
   .map(([, name]) => name).filter((name) => name !== 'custom');
 const runs = presetNames.map((name) => ({ name, run: S.run(S.presetConfiguration(name)) }));
 
-const assertClose = (actual, expected, tolerance, message) => {
-  assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} vs ${expected}`);
-};
 const angleBetween = (u, v) => {
   const dot = u.reduce((sum, x, i) => sum + x * v[i], 0);
   return Math.acos(Math.min(1, Math.max(-1, dot / (Math.hypot(...u) * Math.hypot(...v))))) * 180 / Math.PI;
