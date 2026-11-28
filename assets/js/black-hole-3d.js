@@ -762,9 +762,21 @@
 
   // Draws each star at its primary image and, in secondaryStars, at its
   // secondary image across the hole (see C.lensStarField). Centered on the
-  // hole, not on controls.target, which a pan moves away from it.
+  // hole, not on controls.target, which a pan moves away from it. The images
+  // depend only on the camera position, the hole position and the table, so
+  // while none of them changes the stars stay where they are and no buffer is
+  // uploaded: relensing them every frame cost about 90 % of the frame's
+  // script with the camera still. The camera is compared within 1e-9 of its
+  // distance from the hole, not exactly: OrbitControls rebuilds the position from
+  // spherical coordinates on every update, and for about 3 % of positions
+  // the round trip moves it by one unit in the last place each frame.
+  let lensedFor = null;
   function applyLensing() {
     if (!stars || !starOriginalPositions) return;
+    const tolerance = 1e-9 * camera.position.distanceTo(blackHole.position);
+    if (lensedFor && lensedFor.table === lensingTable && lensedFor.hole.equals(blackHole.position)
+      && lensedFor.camera.distanceTo(camera.position) <= tolerance) return;
+    lensedFor = { table: lensingTable, camera: camera.position.clone(), hole: blackHole.position.clone() };
     const primary = stars.geometry.attributes;
     const secondary = secondaryStars.geometry.attributes;
     C.lensStarField(starOriginalPositions, primary.position.array, camera.position, blackHole.position, lensingTable,
