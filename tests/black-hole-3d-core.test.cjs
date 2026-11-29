@@ -508,6 +508,22 @@ test('The status line adds the translated stop reason and the over-extremal warn
   }
 });
 
+test('The 3D panel gives the disk ISCO and the radiative efficiency 1 - E_ISCO, N/A without a horizon', () => {
+  assert.match(source, /const isco = P\.iscoRadius\(simulation\.params\);/);
+  assert.match(source, /\[text\("iscoRadius"\), isco === null \? format\(null\) : `\$\{format\(isco\)\} M`\]/);
+  assert.match(source, /\[text\("radiativeEfficiency"\), Number\.isFinite\(iscoEnergy\) \? `\$\{\(100 \* \(1 - iscoEnergy\)\)\.toPrecision\(3\)\} %` : format\(null\)\]/);
+  const efficiency = (params) => {
+    const isco = P.iscoRadius(params);
+    return isco === null ? null : `${(100 * (1 - P.circularOrbitFourVelocity(params, isco, 'prograde').energy)).toPrecision(3)} %`;
+  };
+  assert.equal(efficiency({ M: 1, a: 0, q: 0 }), `${(100 * (1 - Math.sqrt(8 / 9))).toPrecision(3)} %`, 'Schwarzschild, E = sqrt(8/9)');
+  assert.equal(efficiency({ M: 1, a: 0.998, q: 0 }), '32.1 %');
+  assert.equal(efficiency({ M: 1, a: 1.1, q: 0 }), null);
+  for (const language of ['it', 'en']) {
+    assert.ok(copyFor(language).threeD.iscoRadius && copyFor(language).threeD.radiativeEfficiency, language);
+  }
+});
+
 test('Every message key and preset of the 3D page has Italian and English copy', () => {
   const keys = new Set();
   for (const [, args] of source.matchAll(/\b(?:text|setMessage)\(([^()]*)\)/g)) {

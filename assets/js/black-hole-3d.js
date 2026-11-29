@@ -226,8 +226,18 @@
     const c = copy();
     const { result, properties } = simulation;
     const checks = result.checks;
+    // The disk's ISCO, prograde, and the share of rest energy the gas
+    // radiates before it plunges from there, 1 - E_ISCO: 5.7 % for
+    // Schwarzschild, 32 % at a 0.998. N/A without a horizon, as in 2D. At
+    // exact extremality the ISCO is given at r = M, where the circular orbit
+    // has no four-velocity, so the efficiency reads N/A there; its limit for
+    // Kerr is 1 - 1/sqrt(3), 42.3 %.
+    const isco = P.iscoRadius(simulation.params);
+    const iscoEnergy = isco === null ? null : P.circularOrbitFourVelocity(simulation.params, isco, "prograde")?.energy;
     const rows = [
       [c.outerHorizon, properties.hasHorizon ? `${format(properties.outer)} M` : c.overExtremalWarning],
+      [text("iscoRadius"), isco === null ? format(null) : `${format(isco)} M`],
+      [text("radiativeEfficiency"), Number.isFinite(iscoEnergy) ? `${(100 * (1 - iscoEnergy)).toPrecision(3)} %` : format(null)],
       [c.normalizationError, format(checks.normalizationError)],
       [c.energyChange, format(checks.relativeEnergyChange)],
       [c.momentumChange, checks.angularMomentumIsZero ? `|ΔL_z| = ${format(checks.absoluteAngularMomentumChange)}` : format(checks.relativeAngularMomentumChange)],

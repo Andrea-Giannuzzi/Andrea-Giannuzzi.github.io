@@ -262,6 +262,8 @@ window.PORTFOLIO_CONTENT = {
         "angleHelp": "Latitudine 0°: equatore. Azimut 0°: uscente; 90°: azimutale positivo; 180°: entrante. Elevazione positiva: verso nord rispetto al piano locale radiale-azimutale. L’asse polare è escluso per il limite delle coordinate.",
         "speedHelp": "Particelle massive: 0 ≤ v/c < 1. Fotoni: v/c = 1. Nei lanci personalizzati l’energia locale è normalizzata a 1; preset e importazioni conservano la normalizzazione originale. Non è una frequenza fisica.",
         "derivedHelp": "Quantità iniziali calcolate dai parametri correnti; i controlli numerici descrivono invece l’ultima traiettoria eseguita.",
+        "iscoRadius": "ISCO del disco (prograda)",
+        "radiativeEfficiency": "Efficienza radiativa 1 − E_ISCO",
         "carter": "Costante di Carter 𝒬 / M² (distinta dalla carica elettrica)",
         "carterChange": "Variazione di Carter |Δ𝒬| / max(1, |𝒬₀|)"
       },
@@ -1513,6 +1515,8 @@ window.PORTFOLIO_CONTENT = {
         "angleHelp": "Latitude 0°: equator. Azimuth 0°: outward; 90°: positive azimuthal direction; 180°: inward. Positive elevation: north of the local radial-azimuthal plane. The polar axis is excluded because of the coordinate limitation.",
         "speedHelp": "Massive particles: 0 ≤ v/c < 1. Photons: v/c = 1. Custom launches use local energy normalized to 1; presets and imports retain their original normalization. This is not a physical frequency.",
         "derivedHelp": "Initial quantities calculated from the current fields; numerical checks refer to the last executed trajectory.",
+        "iscoRadius": "Disk ISCO (prograde)",
+        "radiativeEfficiency": "Radiative efficiency 1 − E_ISCO",
         "carter": "Carter constant 𝒬 / M² (distinct from electric charge)",
         "carterChange": "Carter change |Δ𝒬| / max(1, |𝒬₀|)"
       },
