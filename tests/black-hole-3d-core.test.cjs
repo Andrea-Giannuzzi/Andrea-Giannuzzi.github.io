@@ -116,6 +116,30 @@ test('A plunge thinned to ~600 samples follows its orbit and still reaches the h
   }
 });
 
+test('The plunging gas runs on the disk\'s clock, so it leaves the ISCO turning with the disk', () => {
+  // Both move on Boyer-Lindquist time t at COORDINATE_TIME_SCALE M per
+  // second: the disk at its Keplerian Omega = dphi/dt, the gas along its
+  // samples' t. Just inside the ISCO the gas then turns at the disk's rate,
+  // within the 1 % its slightly smaller radius adds; on its own proper time,
+  // at 15 M per second, it turned at 36 to 56 % of it.
+  assert.match(source, /uSpeedScale: \{ value: COORDINATE_TIME_SCALE \}/);
+  assert.match(source, /diskClock \* COORDINATE_TIME_SCALE/);
+  assert.match(source, /C\.sampleCursor\(times, localTime\)/);
+  assert.match(source, /const times = states\.map\(\(state\) => state\[0\]\)/);
+  for (const params of [{ M: 1, a: 0, q: 0 }, { M: 1, a: 0.7, q: 0 }, { M: 1, a: 0.6, q: 0.5 }, { M: 1, a: -0.8, q: 0.2 }]) {
+    const isco = P.iscoRadius(params);
+    const horizon = P.horizonData(params).outer;
+    const orbit = P.circularOrbitFourVelocity(params, isco, 'prograde');
+    const seed = P.initialStateFromConstants(params, {
+      radius: horizon + (isco - horizon) * 0.99, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
+      massive: true, radialDirection: 'ingoing'
+    });
+    const omega = P.keplerianAngularVelocity(params, isco, 'prograde');
+    assertClose(seed[7] / seed[4] / omega, 1, 0.015, `a ${params.a} q ${params.q}: gas dphi/dt over disk Omega`);
+    assert.ok(seed[7] * 15 / (omega * 60) < 0.6, `a ${params.a} q ${params.q}: on proper time it lagged`);
+  }
+});
+
 test('The playback cursor finds the interval and the fraction through it', () => {
   const lambdas = [0, 1, 3, 6];
   const cursor = (lambda, start) => ({ ...C.sampleCursor(lambdas, lambda, start) });

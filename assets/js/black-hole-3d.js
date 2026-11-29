@@ -44,7 +44,7 @@
   // pair (prograde/retrograde) for Kerr -- see buildPhotonSphere(). Only
   // one representation exists at a time; the unused ones stay null.
   let photonSphere, photonSphereWire, photonSphereRingPrograde, photonSphereRingRetrograde;
-  // Per-stream (lambda, position, color) sample tables for the plunging
+  // Per-stream (t, position, color) sample tables for the plunging
   // region, kept so updatePlungingRegion() can animate them -- see
   // buildPlungingRegion().
   let plungingStreams = [];
@@ -564,7 +564,7 @@
   // dimmed/reddened along the fall using the geodesic's own local redshift
   // g = 1/u^t (state[4]), the same ratio already used for the stable disk.
   //
-  // Each stream's full (lambda, position, color) sample table is kept, not
+  // Each stream's full (t, position, color) sample table is kept, not
   // flattened into a static point cloud: gas falling from the ISCO to the
   // horizon is a continuous, ongoing flow (there is always more gas
   // arriving), not a single blob that fell once and now sits frozen in
@@ -573,14 +573,6 @@
   // technique updatePlayback() already uses for the main trajectory,
   // applied per stream instead of once.
   const PLUNGE_PARTICLES_PER_STREAM = 5;
-  // Real seconds per M of the fall's own affine time. Deliberately smaller
-  // than the disk's uSpeedScale (60): the plunge happens on a dynamical
-  // (near free-fall) timescale, genuinely much shorter than the disk's
-  // viscous orbital period -- a Schwarzschild fall from just inside the
-  // ISCO (lambda_end ~ 45M) takes ~3s at this scale, and higher-spin holes
-  // fall faster still purely because their own lambda_end shrinks (verified
-  // numerically), with no extra per-spin tuning needed.
-  const PLUNGE_SPEED_SCALE = 15;
   function buildPlungingRegion(params, isco, horizonOuter) {
     if (plungingRegion) { scene.remove(plungingRegion); plungingRegion.geometry.dispose(); plungingRegion.material.dispose(); }
     plungingRegion = null;
@@ -653,6 +645,15 @@
     // coordinates give nothing to integrate.
     if (lambdas.length < 2) return;
     const streamColors = states.map((state) => P.blackbodyColor(baseTemperature * (state[4] > 0 ? 1 / state[4] : 0)));
+    // The gas runs on the disk's clock, the Boyer-Lindquist time t of a
+    // distant observer (COORDINATE_TIME_SCALE), not on its own proper time:
+    // at the ISCO its dphi/dt is the disk's Omega, so it leaves the disk
+    // turning with it, and near the horizon it slows down and dims as seen
+    // from far. On its proper time, at 15 M per second, it turned at 36 %
+    // of the disk's rate at the ISCO in Schwarzschild, 48 % at a 0.7. A fall
+    // lasts about 9 s in Schwarzschild (t = 531 M at the 0.12 M margin),
+    // three quarters of it winding just inside the ISCO before it drops.
+    const times = states.map((state) => state[0]);
     // Eight streams spread around the ring. The metric does not depend on
     // phi, so they are this one fall turned about the axis: the same r,
     // theta and four-velocity at every step, phi shifted by the stream's
@@ -664,7 +665,7 @@
     for (let stream = 0; stream < streamCount; stream += 1) {
       const shift = (stream / streamCount) * 2 * Math.PI;
       const streamPositions = states.map(([t, r, theta, phi]) => new THREE.Vector3(...C.scenePosition([t, r, theta, phi + shift])));
-      plungingStreams.push({ lambdas, positions: streamPositions, colors: streamColors, lambdaEnd: lambdas[lambdas.length - 1] });
+      plungingStreams.push({ times, positions: streamPositions, colors: streamColors, timeEnd: times[times.length - 1] });
     }
     const particleCount = plungingStreams.length * PLUNGE_PARTICLES_PER_STREAM;
     const geometry = new THREE.BufferGeometry();
@@ -690,12 +691,12 @@
     const colorsAttribute = plungingRegion.geometry.attributes.color.array;
     let cursor = 0;
     for (const stream of plungingStreams) {
-      const { lambdas, positions: streamPositions, colors: streamColors, lambdaEnd } = stream;
+      const { times, positions: streamPositions, colors: streamColors, timeEnd } = stream;
       for (let generation = 0; generation < PLUNGE_PARTICLES_PER_STREAM; generation += 1) {
-        const phase = generation * (lambdaEnd / PLUNGE_PARTICLES_PER_STREAM);
-        let localLambda = (diskClock * PLUNGE_SPEED_SCALE + phase) % lambdaEnd;
-        if (localLambda < 0) localLambda += lambdaEnd;
-        const { index, nextIndex, fraction } = C.sampleCursor(lambdas, localLambda);
+        const phase = generation * (timeEnd / PLUNGE_PARTICLES_PER_STREAM);
+        let localTime = (diskClock * COORDINATE_TIME_SCALE + phase) % timeEnd;
+        if (localTime < 0) localTime += timeEnd;
+        const { index, nextIndex, fraction } = C.sampleCursor(times, localTime);
         const p0 = streamPositions[index], p1 = streamPositions[nextIndex];
         const c0 = streamColors[index], c1 = streamColors[nextIndex];
         const base = cursor * 3;
