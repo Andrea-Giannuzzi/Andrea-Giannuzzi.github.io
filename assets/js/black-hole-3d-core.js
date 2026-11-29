@@ -178,6 +178,19 @@
     }
   }
 
+  // The stars lie at infinity, as the lensing table's escaping rays assume:
+  // each is a fixed direction (unit x, y, z in `directions`), drawn at
+  // `radius` from the camera along it, so the sky moves with the camera, does
+  // not turn, and shows no parallax. Writes the positions into `out`.
+  function skyPositions(directions, camera, radius, out) {
+    for (let i = 0; i < directions.length; i += 3) {
+      out[i] = camera.x + directions[i] * radius;
+      out[i + 1] = camera.y + directions[i + 1] * radius;
+      out[i + 2] = camera.z + directions[i + 2] * radius;
+    }
+    return out;
+  }
+
   // The camera radius to trace a lensing table at: the camera's distance from
   // the hole, but at least 4 M, as the view has always clamped it. null while
   // the table traced at `tracedRadius` is within 5 % of that, so the view
@@ -279,7 +292,7 @@
   }
 
   window.BlackHole3DCore = Object.freeze({
-    scenePosition, trajectorySamples, sampleCursor, lensingImageMap, lensedImage, lensStarField, lensingTraceRadius, lensingTables,
-    statusMessage
+    scenePosition, trajectorySamples, sampleCursor, lensingImageMap, lensedImage, lensStarField, skyPositions, lensingTraceRadius,
+    lensingTables, statusMessage
   });
 }());

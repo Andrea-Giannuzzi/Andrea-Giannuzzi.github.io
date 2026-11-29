@@ -291,6 +291,33 @@ test('Stars move to their images, at the same distance: the primary on their sid
   assert.ok(dark.colors.every((value) => value === 0), 'no table: secondary images black');
 });
 
+test('Stars at infinity: each sits at the sky radius from the camera along its own direction, and the sky moves with the camera', () => {
+  const directions = Float64Array.from([1, 0, 0, 0, 1, 0, 0.6, 0, -0.8]);
+  const at = (camera) => C.skyPositions(directions, camera, 900, new Float64Array(directions.length));
+  const here = at({ x: 1, y: 2, z: 3 });
+  for (let i = 0; i < directions.length; i += 3) {
+    const offset = [here[i] - 1, here[i + 1] - 2, here[i + 2] - 3];
+    assertClose(Math.hypot(...offset), 900, 1e-9, `star ${i / 3}: distance from the camera`);
+    offset.forEach((value, k) => assertClose(value / 900, directions[i + k], 1e-12, `star ${i / 3}: direction`));
+  }
+  // No parallax: a camera move shifts every star by the same vector, so the
+  // directions in which they are seen do not change.
+  const there = at({ x: 41, y: -18, z: 3 });
+  there.forEach((value, i) => assertClose(value - here[i], [40, -20, 0][i % 3], 1e-9, `component ${i}`));
+  assert.match(source, /const radius = 0\.9 \* camera\.far;/);
+  assert.match(source, /C\.skyPositions\(starDirections, camera\.position, radius, starSky\);\s*C\.lensStarField\(starSky,/);
+  assert.match(source, /lensedFor\.radius === radius/, 'relensed when the sky radius changes with camera.far');
+  assert.match(source, /stars\.frustumCulled = false;/);
+  assert.match(source, /secondaryStars\.frustumCulled = false;/);
+  // A background, whatever the sky radius: drawn first, writing no depth.
+  assert.match(source, /stars = new THREE\.Points\(starGeometry, new THREE\.PointsMaterial\(\{[^}]*depthWrite: false \}\)\);\s*stars\.renderOrder = -1;/);
+  assert.match(source, /secondaryStars\.renderOrder = -1;/);
+  const secondaryMaterial = source.match(/secondaryStars = new THREE\.Points\(secondaryGeometry, new THREE\.PointsMaterial\(\{([^}]*)\}\)\)/)[1];
+  assert.doesNotMatch(secondaryMaterial, /opacity/, 'the 0.8 is in the colors, not applied twice');
+  assert.match(source, /controls\.update\(\);\s*\/\/[^\n]*\n[^\n]*\n\s*applyLensing\(\);\s*renderer\.render\(scene, camera\);\s*\}/, 'relensed before the frame painted after a resize');
+  assert.match(source, /const z = 2 \* Math\.random\(\) - 1, azimuth = 2 \* Math\.PI \* Math\.random\(\)/, 'uniform on the sphere');
+});
+
 test('A lensing table is retraced once the camera is more than 5 % from its distance, in a worker that runs the real table', () => {
   assert.equal(C.lensingTraceRadius(38), 38, 'first table: the camera distance');
   assert.equal(C.lensingTraceRadius(2.5), 4, 'never below 4 M');
