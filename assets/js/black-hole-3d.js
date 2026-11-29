@@ -54,6 +54,9 @@
   let diskVisible = true;
   let ergosphereVisible = true;
   let photonSphereVisible = true;
+  let iscoRing = null;
+  // From the checkbox, which a browser may restore unticked on reload.
+  let iscoVisible = $("#isco-toggle").checked;
   let focusMode = false;
   let starOriginalPositions = null;
   let lensingTable = null;
@@ -548,6 +551,28 @@
     }
   }
 
+  // The ISCO the disk starts from and the plunging gas leaves, P.iscoRadius
+  // in the prograde sense, as a torus in the equatorial plane like the
+  // photon orbits. None without a horizon, where the disk falls back to a
+  // radius that is not an ISCO of this spacetime (see buildDisk), nor on the
+  // horizon itself, where the exactly extremal ISCO is given (r = M). Drawn
+  // over the disk and under the plunging gas (renderOrder 1 and 2): the gas
+  // starts 0.01 (isco - r+) inside the ISCO, within the ring's tube, and
+  // winds there for a fifth to over half of its fall.
+  function buildIscoRing(params) {
+    if (iscoRing) { scene.remove(iscoRing); iscoRing.geometry.dispose(); iscoRing.material.dispose(); }
+    iscoRing = null;
+    const radius = P.iscoRadius(params);
+    if (radius === null || radius <= P.horizonData(params).outer) return;
+    iscoRing = new THREE.Mesh(new THREE.TorusGeometry(radius, Math.max(0.01, radius * 0.01), 8, 128), new THREE.MeshBasicMaterial({
+      color: 0x7ee8a2, transparent: true, opacity: 0.7, depthWrite: false
+    }));
+    iscoRing.rotation.x = Math.PI / 2;
+    iscoRing.renderOrder = 1;
+    iscoRing.visible = iscoVisible;
+    scene.add(iscoRing);
+  }
+
   // Below the ISCO no stable circular orbit exists: gas that reaches it
   // plunges toward the horizon on a dynamical (near free-fall) timescale
   // instead of the slow viscous inspiral that maintains the disk above it.
@@ -675,6 +700,8 @@
       size: 0.05, vertexColors: true, blending: THREE.AdditiveBlending,
       transparent: true, opacity: 0.65, depthWrite: false
     }));
+    // After the ISCO ring, so the gas winding inside its tube adds on top of it.
+    plungingRegion.renderOrder = 2;
     scene.add(plungingRegion);
     updatePlungingRegion();
   }
@@ -894,6 +921,7 @@
     for (const object of [photonSphere, photonSphereWire, photonSphereRingPrograde, photonSphereRingRetrograde]) {
       if (object) object.visible = photonSphereVisible;
     }
+    buildIscoRing(params);
     // *2: leave visible margin beyond the disk's outer edge for background
     // stars and lensing to read -- framing exactly at diskOuter (the old
     // formula) put the disk's rim against the viewport edge, crowding out
@@ -1121,6 +1149,10 @@
     for (const object of [photonSphere, photonSphereWire, photonSphereRingPrograde, photonSphereRingRetrograde]) {
       if (object) object.visible = photonSphereVisible;
     }
+  });
+  $("#isco-toggle").addEventListener("change", (event) => {
+    iscoVisible = event.target.checked;
+    if (iscoRing) iscoRing.visible = iscoVisible;
   });
   // Lives outside #ui-layer (see the HTML) so it stays clickable even while
   // everything else is hidden -- otherwise there would be no way back.

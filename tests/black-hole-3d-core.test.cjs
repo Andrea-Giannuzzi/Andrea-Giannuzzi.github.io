@@ -462,6 +462,19 @@ test('Lensing tables without a worker, or with a worker that fails, are traced o
   assert.equal(restart.traced.length, 1, 'no worker left: camera moves keep the table');
 });
 
+test('The ISCO ring sits at the prograde ISCO the disk starts from, with its own toggle, and only with a horizon', () => {
+  assert.match(source, /function buildIscoRing\(params\) \{[\s\S]*?const radius = P\.iscoRadius\(params\);\s*if \(radius === null \|\| radius <= P\.horizonData\(params\)\.outer\) return;/);
+  assert.match(source, /iscoRing\.renderOrder = 1;/);
+  assert.match(source, /plungingRegion\.renderOrder = 2;/, 'the gas is drawn over the ring');
+  assert.match(source, /let iscoVisible = \$\("#isco-toggle"\)\.checked;/);
+  assert.equal(P.iscoRadius({ M: 1, a: 1, q: 0 }), P.horizonData({ M: 1, a: 1, q: 0 }).outer, 'extremal: on the horizon, no ring');
+  assert.match(source, /buildIscoRing\(params\);/, 'rebuilt with the geometry of each run');
+  assert.match(page, /<input id="isco-toggle" type="checkbox" checked> <span data-i18n="threeD\.iscoToggle">ISCO<\/span>/);
+  assert.match(source, /\$\("#isco-toggle"\)\.addEventListener\("change"/);
+  assert.equal(P.iscoRadius({ M: 1, a: 1.1, q: 0 }), null, 'no horizon, no ring');
+  for (const language of ['it', 'en']) assert.equal(copyFor(language).threeD.iscoToggle, 'ISCO');
+});
+
 test('The status line adds the translated stop reason and the over-extremal warning where they belong', () => {
   // Every stop reason integrateGeodesic can return, read from its source: the
   // string literals there are exactly those (a thrown code is kept only when
