@@ -296,6 +296,10 @@
     $("#reset-camera").disabled = true;
   }
   const DISK_PARTICLE_COUNT = 25000;
+  // M of Boyer-Lindquist time t per second of animation: the disk turns at
+  // its Keplerian Omega = dphi/dt on this clock, the time of a distant
+  // observer.
+  const COORDINATE_TIME_SCALE = 60;
   // Position, differential (Keplerian) rotation and a relativistic Doppler
   // beaming factor are computed live in the vertex shader from per-particle
   // attributes baked once (radius, initial angle, angular velocity, camera-
@@ -403,7 +407,7 @@
     geometry.setAttribute("aBeta", new THREE.BufferAttribute(betas, 1));
     geometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
     const material = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: diskClock }, uSpeedScale: { value: 60 }, uSize: { value: 1 } },
+      uniforms: { uTime: { value: diskClock }, uSpeedScale: { value: COORDINATE_TIME_SCALE }, uSize: { value: 1 } },
       vertexShader: DISK_VERTEX_SHADER,
       fragmentShader: DISK_FRAGMENT_SHADER,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
