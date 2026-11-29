@@ -628,19 +628,21 @@
       // lambda~360, all cases reach the horizon margin within 400. The
       // coarser step (was 0.01) is a deliberate cost/precision trade-off
       // specific to this illustrative background element -- it is
-      // thinned to ~40 render samples regardless, and does not affect
+      // thinned to ~600 render samples regardless, and does not affect
       // the step:0.01 solver used for the user's own chosen trajectory.
       result = P.integrateGeodesic(params, seed, { guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000 });
     } catch (_) {
       return;
     }
-    // Thin the raw samples out to ~40 instead of every RK4 step, keeping
-    // each kept sample's own affine time from the solver's sampleLambdas --
-    // needed here so updatePlungingRegion() can interpolate by elapsed
-    // lambda, not just by array index. The stride rarely lands on the last
-    // state, the closest approach to the horizon, so trajectorySamples
-    // appends it, as for the user's own trajectory.
-    const stride = Math.max(1, Math.floor(result.points.length / 40));
+    // Thin the raw samples out to ~600. The gas winds about the hole before
+    // it falls, 6 times in Schwarzschild, 13 at a 0.9, 56 at a 0.998 (40, 81
+    // and 349 rad of phi), and updatePlungingRegion() moves its parcels in
+    // straight lines between samples: with the ~40 samples used before, 2 to
+    // 4 rad apart, they cut chords up to 2.4 M inside the orbit; with ~600
+    // the chords stay within 0.08 M of it (0.02 to 0.06 M below a 0.99). The stride rarely lands on the last state,
+    // the closest approach to the horizon, so trajectorySamples appends it,
+    // as for the user's own trajectory.
+    const stride = Math.max(1, Math.floor(result.points.length / 600));
     const { states, lambdas } = C.trajectorySamples(result, { stride, minRadius: horizonOuter });
     // Need at least two samples to interpolate between; a fall reduced to a
     // single valid sample (an extremely short-lived near-extremal one)

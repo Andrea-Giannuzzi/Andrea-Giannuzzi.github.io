@@ -82,25 +82,38 @@ test('The final state is appended once, and only when it is finite and outside m
     'final state inside minRadius');
 });
 
-test('A plunge thinned to ~40 samples still reaches the horizon margin', () => {
-  // The fall black-hole-3d.js buildPlungingRegion draws for Schwarzschild.
-  const params = { M: 1, a: 0, q: 0 };
-  const isco = P.iscoRadius(params);
-  const horizon = P.horizonData(params).outer;
-  const orbit = P.circularOrbitFourVelocity(params, isco, 'prograde');
-  const seed = P.initialStateFromConstants(params, {
-    radius: horizon + (isco - horizon) * 0.99, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
-    massive: true, radialDirection: 'ingoing'
-  });
-  const result = P.integrateGeodesic(params, seed, { guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000 });
-  assert.equal(result.stopReason, 'outerHorizon');
-  const stride = Math.max(1, Math.floor(result.points.length / 40));
-  const lastStrided = result.points[Math.floor((result.points.length - 1) / stride) * stride];
-  const { states } = C.trajectorySamples(result, { stride, minRadius: horizon });
-  assert.ok(lastStrided[1] > 3, `the stride alone stops at r = ${lastStrided[1]}`);
-  assert.ok(states.length >= 30 && states.length <= 45, `${states.length} samples`);
-  assertClose(states[states.length - 1][1], horizon + P.NUMERICS.horizonMargin, 0.05, 'last drawn radius');
-  assert.ok(states.every((state) => state[1] > horizon));
+test('A plunge thinned to ~600 samples follows its orbit and still reaches the horizon margin', () => {
+  // The fall black-hole-3d.js buildPlungingRegion draws, for Schwarzschild,
+  // Kerr a 0.9 and a 0.998, where it winds 56 times before it drops. Its parcels move in straight lines between samples, so
+  // the chord between two samples must stay close to the orbit: at most
+  // r (1 - cos(dphi / 2)) away from it.
+  assert.match(source, /Math\.floor\(result\.points\.length \/ 600\)/, 'the stride the view uses');
+  for (const params of [{ M: 1, a: 0, q: 0 }, { M: 1, a: 0.9, q: 0 }, { M: 1, a: 0.998, q: 0 }]) {
+    const isco = P.iscoRadius(params);
+    const horizon = P.horizonData(params).outer;
+    const orbit = P.circularOrbitFourVelocity(params, isco, 'prograde');
+    const seed = P.initialStateFromConstants(params, {
+      radius: horizon + (isco - horizon) * 0.99, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
+      massive: true, radialDirection: 'ingoing'
+    });
+    const result = P.integrateGeodesic(params, seed, { guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000 });
+    assert.equal(result.stopReason, 'outerHorizon');
+    const sag = (count) => {
+      const stride = Math.max(1, Math.floor(result.points.length / count));
+      const { states } = C.trajectorySamples(result, { stride, minRadius: horizon });
+      let worst = 0;
+      for (let i = 1; i < states.length; i += 1) {
+        const dphi = states[i][3] - states[i - 1][3];
+        worst = Math.max(worst, Math.min(states[i][1], states[i - 1][1]) * (1 - Math.cos(dphi / 2)));
+      }
+      return { states, worst };
+    };
+    assert.ok(sag(40).worst > 1, `a ${params.a}: ~40 samples cut chords of ${sag(40).worst} M`);
+    const { states, worst } = sag(600);
+    assert.ok(worst < 0.09, `a ${params.a}: ~600 samples stay within ${worst} M of the orbit`);
+    assertClose(states[states.length - 1][1], horizon + P.NUMERICS.horizonMargin, 0.05, `a ${params.a}: last drawn radius`);
+    assert.ok(states.every((state) => state[1] > horizon));
+  }
 });
 
 test('The playback cursor finds the interval and the fraction through it', () => {
