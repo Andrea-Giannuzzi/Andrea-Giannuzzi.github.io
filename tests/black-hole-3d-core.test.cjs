@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { assertClose } = require('./helpers.cjs');
 
 const context = vm.createContext({ window: {} });
 for (const file of ['black-hole-physics.js', 'black-hole-simulation.js', 'content.js', 'black-hole-3d-core.js']) {
@@ -20,9 +21,6 @@ const presetNames = [...page.match(/<select id="bh-preset"[\s\S]*?<\/select>/)[0
   .map(([, name]) => name).filter((name) => name !== 'custom');
 const runs = presetNames.map((name) => ({ name, run: S.run(S.presetConfiguration(name)) }));
 
-const assertClose = (actual, expected, tolerance, message) => {
-  assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} vs ${expected}`);
-};
 const angleBetween = (u, v) => {
   const dot = u.reduce((sum, x, i) => sum + x * v[i], 0);
   return Math.acos(Math.min(1, Math.max(-1, dot / (Math.hypot(...u) * Math.hypot(...v))))) * 180 / Math.PI;
@@ -309,14 +307,122 @@ test('A lensing table is retraced once the camera is more than 5 % from its dist
   scope.importScripts = (file) => vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js', file), 'utf8'), scope);
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js/black-hole-lensing-worker.js'), 'utf8'), scope);
   const params = { M: 1, a: 0.7, q: 0.2 };
-  scope.onmessage({ data: { id: 7, params, cameraRadius: 30 } });
-  scope.onmessage({ data: { id: 8, params, cameraRadius: -1 } });
-  assert.equal(replies[0].id, 7);
+  scope.onmessage({ data: { params, cameraRadius: 30 } });
+  scope.onmessage({ data: { params, cameraRadius: -1 } });
   assert.equal(JSON.stringify(replies[0].table), JSON.stringify(P.computeLensingTable(params, { cameraRadius: 30 })), 'the table the page would build');
-  assert.deepEqual({ ...replies[1] }, { id: 8, table: null }, 'a table that cannot be built comes back as null');
-  // The view posts plain numbers, so the request survives structured cloning.
-  assert.match(source, /lensingParams = \{ M: params\.M, a: params\.a, q: params\.q \}/);
-  assert.match(source, /refreshLensingTable\(\);\s*applyLensing\(\);/, 'checked every frame, before the stars are lensed');
+  assert.deepEqual({ ...replies[1] }, { table: null }, 'a table that cannot be built comes back as null');
+  assert.match(source, /lensing\.cameraMoved\(cameraDistance\(\)\);\s*applyLensing\(\);/, 'checked every frame, before the stars are lensed');
+  assert.match(source, /resetCamera\(\);\s*lensing\.run\(params, cameraDistance\(\)\);/, 'at each run, after the camera reset');
+});
+
+// A stand-in for the lensing worker: it keeps what it is sent, as structured
+// cloning delivers it, and the test answers for it.
+class FakeWorker {
+  constructor(workers) { this.posts = []; this.listeners = {}; this.terminated = false; workers.push(this); }
+  addEventListener(type, listener) { this.listeners[type] = listener; }
+  postMessage(message) { this.posts.push(structuredClone(message)); }
+  terminate() { this.terminated = true; }
+  reply(table) { this.listeners.message({ data: { table } }); }
+}
+const tracer = (startWorker) => {
+  const traced = [];
+  const shown = [];
+  const lensing = C.lensingTables({
+    trace: (params, cameraRadius) => { traced.push(JSON.stringify({ ...params, cameraRadius })); return { cameraRadius }; },
+    startWorker,
+    onTable: (table) => shown.push(table)
+  });
+  return { lensing, traced, shown, last: () => JSON.stringify(shown.at(-1)) };
+};
+const schwarzschild = { M: 1, a: 0, q: 0 };
+
+test('Lensing tables: a new hole goes to the worker, the same hole keeps its table, one request at a time, a run for another table cancels the one in flight', () => {
+  const workers = [];
+  const { lensing, traced, shown, last } = tracer(() => new FakeWorker(workers));
+  const kerr = { M: 1, a: 0.7, q: 0 };
+
+  // P.dimensionlessParameters also carries the geometry the parameters came from.
+  lensing.run({ ...schwarzschild, geometry: { aStar: 0, qStar: 0 } }, 38);
+  assert.equal(traced.length, 0, 'a new hole: not on the main thread');
+  assert.equal(JSON.stringify(workers[0].posts[0]), JSON.stringify({ params: schwarzschild, cameraRadius: 38 }),
+    'but in the worker, as plain numbers');
+  assert.equal(shown.at(-1), null, 'meanwhile the stars keep their true positions');
+  lensing.run({ ...schwarzschild }, 39.5);
+  assert.equal(workers[0].posts.length, 1, 'the same hole again waits for the table in flight');
+  workers[0].reply({ cameraRadius: 38 });
+  lensing.run(schwarzschild, 39.5);
+  assert.equal(workers[0].posts.length, 1, 'same hole within 5 %: the table stays');
+
+  lensing.run(schwarzschild, 60);
+  assert.equal(workers[0].posts[1].cameraRadius, 60, 'same hole, another distance: retraced, as for a zoom');
+  assert.equal(last(), '{"cameraRadius":38}', 'with the old table on screen meanwhile');
+  lensing.cameraMoved(100);
+  lensing.run(schwarzschild, 61);
+  assert.equal(workers[0].posts.length, 2, 'one request at a time, and a run needing the table in flight waits for it');
+  workers[0].reply({ cameraRadius: 60 });
+  assert.equal(last(), '{"cameraRadius":60}');
+  lensing.cameraMoved(62);
+  assert.equal(workers[0].posts.length, 2, 'within 5 % of the table: no request');
+  lensing.cameraMoved(100);
+  assert.equal(workers[0].posts[2].cameraRadius, 100, 'past 5 %: retraced');
+
+  // A run for a new hole while that request is in flight.
+  lensing.run(kerr, 38);
+  assert.ok(workers[0].terminated && workers.length === 2, 'the worker is replaced, not queued behind');
+  assert.equal(JSON.stringify(workers[1].posts[0].params), JSON.stringify(kerr), 'the fresh worker traces the new hole');
+  assert.equal(shown.at(-1), null, 'unlensed until its table arrives');
+  workers[0].reply({ stale: true });
+  assert.equal(shown.at(-1), null, 'a reply from the replaced worker is dropped');
+  workers[1].reply({ cameraRadius: 38 });
+  lensing.cameraMoved(80);
+  assert.equal(workers[1].posts[1].cameraRadius, 80);
+
+  // Zoom, then run the same hole again: the camera reset brings back the
+  // distance of the table on screen, and the trace in flight is dropped.
+  const count = shown.length;
+  lensing.run(kerr, 38);
+  assert.ok(workers[1].terminated && workers.length === 3 && shown.length === count, 'no new table');
+  lensing.cameraMoved(39);
+  assert.equal(workers[2].posts.length, 0, 'later moves compare with the table on screen');
+  workers[1].reply({ stale: true });
+  assert.equal(shown.length, count);
+  assert.equal(traced.length, 0, 'nothing traced on the main thread');
+});
+
+test('Lensing tables without a worker, or with a worker that fails, are traced on the main thread', () => {
+  const none = tracer(() => { throw new Error('file://'); });
+  none.lensing.run(schwarzschild, 38);
+  assert.deepEqual(none.traced, ['{"M":1,"a":0,"q":0,"cameraRadius":38}'], 'a new hole: traced during the run');
+  assert.ok(none.shown.every((table) => table !== null), 'never unlensed in between');
+  none.lensing.cameraMoved(100);
+  assert.equal(none.traced.length, 1, 'camera moves keep the table');
+  none.lensing.run(schwarzschild, 100);
+  assert.equal(none.traced.at(-1), '{"M":1,"a":0,"q":0,"cameraRadius":100}', 'a run at another distance traces it');
+
+  const workers = [];
+  const failing = tracer(() => new FakeWorker(workers));
+  failing.lensing.run(schwarzschild, 38);
+  workers[0].listeners.error({});
+  assert.equal(failing.last(), '{"cameraRadius":38}', 'the first table, in flight, is traced here');
+  failing.lensing.cameraMoved(200);
+  assert.equal(failing.traced.length, 1, 'and later camera moves keep the table');
+  const zooming = tracer(() => new FakeWorker(workers));
+  zooming.lensing.run(schwarzschild, 38);
+  workers[1].reply({ cameraRadius: 38 });
+  zooming.lensing.cameraMoved(100);
+  workers[1].listeners.error({});
+  assert.equal(zooming.last(), '{"cameraRadius":100}', 'as is a zoom in flight');
+
+  // A worker that cannot be restarted after a run terminates it.
+  const once = [];
+  const restart = tracer(() => { if (once.length) throw new Error('no worker'); return new FakeWorker(once); });
+  restart.lensing.run(schwarzschild, 38);
+  restart.lensing.cameraMoved(100);
+  restart.lensing.run({ M: 1, a: 0.5, q: 0.2 }, 38);
+  assert.deepEqual(restart.traced, ['{"M":1,"a":0.5,"q":0.2,"cameraRadius":38}']);
+  restart.lensing.cameraMoved(100);
+  assert.equal(once[0].posts.length, 1, 'nothing more goes to the terminated worker');
+  assert.equal(restart.traced.length, 1, 'no worker left: camera moves keep the table');
 });
 
 test('The status line adds the translated stop reason and the over-extremal warning where they belong', () => {

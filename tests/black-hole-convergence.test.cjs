@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { assertClose } = require('./helpers.cjs');
 const context = vm.createContext({ window: {}, console });
 for (const file of ['black-hole-physics.js', 'black-hole-simulation.js', 'content.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js', file), 'utf8'), context);
@@ -14,9 +15,6 @@ const position = ([, r, theta, phi]) => [
   r * Math.sin(theta) * Math.cos(phi), r * Math.sin(theta) * Math.sin(phi), r * Math.cos(theta)
 ];
 const distance = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-const assertClose = (actual, expected, tolerance, message) => {
-  assert.ok(Math.abs(actual - expected) <= tolerance, `${message}: ${actual} vs ${expected}`);
-};
 
 test('Samples sit at exact multiples of sampleEvery * step and carry their lambdas', () => {
   const params = { M: 1, a: 0.6, q: 0.3 };

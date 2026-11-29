@@ -1,8 +1,9 @@
 /* The 3D view's logic that needs neither the DOM nor WebGL, kept apart from
  * black-hole-3d.js so the tests can load it in node: sampling a solved
  * trajectory for the scene, interpolating along it in lambda, the lensed
- * images of the star field and the status line. Scene axes follow three.js: y is the
- * spin axis (theta = 0), x-z the equatorial plane, 1 M = 1 scene unit.
+ * images of the star field, the requests for lensing tables and the status
+ * line. Scene axes follow three.js: y is the spin axis (theta = 0), x-z the
+ * equatorial plane, 1 M = 1 scene unit.
  */
 (function () {
   "use strict";
@@ -186,6 +187,86 @@
     return tracedRadius !== null && Math.abs(radius - tracedRadius) <= 0.05 * tracedRadius ? null : radius;
   }
 
+  // The view's lensing tables, about 1.5 s of rays each. trace(params,
+  // cameraRadius) builds one on the main thread, startWorker() returns a
+  // Worker running black-hole-lensing-worker.js or throws (file://), and
+  // every table to show, null when it cannot be built, goes to onTable.
+  // run(params, distance), at each run, after the camera reset: a table of
+  // the same hole within 5 % of the new camera distance stays, on screen or
+  // in flight, so re-running with only the launch changed traces nothing; the
+  // same hole at another distance goes to the worker, as for a zoom. A new
+  // hole's table goes to the worker too, instead of holding the page still
+  // for 1.5 s after the run, and until it arrives the stars keep their true
+  // positions: the lensing of the previous hole would be the wrong one.
+  // cameraMoved(distance), every frame: past 5 % from the latest table asked
+  // for, the worker traces a new one while the old one stays on screen.
+  // One request at a time. A camera move waits for the reply in flight. A run
+  // that needs another table terminates the worker instead and starts a fresh
+  // one, since the table in flight is no longer wanted: queued behind it, the
+  // next table came about 1.5 s late. A worker holds one request at most, so
+  // only a reply from the current one is taken. Without a worker, or once it
+  // has failed, camera moves keep the table, and what would go to the worker
+  // is traced on the main thread.
+  function lensingTables({ trace, startWorker, onTable }) {
+    let worker = null;
+    let hole = null;
+    // Camera radius of the latest table asked for, and of the table on
+    // screen: they differ while a request is in flight.
+    let radius = null;
+    let shownRadius = null;
+    let pending = false;
+    const show = (table) => {
+      pending = false;
+      shownRadius = radius;
+      onTable(table);
+    };
+    const traceHere = () => {
+      let table = null;
+      try { table = trace(hole, radius); } catch (_) { table = null; }
+      show(table);
+    };
+    const start = () => {
+      worker = null;
+      let next;
+      try { next = startWorker(); } catch (_) { return; }
+      next.addEventListener("message", ({ data }) => {
+        if (next === worker) show(data.table);
+      });
+      next.addEventListener("error", () => {
+        if (next !== worker) return;
+        worker = null;
+        if (pending) traceHere();
+      });
+      worker = next;
+    };
+    const ask = (nextRadius) => {
+      radius = nextRadius;
+      if (!worker) { traceHere(); return; }
+      pending = true;
+      // Plain numbers only, so the request survives structured cloning.
+      worker.postMessage({ params: hole, cameraRadius: radius });
+    };
+    start();
+    return {
+      run(params, distance) {
+        const sameHole = hole !== null && hole.M === params.M && hole.a === params.a && hole.q === params.q;
+        if (sameHole && pending && lensingTraceRadius(distance, radius) === null) return;
+        if (pending) { worker.terminate(); start(); pending = false; }
+        if (sameHole && lensingTraceRadius(distance, shownRadius) === null) { radius = shownRadius; return; }
+        if (!sameHole) {
+          hole = { M: params.M, a: params.a, q: params.q };
+          if (worker) { shownRadius = null; onTable(null); }
+        }
+        ask(lensingTraceRadius(distance));
+      },
+      cameraMoved(distance) {
+        if (!worker || hole === null || pending) return;
+        const next = lensingTraceRadius(distance, radius);
+        if (next !== null) ask(next);
+      }
+    };
+  }
+
   // The scene status line: the threeD message for `key`, then why the shown
   // run stopped while it plays or has played, then the over-extremal warning
   // when its spacetime has no horizon (not on a WebGL failure, which has no scene).
@@ -198,6 +279,7 @@
   }
 
   window.BlackHole3DCore = Object.freeze({
-    scenePosition, trajectorySamples, sampleCursor, lensingImageMap, lensedImage, lensStarField, lensingTraceRadius, statusMessage
+    scenePosition, trajectorySamples, sampleCursor, lensingImageMap, lensedImage, lensStarField, lensingTraceRadius, lensingTables,
+    statusMessage
   });
 }());

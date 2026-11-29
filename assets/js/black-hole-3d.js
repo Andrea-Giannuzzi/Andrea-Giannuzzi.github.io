@@ -57,13 +57,9 @@
   let focusMode = false;
   let starOriginalPositions = null;
   let lensingTable = null;
-  // The run's params, the camera radius of the latest table asked for, and
-  // the worker that traces the tables after the first (see refreshLensingTable).
-  let lensingParams = null;
-  let lensingRadius = null;
-  let lensingWorker = null;
-  let lensingRequest = 0;
-  let lensingPending = false;
+  // Traces and retraces lensingTable (see C.lensingTables); built once the
+  // scene exists.
+  let lensing = null;
   let messageKey = "ready";
   let formMessageKey = "";
   let lastError = null;
@@ -613,52 +609,57 @@
     // between the disk's inner edge (isco) and this trajectory's start from
     // 5-10% of the ISCO radius down to well under 1%.
     const seedRadius = horizonOuter + (isco - horizonOuter) * 0.99;
+    let result;
+    try {
+      const seed = P.initialStateFromConstants(params, {
+        radius: seedRadius, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
+        massive: true, radialDirection: "ingoing"
+      });
+      // A longer window (was maxLambda:100) is needed to actually reach
+      // the horizon from this much closer seed -- verified numerically
+      // (node) across a*=0..0.99 (the full range presets and custom
+      // launches can reach), Reissner-Nordstrom q*=0.3..0.999 and
+      // Kerr-Newman a*=0.1..0.99 with q*=0.05..0.95 (at most lambda~350):
+      // worst case (Schwarzschild) needs
+      // lambda~360, all cases reach the horizon margin within 400. The
+      // coarser step (was 0.01) is a deliberate cost/precision trade-off
+      // specific to this illustrative background element -- it is
+      // thinned to ~40 render samples regardless, and does not affect
+      // the step:0.01 solver used for the user's own chosen trajectory.
+      result = P.integrateGeodesic(params, seed, { guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000 });
+    } catch (_) {
+      return;
+    }
+    // Thin the raw samples out to ~40 instead of every RK4 step, keeping
+    // each kept sample's own affine time from the solver's sampleLambdas --
+    // needed here so updatePlungingRegion() can interpolate by elapsed
+    // lambda, not just by array index. The stride rarely lands on the last
+    // state, the closest approach to the horizon, so trajectorySamples
+    // appends it, as for the user's own trajectory.
+    const stride = Math.max(1, Math.floor(result.points.length / 40));
+    const { states, lambdas } = C.trajectorySamples(result, { stride, minRadius: horizonOuter });
+    // Need at least two samples to interpolate between; a fall reduced to a
+    // single valid sample (an extremely short-lived near-extremal one)
+    // cannot be animated and no plunging gas is drawn. When the ISCO itself
+    // lies within the 0.12 M horizon margin (a spin within about 7e-4 of its
+    // extremal value: Kerr a > 0.9993, Kerr-Newman a > 0.9533 at q 0.3),
+    // the seed is already inside it and the fall stops at once: these
+    // coordinates give nothing to integrate.
+    if (lambdas.length < 2) return;
+    const streamColors = states.map((state) => P.blackbodyColor(baseTemperature * (state[4] > 0 ? 1 / state[4] : 0)));
+    // Eight streams spread around the ring. The metric does not depend on
+    // phi, so they are this one fall turned about the axis: the same r,
+    // theta and four-velocity at every step, phi shifted by the stream's
+    // angle. Traced one by one from their own phi, as they were before, they
+    // came out identical in everything but phi, and within 3e-13 rad in phi
+    // (see the plunging-gas test), for eight times the cost: 2.8 s of every
+    // Schwarzschild run.
     const streamCount = 8;
     for (let stream = 0; stream < streamCount; stream += 1) {
-      let seed;
-      let result;
-      try {
-        seed = P.initialStateFromConstants(params, {
-          radius: seedRadius, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
-          massive: true, radialDirection: "ingoing"
-        });
-        seed[3] = (stream / streamCount) * 2 * Math.PI; // spread streams around the ring; phi does not affect the axisymmetric physics
-        // A longer window (was maxLambda:100) is needed to actually reach
-        // the horizon from this much closer seed -- verified numerically
-        // (node) across a*=0..0.99 (the full range presets and custom
-        // launches can reach), Reissner-Nordstrom q*=0.3..0.999 and
-        // Kerr-Newman a*=0.1..0.99 with q*=0.05..0.95 (at most lambda~350):
-        // worst case (Schwarzschild) needs
-        // lambda~360, all cases reach the horizon margin within 400. The
-        // coarser step (was 0.01) is a deliberate cost/precision trade-off
-        // specific to this illustrative background element -- it is
-        // thinned to ~40 render samples regardless, and does not affect
-        // the step:0.01 solver used for the user's own chosen trajectory.
-        result = P.integrateGeodesic(params, seed, { guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000 });
-      } catch (_) {
-        continue;
-      }
-      // Thin the raw samples out to ~40 per stream instead of every RK4
-      // step, keeping each kept sample's own affine time from the solver's
-      // sampleLambdas -- needed here so updatePlungingRegion() can
-      // interpolate by elapsed lambda, not just by array index. The stride
-      // rarely lands on the last state, the closest approach to the horizon,
-      // so trajectorySamples appends it, as for the user's own trajectory.
-      const stride = Math.max(1, Math.floor(result.points.length / 40));
-      const { states, lambdas } = C.trajectorySamples(result, { stride, minRadius: horizonOuter });
-      // Need at least two samples to interpolate between; a stream reduced
-      // to a single valid sample (an extremely short-lived near-extremal
-      // fall) cannot be animated and is dropped. When the ISCO itself lies
-      // within the 0.12 M horizon margin (a spin within about 7e-4 of its
-      // extremal value: Kerr a > 0.9993, Kerr-Newman a > 0.9533 at q 0.3),
-      // every seed is already inside it, all streams stop at once and no
-      // plunging gas is drawn: these coordinates give nothing to integrate.
-      if (lambdas.length < 2) continue;
-      const streamPositions = states.map((state) => new THREE.Vector3(...C.scenePosition(state)));
-      const streamColors = states.map((state) => P.blackbodyColor(baseTemperature * (state[4] > 0 ? 1 / state[4] : 0)));
+      const shift = (stream / streamCount) * 2 * Math.PI;
+      const streamPositions = states.map(([t, r, theta, phi]) => new THREE.Vector3(...C.scenePosition([t, r, theta, phi + shift])));
       plungingStreams.push({ lambdas, positions: streamPositions, colors: streamColors, lambdaEnd: lambdas[lambdas.length - 1] });
     }
-    if (plungingStreams.length === 0) return;
     const particleCount = plungingStreams.length * PLUNGE_PARTICLES_PER_STREAM;
     const geometry = new THREE.BufferGeometry();
     geometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(particleCount * 3), 3));
@@ -705,66 +706,35 @@
     plungingRegion.geometry.attributes.color.needsUpdate = true;
   }
 
-  // Recomputes the 1-D gravitational-lensing deflection table (see
-  // P.computeLensingTable) for a new run's physical parameters at the
-  // starting camera distance, right after resetCamera(). 28 traced rays take
-  // about a second, here during the run's own wait; later camera moves are
-  // retraced in a worker by refreshLensingTable.
-  function updateLensingTable(params) {
-    lensingParams = { M: params.M, a: params.a, q: params.q };
-    // 1 M-unit = 1 scene-unit globally (see setGeometry()), so the
-    // camera-to-hole scene distance is already the right M-unit radius.
-    lensingRadius = C.lensingTraceRadius(camera.position.distanceTo(blackHole.position));
-    // A table still being traced for the previous run is dropped on arrival.
-    lensingRequest += 1;
-    lensingPending = false;
-    try {
-      lensingTable = P.computeLensingTable(lensingParams, { cameraRadius: lensingRadius });
-    } catch (_) {
-      // Lensing is a display enhancement layered on top of the geodesic
-      // simulator; if the table cannot be built the scene still renders
-      // correctly without it (stars simply keep their true positions).
-      lensingTable = null;
-    }
-  }
-
-  // Zooming, panning, focus mode and resizing change the camera's distance from
-  // the hole, and with it the shadow and the Einstein ring. Once it is more
-  // than 5 % from the distance of the current table, the worker traces a new
-  // one while the old one stays on screen; one request at a time, and a
-  // reply to an earlier request or run is dropped. Without a worker (file://)
-  // each run keeps its first table, as it did before the worker.
-  function refreshLensingTable() {
-    if (!lensingWorker || !lensingParams || lensingPending) return;
-    const radius = C.lensingTraceRadius(camera.position.distanceTo(blackHole.position), lensingRadius);
-    if (radius === null) return;
-    lensingRadius = radius;
-    lensingRequest += 1;
-    lensingPending = true;
-    lensingWorker.postMessage({ id: lensingRequest, params: lensingParams, cameraRadius: radius });
-  }
-  function startLensingWorker() {
-    try {
-      lensingWorker = new Worker("assets/js/black-hole-lensing-worker.js");
-    } catch (_) {
-      return;
-    }
-    lensingWorker.addEventListener("message", ({ data }) => {
-      if (data.id !== lensingRequest) return;
-      lensingPending = false;
-      lensingTable = data.table;
-    });
-    lensingWorker.addEventListener("error", () => {
-      lensingWorker = null;
-      lensingPending = false;
+  // 1 M = 1 scene unit (see setGeometry()), so the camera's scene distance
+  // from the hole is already the M-unit radius the lensing table is traced at.
+  // Zooming, panning, focus mode and resizing all change it.
+  const cameraDistance = () => camera.position.distanceTo(blackHole.position);
+  function startLensing() {
+    lensing = C.lensingTables({
+      trace: (params, cameraRadius) => P.computeLensingTable(params, { cameraRadius }),
+      startWorker: () => new Worker("assets/js/black-hole-lensing-worker.js"),
+      onTable: (table) => { lensingTable = table; }
     });
   }
 
   // Draws each star at its primary image and, in secondaryStars, at its
   // secondary image across the hole (see C.lensStarField). Centered on the
-  // hole, not on controls.target, which a pan moves away from it.
+  // hole, not on controls.target, which a pan moves away from it. The images
+  // depend only on the camera position, the hole position and the table, so
+  // while none of them changes the stars stay where they are and no buffer is
+  // uploaded: relensing them every frame cost about 90 % of the frame's
+  // script with the camera still. The camera is compared within 1e-9 of its
+  // distance from the hole, not exactly: OrbitControls rebuilds the position from
+  // spherical coordinates on every update, and for about 3 % of positions
+  // the round trip moves it by one unit in the last place each frame.
+  let lensedFor = null;
   function applyLensing() {
     if (!stars || !starOriginalPositions) return;
+    const tolerance = 1e-9 * camera.position.distanceTo(blackHole.position);
+    if (lensedFor && lensedFor.table === lensingTable && lensedFor.hole.equals(blackHole.position)
+      && lensedFor.camera.distanceTo(camera.position) <= tolerance) return;
+    lensedFor = { table: lensingTable, camera: camera.position.clone(), hole: blackHole.position.clone() };
     const primary = stars.geometry.attributes;
     const secondary = secondaryStars.geometry.attributes;
     C.lensStarField(starOriginalPositions, primary.position.array, camera.position, blackHole.position, lensingTable,
@@ -987,7 +957,7 @@
     affineTime = 0; sampleIndex = 0; paused = reducedMotion.matches;
     const params = setGeometry(next.config);
     resetCamera();
-    updateLensingTable(params);
+    lensing.run(params, cameraDistance());
     particle.visible = true;
     particleHalo.visible = true;
     $("#pause").disabled = false; $("#restart").disabled = false;
@@ -1045,7 +1015,7 @@
     }
     updatePlungingRegion();
     controls.update();
-    refreshLensingTable();
+    lensing.cameraMoved(cameraDistance());
     applyLensing();
     renderer.render(scene, camera);
     frame = requestAnimationFrame(animate);
@@ -1164,7 +1134,7 @@
   if (window.matchMedia("(max-width: 700px)").matches) $("#parameter-panel").open = false;
   localize();
   try { createScene(); } catch (_) { failRenderer(); return; }
-  startLensingWorker();
+  startLensing();
   startFrames();
   try { fillConfiguration(S.presetConfiguration()); }
   catch (error) { lastError = error; $("[data-simulation-status]").textContent = localError(error); }

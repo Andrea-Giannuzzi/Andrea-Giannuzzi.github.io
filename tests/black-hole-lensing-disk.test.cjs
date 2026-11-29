@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { assertClose } = require('./helpers.cjs');
 const context = vm.createContext({ window: {} });
 vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js/black-hole-physics.js'), 'utf8'), context);
 const P = context.window.KerrNewmanPhysics;
@@ -10,6 +11,17 @@ const P = context.window.KerrNewmanPhysics;
 const schwarzschild = { M: 1, a: 0, q: 0 };
 const kerr = { M: 1, a: 0.7, q: 0 };
 const distance = (a, b) => Math.hypot(...a.map((x, i) => x - b[i]));
+// Gas released 99 % of the way from the horizon to `isco` with the E and L_z
+// of the circular orbit at `isco`, as buildPlungingRegion (black-hole-3d.js)
+// seeds its plunging streams.
+const seedFor = (params, isco) => {
+  const horizon = P.horizonData(params).outer;
+  const orbit = P.circularOrbitFourVelocity(params, isco, 'prograde');
+  return P.initialStateFromConstants(params, {
+    radius: horizon + (isco - horizon) * 0.99, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
+    massive: true, radialDirection: 'ingoing'
+  });
+};
 // Default Schwarzschild tables, built once: each costs ~2 s here.
 const defaultTables = {};
 const defaultTable = (cameraRadius) => (defaultTables[cameraRadius] ??= P.computeLensingTable(schwarzschild, { cameraRadius }));
@@ -98,19 +110,33 @@ test('Reissner-Nordstrom: gas released just inside the ISCO plunges to the horiz
   // ISCO (6 M) that seed lies in the stable region and is rejected, so the
   // charged view showed no plunging gas.
   const params = { M: 1, a: 0, q: 0.8 };
-  const horizon = P.horizonData(params).outer;
-  const seedFor = (isco) => {
-    const orbit = P.circularOrbitFourVelocity(params, isco, 'prograde');
-    return P.initialStateFromConstants(params, {
-      radius: horizon + (isco - horizon) * 0.99, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
-      massive: true, radialDirection: 'ingoing'
-    });
-  };
-  assert.throws(() => seedFor(6), (error) => error.code === 'nonRealRadialVelocity');
-  const result = P.integrateGeodesic(params, seedFor(P.iscoRadius(params)), {
+  assert.throws(() => seedFor(params, 6), (error) => error.code === 'nonRealRadialVelocity');
+  const result = P.integrateGeodesic(params, seedFor(params, P.iscoRadius(params)), {
     guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000
   });
   assert.equal(result.stopReason, 'outerHorizon');
+});
+
+test('The plunging gas falls the same way at every phi, so the 3D view traces one stream and turns it about the axis', () => {
+  // buildPlungingRegion (black-hole-3d.js) draws eight streams 45 degrees
+  // apart. The metric does not depend on phi, so started at another phi the
+  // same fall has the same r, theta and four-velocity at every step and phi
+  // shifted by the starting angle, frame dragging included: the view traces
+  // one stream and adds each stream's angle to phi.
+  const settings = { guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000 };
+  const shift = 0.75 * Math.PI;
+  for (const params of [{ M: 1, a: 0, q: 0 }, { M: 1, a: -0.8, q: 0.2 }]) {
+    const base = P.integrateGeodesic(params, seedFor(params, P.iscoRadius(params)), settings);
+    const seed = seedFor(params, P.iscoRadius(params));
+    seed[3] = shift;
+    const turned = P.integrateGeodesic(params, seed, settings);
+    assert.equal(base.stopReason, 'outerHorizon');
+    assert.deepEqual([turned.stopReason, turned.lambda, turned.points.length], [base.stopReason, base.lambda, base.points.length]);
+    turned.points.forEach((state, i) => state.forEach((value, k) => {
+      if (k === 3) assertClose(value - shift, base.points[i][3], 1e-12, `a ${params.a}: phi at sample ${i}`);
+      else assert.equal(value, base.points[i][k], `a ${params.a}: component ${k} at sample ${i}`);
+    }));
+  }
 });
 
 test('Kerr-Newman ISCO: the circular orbit of least |L_z| in each sense, between the Kerr and Reissner-Nordstrom limits', () => {
@@ -139,16 +165,8 @@ test('Kerr-Newman ISCO: the circular orbit of least |L_z| in each sense, between
   // Reissner-Nordstrom test above). From the spin-only Kerr ISCO it used for
   // Kerr-Newman, every stream was rejected; from the real one it plunges.
   const params = { M: 1, a: 0.7, q: 0.5 };
-  const horizon = P.horizonData(params).outer;
-  const seedFor = (isco) => {
-    const orbit = P.circularOrbitFourVelocity(params, isco, 'prograde');
-    return P.initialStateFromConstants(params, {
-      radius: horizon + (isco - horizon) * 0.99, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
-      massive: true, radialDirection: 'ingoing'
-    });
-  };
-  assert.throws(() => seedFor(P.iscoRadius(kerr)), (error) => error.code === 'nonRealRadialVelocity');
-  const result = P.integrateGeodesic(params, seedFor(P.iscoRadius(params)), {
+  assert.throws(() => seedFor(params, P.iscoRadius(kerr)), (error) => error.code === 'nonRealRadialVelocity');
+  const result = P.integrateGeodesic(params, seedFor(params, P.iscoRadius(params)), {
     guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000
   });
   assert.equal(result.stopReason, 'outerHorizon');
