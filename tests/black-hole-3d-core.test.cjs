@@ -502,6 +502,36 @@ test('The ISCO ring sits at the prograde ISCO the disk starts from, with its own
   for (const language of ['it', 'en']) assert.equal(copyFor(language).threeD.iscoToggle, 'ISCO');
 });
 
+test('The far plane is twice the zoom-out limit, after a Reset as after a layout change', () => {
+  assert.match(source, /const farPlane = \(\) => Math\.max\(1000, 2 \* controls\.maxDistance\);/);
+  const farSettings = [...source.matchAll(/camera\.far = ([^;]+);/g)].map(([, value]) => value);
+  assert.deepEqual(farSettings, ['farPlane()', 'farPlane()'], 'set only by resetCamera and layoutScene');
+  const limit = 'controls.maxDistance = Math.max(100, viewRadius * 5) * layoutScale;';
+  assert.equal(source.split(limit).length - 1, 2, 'the zoom limit modelled below, set in both');
+  for (const name of ['resetCamera', 'layoutScene']) {
+    const match = source.match(new RegExp(`function ${name}\\(\\) \\{[\\s\\S]*?\\n  \\}`));
+    assert.ok(match, `${name} found`);
+    const limitAt = match[0].indexOf(limit), farAt = match[0].indexOf('camera.far = farPlane();');
+    assert.ok(limitAt >= 0 && farAt > limitAt, `${name}: the zoom limit first, then the far plane from it`);
+  }
+  // The far plane each function used to set, and the new one. Reset with the
+  // panel open in an 820 px window (layoutScale 2.4) after a launch from
+  // 100 M (viewRadius 150) put the far plane, 1500 M, closer than the zoom
+  // limit, 1800 M. The new one is never closer than either old value.
+  const zoomLimit = (viewRadius, layoutScale) => Math.max(100, viewRadius * 5) * layoutScale;
+  const oldReset = (viewRadius) => Math.max(1000, viewRadius * 10);
+  const oldLayout = (viewRadius, layoutScale) => Math.max(1000, viewRadius * 10 * layoutScale);
+  const far = (viewRadius, layoutScale) => Math.max(1000, 2 * zoomLimit(viewRadius, layoutScale));
+  assert.ok(oldReset(150) < zoomLimit(150, 2.4), '1500 < 1800');
+  for (const viewRadius of [9.9, 12, 19, 20, 48, 150, 450]) {
+    for (const layoutScale of [1, 1.15, 2.4, 10]) {
+      const label = `viewRadius ${viewRadius}, layoutScale ${layoutScale}`;
+      assert.ok(far(viewRadius, layoutScale) >= Math.max(oldReset(viewRadius), oldLayout(viewRadius, layoutScale)), label);
+      assert.ok(far(viewRadius, layoutScale) >= 2 * zoomLimit(viewRadius, layoutScale), label);
+    }
+  }
+});
+
 test('The status line adds the translated stop reason and the over-extremal warning where they belong', () => {
   // Every stop reason integrateGeodesic can return, read from its source: the
   // string literals there are exactly those (a thrown code is kept only when
@@ -549,6 +579,15 @@ test('The 3D panel gives the disk ISCO and the radiative efficiency 1 - E_ISCO, 
   for (const language of ['it', 'en']) {
     assert.ok(copyFor(language).threeD.iscoRadius && copyFor(language).threeD.radiativeEfficiency, language);
   }
+});
+
+test('Each scene toggle starts from its checkbox, which a browser may restore unticked on reload', () => {
+  for (const [flag, id] of [['diskVisible', 'disk-toggle'], ['ergosphereVisible', 'ergosphere-toggle'],
+    ['photonSphereVisible', 'photon-sphere-toggle'], ['iscoVisible', 'isco-toggle']]) {
+    assert.match(source, new RegExp(`let ${flag} = \\$\\("#${id}"\\)\\.checked;`), flag);
+    assert.match(page, new RegExp(`<input id="${id}" type="checkbox" checked>`), `${id} on the page`);
+  }
+  assert.match(source, /function buildDecorativeDisk\(\) \{[\s\S]*?disk\.visible = diskVisible;\s*scene\.add\(disk\);/, 'the intro disk too');
 });
 
 test('Every message key and preset of the 3D page has Italian and English copy', () => {
