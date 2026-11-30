@@ -44,7 +44,7 @@
   // pair (prograde/retrograde) for Kerr -- see buildPhotonSphere(). Only
   // one representation exists at a time; the unused ones stay null.
   let photonSphere, photonSphereWire, photonSphereRingPrograde, photonSphereRingRetrograde;
-  // Per-stream (lambda, position, color) sample tables for the plunging
+  // Per-stream (t, position, color) sample tables for the plunging
   // region, kept so updatePlungingRegion() can animate them -- see
   // buildPlungingRegion().
   let plungingStreams = [];
@@ -54,6 +54,9 @@
   let diskVisible = true;
   let ergosphereVisible = true;
   let photonSphereVisible = true;
+  let iscoRing = null;
+  // From the checkbox, which a browser may restore unticked on reload.
+  let iscoVisible = $("#isco-toggle").checked;
   let focusMode = false;
   let starOriginalPositions = null;
   let lensingTable = null;
@@ -223,8 +226,18 @@
     const c = copy();
     const { result, properties } = simulation;
     const checks = result.checks;
+    // The disk's ISCO, prograde, and the share of rest energy the gas
+    // radiates before it plunges from there, 1 - E_ISCO: 5.7 % for
+    // Schwarzschild, 32 % at a 0.998. N/A without a horizon, as in 2D. At
+    // exact extremality the ISCO is given at r = M, where the circular orbit
+    // has no four-velocity, so the efficiency reads N/A there; its limit for
+    // Kerr is 1 - 1/sqrt(3), 42.3 %.
+    const isco = P.iscoRadius(simulation.params);
+    const iscoEnergy = isco === null ? null : P.circularOrbitFourVelocity(simulation.params, isco, "prograde")?.energy;
     const rows = [
       [c.outerHorizon, properties.hasHorizon ? `${format(properties.outer)} M` : c.overExtremalWarning],
+      [text("iscoRadius"), isco === null ? format(null) : `${format(isco)} M`],
+      [text("radiativeEfficiency"), Number.isFinite(iscoEnergy) ? `${(100 * (1 - iscoEnergy)).toPrecision(3)} %` : format(null)],
       [c.normalizationError, format(checks.normalizationError)],
       [c.energyChange, format(checks.relativeEnergyChange)],
       [c.momentumChange, checks.angularMomentumIsZero ? `|ΔL_z| = ${format(checks.absoluteAngularMomentumChange)}` : format(checks.relativeAngularMomentumChange)],
@@ -296,6 +309,10 @@
     $("#reset-camera").disabled = true;
   }
   const DISK_PARTICLE_COUNT = 25000;
+  // M of Boyer-Lindquist time t per second of animation: the disk turns at
+  // its Keplerian Omega = dphi/dt on this clock, the time of a distant
+  // observer.
+  const COORDINATE_TIME_SCALE = 60;
   // Position, differential (Keplerian) rotation and a relativistic Doppler
   // beaming factor are computed live in the vertex shader from per-particle
   // attributes baked once (radius, initial angle, angular velocity, camera-
@@ -403,7 +420,7 @@
     geometry.setAttribute("aBeta", new THREE.BufferAttribute(betas, 1));
     geometry.setAttribute("aColor", new THREE.BufferAttribute(colors, 3));
     const material = new THREE.ShaderMaterial({
-      uniforms: { uTime: { value: diskClock }, uSpeedScale: { value: 60 }, uSize: { value: 1 } },
+      uniforms: { uTime: { value: diskClock }, uSpeedScale: { value: COORDINATE_TIME_SCALE }, uSize: { value: 1 } },
       vertexShader: DISK_VERTEX_SHADER,
       fragmentShader: DISK_FRAGMENT_SHADER,
       transparent: true, depthWrite: false, blending: THREE.AdditiveBlending
@@ -544,6 +561,28 @@
     }
   }
 
+  // The ISCO the disk starts from and the plunging gas leaves, P.iscoRadius
+  // in the prograde sense, as a torus in the equatorial plane like the
+  // photon orbits. None without a horizon, where the disk falls back to a
+  // radius that is not an ISCO of this spacetime (see buildDisk), nor on the
+  // horizon itself, where the exactly extremal ISCO is given (r = M). Drawn
+  // over the disk and under the plunging gas (renderOrder 1 and 2): the gas
+  // starts 0.01 (isco - r+) inside the ISCO, within the ring's tube, and
+  // winds there for a fifth to over half of its fall.
+  function buildIscoRing(params) {
+    if (iscoRing) { scene.remove(iscoRing); iscoRing.geometry.dispose(); iscoRing.material.dispose(); }
+    iscoRing = null;
+    const radius = P.iscoRadius(params);
+    if (radius === null || radius <= P.horizonData(params).outer) return;
+    iscoRing = new THREE.Mesh(new THREE.TorusGeometry(radius, Math.max(0.01, radius * 0.01), 8, 128), new THREE.MeshBasicMaterial({
+      color: 0x7ee8a2, transparent: true, opacity: 0.7, depthWrite: false
+    }));
+    iscoRing.rotation.x = Math.PI / 2;
+    iscoRing.renderOrder = 1;
+    iscoRing.visible = iscoVisible;
+    scene.add(iscoRing);
+  }
+
   // Below the ISCO no stable circular orbit exists: gas that reaches it
   // plunges toward the horizon on a dynamical (near free-fall) timescale
   // instead of the slow viscous inspiral that maintains the disk above it.
@@ -560,7 +599,7 @@
   // dimmed/reddened along the fall using the geodesic's own local redshift
   // g = 1/u^t (state[4]), the same ratio already used for the stable disk.
   //
-  // Each stream's full (lambda, position, color) sample table is kept, not
+  // Each stream's full (t, position, color) sample table is kept, not
   // flattened into a static point cloud: gas falling from the ISCO to the
   // horizon is a continuous, ongoing flow (there is always more gas
   // arriving), not a single blob that fell once and now sits frozen in
@@ -569,14 +608,6 @@
   // technique updatePlayback() already uses for the main trajectory,
   // applied per stream instead of once.
   const PLUNGE_PARTICLES_PER_STREAM = 5;
-  // Real seconds per M of the fall's own affine time. Deliberately smaller
-  // than the disk's uSpeedScale (60): the plunge happens on a dynamical
-  // (near free-fall) timescale, genuinely much shorter than the disk's
-  // viscous orbital period -- a Schwarzschild fall from just inside the
-  // ISCO (lambda_end ~ 45M) takes ~3s at this scale, and higher-spin holes
-  // fall faster still purely because their own lambda_end shrinks (verified
-  // numerically), with no extra per-spin tuning needed.
-  const PLUNGE_SPEED_SCALE = 15;
   function buildPlungingRegion(params, isco, horizonOuter) {
     if (plungingRegion) { scene.remove(plungingRegion); plungingRegion.geometry.dispose(); plungingRegion.material.dispose(); }
     plungingRegion = null;
@@ -624,19 +655,21 @@
       // lambda~360, all cases reach the horizon margin within 400. The
       // coarser step (was 0.01) is a deliberate cost/precision trade-off
       // specific to this illustrative background element -- it is
-      // thinned to ~40 render samples regardless, and does not affect
+      // thinned to ~600 render samples regardless, and does not affect
       // the step:0.01 solver used for the user's own chosen trajectory.
       result = P.integrateGeodesic(params, seed, { guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000 });
     } catch (_) {
       return;
     }
-    // Thin the raw samples out to ~40 instead of every RK4 step, keeping
-    // each kept sample's own affine time from the solver's sampleLambdas --
-    // needed here so updatePlungingRegion() can interpolate by elapsed
-    // lambda, not just by array index. The stride rarely lands on the last
-    // state, the closest approach to the horizon, so trajectorySamples
-    // appends it, as for the user's own trajectory.
-    const stride = Math.max(1, Math.floor(result.points.length / 40));
+    // Thin the raw samples out to ~600. The gas winds about the hole before
+    // it falls, 6 times in Schwarzschild, 13 at a 0.9, 56 at a 0.998 (40, 81
+    // and 349 rad of phi), and updatePlungingRegion() moves its parcels in
+    // straight lines between samples: with the ~40 samples used before, 2 to
+    // 4 rad apart, they cut chords up to 2.4 M inside the orbit; with ~600
+    // the chords stay within 0.08 M of it (0.02 to 0.06 M below a 0.99). The stride rarely lands on the last state,
+    // the closest approach to the horizon, so trajectorySamples appends it,
+    // as for the user's own trajectory.
+    const stride = Math.max(1, Math.floor(result.points.length / 600));
     const { states, lambdas } = C.trajectorySamples(result, { stride, minRadius: horizonOuter });
     // Need at least two samples to interpolate between; a fall reduced to a
     // single valid sample (an extremely short-lived near-extremal one)
@@ -647,6 +680,15 @@
     // coordinates give nothing to integrate.
     if (lambdas.length < 2) return;
     const streamColors = states.map((state) => P.blackbodyColor(baseTemperature * (state[4] > 0 ? 1 / state[4] : 0)));
+    // The gas runs on the disk's clock, the Boyer-Lindquist time t of a
+    // distant observer (COORDINATE_TIME_SCALE), not on its own proper time:
+    // at the ISCO its dphi/dt is the disk's Omega, so it leaves the disk
+    // turning with it, and near the horizon it slows down and dims as seen
+    // from far. On its proper time, at 15 M per second, it turned at 36 %
+    // of the disk's rate at the ISCO in Schwarzschild, 48 % at a 0.7. A fall
+    // lasts about 9 s in Schwarzschild (t = 531 M at the 0.12 M margin),
+    // three quarters of it winding just inside the ISCO before it drops.
+    const times = states.map((state) => state[0]);
     // Eight streams spread around the ring. The metric does not depend on
     // phi, so they are this one fall turned about the axis: the same r,
     // theta and four-velocity at every step, phi shifted by the stream's
@@ -658,7 +700,7 @@
     for (let stream = 0; stream < streamCount; stream += 1) {
       const shift = (stream / streamCount) * 2 * Math.PI;
       const streamPositions = states.map(([t, r, theta, phi]) => new THREE.Vector3(...C.scenePosition([t, r, theta, phi + shift])));
-      plungingStreams.push({ lambdas, positions: streamPositions, colors: streamColors, lambdaEnd: lambdas[lambdas.length - 1] });
+      plungingStreams.push({ times, positions: streamPositions, colors: streamColors, timeEnd: times[times.length - 1] });
     }
     const particleCount = plungingStreams.length * PLUNGE_PARTICLES_PER_STREAM;
     const geometry = new THREE.BufferGeometry();
@@ -668,6 +710,8 @@
       size: 0.05, vertexColors: true, blending: THREE.AdditiveBlending,
       transparent: true, opacity: 0.65, depthWrite: false
     }));
+    // After the ISCO ring, so the gas winding inside its tube adds on top of it.
+    plungingRegion.renderOrder = 2;
     scene.add(plungingRegion);
     updatePlungingRegion();
   }
@@ -684,12 +728,12 @@
     const colorsAttribute = plungingRegion.geometry.attributes.color.array;
     let cursor = 0;
     for (const stream of plungingStreams) {
-      const { lambdas, positions: streamPositions, colors: streamColors, lambdaEnd } = stream;
+      const { times, positions: streamPositions, colors: streamColors, timeEnd } = stream;
       for (let generation = 0; generation < PLUNGE_PARTICLES_PER_STREAM; generation += 1) {
-        const phase = generation * (lambdaEnd / PLUNGE_PARTICLES_PER_STREAM);
-        let localLambda = (diskClock * PLUNGE_SPEED_SCALE + phase) % lambdaEnd;
-        if (localLambda < 0) localLambda += lambdaEnd;
-        const { index, nextIndex, fraction } = C.sampleCursor(lambdas, localLambda);
+        const phase = generation * (timeEnd / PLUNGE_PARTICLES_PER_STREAM);
+        let localTime = (diskClock * COORDINATE_TIME_SCALE + phase) % timeEnd;
+        if (localTime < 0) localTime += timeEnd;
+        const { index, nextIndex, fraction } = C.sampleCursor(times, localTime);
         const p0 = streamPositions[index], p1 = streamPositions[nextIndex];
         const c0 = streamColors[index], c1 = streamColors[nextIndex];
         const base = cursor * 3;
@@ -887,6 +931,7 @@
     for (const object of [photonSphere, photonSphereWire, photonSphereRingPrograde, photonSphereRingRetrograde]) {
       if (object) object.visible = photonSphereVisible;
     }
+    buildIscoRing(params);
     // *2: leave visible margin beyond the disk's outer edge for background
     // stars and lensing to read -- framing exactly at diskOuter (the old
     // formula) put the disk's rim against the viewport edge, crowding out
@@ -1114,6 +1159,10 @@
     for (const object of [photonSphere, photonSphereWire, photonSphereRingPrograde, photonSphereRingRetrograde]) {
       if (object) object.visible = photonSphereVisible;
     }
+  });
+  $("#isco-toggle").addEventListener("change", (event) => {
+    iscoVisible = event.target.checked;
+    if (iscoRing) iscoRing.visible = iscoVisible;
   });
   // Lives outside #ui-layer (see the HTML) so it stays clickable even while
   // everything else is hidden -- otherwise there would be no way back.

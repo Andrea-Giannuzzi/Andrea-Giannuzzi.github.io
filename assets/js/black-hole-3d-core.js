@@ -16,8 +16,9 @@
   // The solver keeps one state every sampleEvery steps, so its last step is
   // generally not among result.points. For a stop at the horizon margin that
   // last state is the closest approach, the point the drawing exists to show
-  // (a Schwarzschild plunge thinned to ~40 samples otherwise ended at r = 3.66
-  // instead of 2.13), so it is appended with its own lambda unless it is not
+  // (the Schwarzschild plunging gas, when the view still thinned it to ~40
+  // samples, otherwise ended at r = 3.66 instead of 2.13), so it is appended
+  // with its own lambda unless it is not
   // finite or already the last sample. `stride` thins the samples further.
   // Non-finite states and states at or inside `minRadius` are skipped: one
   // NaN vertex would poison the bounding sphere of the whole Points object.

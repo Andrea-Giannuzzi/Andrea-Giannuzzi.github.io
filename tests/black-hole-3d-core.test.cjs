@@ -82,25 +82,62 @@ test('The final state is appended once, and only when it is finite and outside m
     'final state inside minRadius');
 });
 
-test('A plunge thinned to ~40 samples still reaches the horizon margin', () => {
-  // The fall black-hole-3d.js buildPlungingRegion draws for Schwarzschild.
-  const params = { M: 1, a: 0, q: 0 };
-  const isco = P.iscoRadius(params);
-  const horizon = P.horizonData(params).outer;
-  const orbit = P.circularOrbitFourVelocity(params, isco, 'prograde');
-  const seed = P.initialStateFromConstants(params, {
-    radius: horizon + (isco - horizon) * 0.99, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
-    massive: true, radialDirection: 'ingoing'
-  });
-  const result = P.integrateGeodesic(params, seed, { guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000 });
-  assert.equal(result.stopReason, 'outerHorizon');
-  const stride = Math.max(1, Math.floor(result.points.length / 40));
-  const lastStrided = result.points[Math.floor((result.points.length - 1) / stride) * stride];
-  const { states } = C.trajectorySamples(result, { stride, minRadius: horizon });
-  assert.ok(lastStrided[1] > 3, `the stride alone stops at r = ${lastStrided[1]}`);
-  assert.ok(states.length >= 30 && states.length <= 45, `${states.length} samples`);
-  assertClose(states[states.length - 1][1], horizon + P.NUMERICS.horizonMargin, 0.05, 'last drawn radius');
-  assert.ok(states.every((state) => state[1] > horizon));
+test('A plunge thinned to ~600 samples follows its orbit and still reaches the horizon margin', () => {
+  // The fall black-hole-3d.js buildPlungingRegion draws, for Schwarzschild,
+  // Kerr a 0.9 and a 0.998, where it winds 56 times before it drops. Its parcels move in straight lines between samples, so
+  // the chord between two samples must stay close to the orbit: at most
+  // r (1 - cos(dphi / 2)) away from it.
+  assert.match(source, /Math\.floor\(result\.points\.length \/ 600\)/, 'the stride the view uses');
+  for (const params of [{ M: 1, a: 0, q: 0 }, { M: 1, a: 0.9, q: 0 }, { M: 1, a: 0.998, q: 0 }]) {
+    const isco = P.iscoRadius(params);
+    const horizon = P.horizonData(params).outer;
+    const orbit = P.circularOrbitFourVelocity(params, isco, 'prograde');
+    const seed = P.initialStateFromConstants(params, {
+      radius: horizon + (isco - horizon) * 0.99, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
+      massive: true, radialDirection: 'ingoing'
+    });
+    const result = P.integrateGeodesic(params, seed, { guardCoordinates: true, maxLambda: 400, step: 0.03, maxSteps: 14000 });
+    assert.equal(result.stopReason, 'outerHorizon');
+    const sag = (count) => {
+      const stride = Math.max(1, Math.floor(result.points.length / count));
+      const { states } = C.trajectorySamples(result, { stride, minRadius: horizon });
+      let worst = 0;
+      for (let i = 1; i < states.length; i += 1) {
+        const dphi = states[i][3] - states[i - 1][3];
+        worst = Math.max(worst, Math.min(states[i][1], states[i - 1][1]) * (1 - Math.cos(dphi / 2)));
+      }
+      return { states, worst };
+    };
+    assert.ok(sag(40).worst > 1, `a ${params.a}: ~40 samples cut chords of ${sag(40).worst} M`);
+    const { states, worst } = sag(600);
+    assert.ok(worst < 0.09, `a ${params.a}: ~600 samples stay within ${worst} M of the orbit`);
+    assertClose(states[states.length - 1][1], horizon + P.NUMERICS.horizonMargin, 0.05, `a ${params.a}: last drawn radius`);
+    assert.ok(states.every((state) => state[1] > horizon));
+  }
+});
+
+test('The plunging gas runs on the disk\'s clock, so it leaves the ISCO turning with the disk', () => {
+  // Both move on Boyer-Lindquist time t at COORDINATE_TIME_SCALE M per
+  // second: the disk at its Keplerian Omega = dphi/dt, the gas along its
+  // samples' t. Just inside the ISCO the gas then turns at the disk's rate,
+  // within the 1 % its slightly smaller radius adds; on its own proper time,
+  // at 15 M per second, it turned at 36 to 56 % of it.
+  assert.match(source, /uSpeedScale: \{ value: COORDINATE_TIME_SCALE \}/);
+  assert.match(source, /diskClock \* COORDINATE_TIME_SCALE/);
+  assert.match(source, /C\.sampleCursor\(times, localTime\)/);
+  assert.match(source, /const times = states\.map\(\(state\) => state\[0\]\)/);
+  for (const params of [{ M: 1, a: 0, q: 0 }, { M: 1, a: 0.7, q: 0 }, { M: 1, a: 0.6, q: 0.5 }, { M: 1, a: -0.8, q: 0.2 }]) {
+    const isco = P.iscoRadius(params);
+    const horizon = P.horizonData(params).outer;
+    const orbit = P.circularOrbitFourVelocity(params, isco, 'prograde');
+    const seed = P.initialStateFromConstants(params, {
+      radius: horizon + (isco - horizon) * 0.99, energy: orbit.energy, angularMomentum: orbit.angularMomentum,
+      massive: true, radialDirection: 'ingoing'
+    });
+    const omega = P.keplerianAngularVelocity(params, isco, 'prograde');
+    assertClose(seed[7] / seed[4] / omega, 1, 0.015, `a ${params.a} q ${params.q}: gas dphi/dt over disk Omega`);
+    assert.ok(seed[7] * 15 / (omega * 60) < 0.6, `a ${params.a} q ${params.q}: on proper time it lagged`);
+  }
 });
 
 test('The playback cursor finds the interval and the fraction through it', () => {
@@ -425,6 +462,19 @@ test('Lensing tables without a worker, or with a worker that fails, are traced o
   assert.equal(restart.traced.length, 1, 'no worker left: camera moves keep the table');
 });
 
+test('The ISCO ring sits at the prograde ISCO the disk starts from, with its own toggle, and only with a horizon', () => {
+  assert.match(source, /function buildIscoRing\(params\) \{[\s\S]*?const radius = P\.iscoRadius\(params\);\s*if \(radius === null \|\| radius <= P\.horizonData\(params\)\.outer\) return;/);
+  assert.match(source, /iscoRing\.renderOrder = 1;/);
+  assert.match(source, /plungingRegion\.renderOrder = 2;/, 'the gas is drawn over the ring');
+  assert.match(source, /let iscoVisible = \$\("#isco-toggle"\)\.checked;/);
+  assert.equal(P.iscoRadius({ M: 1, a: 1, q: 0 }), P.horizonData({ M: 1, a: 1, q: 0 }).outer, 'extremal: on the horizon, no ring');
+  assert.match(source, /buildIscoRing\(params\);/, 'rebuilt with the geometry of each run');
+  assert.match(page, /<input id="isco-toggle" type="checkbox" checked> <span data-i18n="threeD\.iscoToggle">ISCO<\/span>/);
+  assert.match(source, /\$\("#isco-toggle"\)\.addEventListener\("change"/);
+  assert.equal(P.iscoRadius({ M: 1, a: 1.1, q: 0 }), null, 'no horizon, no ring');
+  for (const language of ['it', 'en']) assert.equal(copyFor(language).threeD.iscoToggle, 'ISCO');
+});
+
 test('The status line adds the translated stop reason and the over-extremal warning where they belong', () => {
   // Every stop reason integrateGeodesic can return, read from its source: the
   // string literals there are exactly those (a thrown code is kept only when
@@ -455,6 +505,22 @@ test('The status line adds the translated stop reason and the over-extremal warn
       const message = C.statusMessage(copy, 'end', run);
       assert.ok(message.includes(copy.stopReasons[run.result.stopReason]) && !message.includes('undefined'), `${language} ${name}`);
     }
+  }
+});
+
+test('The 3D panel gives the disk ISCO and the radiative efficiency 1 - E_ISCO, N/A without a horizon', () => {
+  assert.match(source, /const isco = P\.iscoRadius\(simulation\.params\);/);
+  assert.match(source, /\[text\("iscoRadius"\), isco === null \? format\(null\) : `\$\{format\(isco\)\} M`\]/);
+  assert.match(source, /\[text\("radiativeEfficiency"\), Number\.isFinite\(iscoEnergy\) \? `\$\{\(100 \* \(1 - iscoEnergy\)\)\.toPrecision\(3\)\} %` : format\(null\)\]/);
+  const efficiency = (params) => {
+    const isco = P.iscoRadius(params);
+    return isco === null ? null : `${(100 * (1 - P.circularOrbitFourVelocity(params, isco, 'prograde').energy)).toPrecision(3)} %`;
+  };
+  assert.equal(efficiency({ M: 1, a: 0, q: 0 }), `${(100 * (1 - Math.sqrt(8 / 9))).toPrecision(3)} %`, 'Schwarzschild, E = sqrt(8/9)');
+  assert.equal(efficiency({ M: 1, a: 0.998, q: 0 }), '32.1 %');
+  assert.equal(efficiency({ M: 1, a: 1.1, q: 0 }), null);
+  for (const language of ['it', 'en']) {
+    assert.ok(copyFor(language).threeD.iscoRadius && copyFor(language).threeD.radiativeEfficiency, language);
   }
 });
 
