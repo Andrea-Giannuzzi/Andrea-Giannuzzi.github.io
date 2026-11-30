@@ -264,6 +264,15 @@
   const farPlane = () => Math.max(1000, 2 * controls.maxDistance);
   function resetCamera() {
     if (!controls) return;
+    // A quick drag leaves the controls turning for about a second on their
+    // damping (sphericalDelta, panOffset), which neither this pose nor
+    // OrbitControls' own reset() clears: a Reset 0.3 s after the drag ended
+    // 30 degrees off the pose. An update with damping off spends what is
+    // left and zeroes it, so we do it before setting the pose.
+    const damping = controls.enableDamping;
+    controls.enableDamping = false;
+    controls.update();
+    controls.enableDamping = damping;
     const factor = viewRadius / 24 * layoutScale;
     camera.position.set(0, 15 * factor, 35 * factor);
     controls.target.set(0, 0, 0);

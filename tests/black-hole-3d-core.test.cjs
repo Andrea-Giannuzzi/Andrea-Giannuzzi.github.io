@@ -40,6 +40,18 @@ test('Scene axes: y is the spin axis, x-z the equatorial plane, r is kept', () =
   assertClose(Math.hypot(...C.scenePosition([0, 7, 0.4, 2.1])), 7, 1e-12, 'radius');
 });
 
+test('Reset spends the momentum a drag left in the controls before it sets the pose', () => {
+  const body = source.match(/function resetCamera\(\) \{[\s\S]*?\n  \}/);
+  assert.ok(body, 'resetCamera found');
+  // An update with damping off applies the momentum and then zeroes it, so
+  // after the pose it would throw the camera off by all of it.
+  const steps = ['const damping = controls.enableDamping;', 'controls.enableDamping = false;', 'controls.update();',
+    'controls.enableDamping = damping;', 'camera.position.set(', 'controls.target.set('];
+  const at = steps.map((step) => body[0].indexOf(step));
+  steps.forEach((step, i) => assert.ok(at[i] >= 0, `${step} in resetCamera`));
+  for (let i = 1; i < steps.length; i += 1) assert.ok(at[i - 1] < at[i], `${steps[i - 1]} before ${steps[i]}`);
+});
+
 test('Every preset trajectory is drawn from its first state to its last, in increasing lambda', () => {
   assert.ok(runs.length >= 14, `presets found in the page: ${presetNames}`);
   for (const { name, run: { result } } of runs) {
