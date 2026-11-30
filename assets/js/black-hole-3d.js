@@ -252,6 +252,15 @@
       dt.textContent = label; dd.textContent = value; target.append(dt, dd);
     });
   }
+  // The far plane at twice the zoom-out limit, 2 maxDistance = max(200, 10
+  // viewRadius) layoutScale: with the camera that far from the hole the scene
+  // around it still lies inside. resetCamera used max(1000, 10 viewRadius),
+  // without layoutScale, so after a Reset or a run in a small view (panel
+  // open, layoutScale above 2) the far plane could lie closer than the zoom
+  // limit and zooming out clipped everything but the sky; layoutScene's
+  // 10 viewRadius layoutScale was about the zoom limit itself for viewRadius
+  // under 20 (high spin, launch close in).
+  const farPlane = () => Math.max(1000, 2 * controls.maxDistance);
   function resetCamera() {
     if (!controls) return;
     const factor = viewRadius / 24 * layoutScale;
@@ -259,7 +268,7 @@
     controls.target.set(0, 0, 0);
     controls.minDistance = Math.max(0.1, viewRadius / 30);
     controls.maxDistance = Math.max(100, viewRadius * 5) * layoutScale;
-    camera.far = Math.max(1000, viewRadius * 10);
+    camera.far = farPlane();
     camera.updateProjectionMatrix();
     controls.update();
   }
@@ -292,7 +301,7 @@
     camera.position.sub(controls.target).multiplyScalar(nextScale / layoutScale).add(controls.target);
     layoutScale = nextScale;
     controls.maxDistance = Math.max(100, viewRadius * 5) * layoutScale;
-    camera.far = Math.max(1000, viewRadius * 10 * layoutScale);
+    camera.far = farPlane();
     camera.aspect = width / height;
     // Keep the scene's target in the visible area, away from the controls.
     camera.setViewOffset(width, height, width / 2 - (left + width) / 2,
@@ -773,8 +782,9 @@
   // hole, not on controls.target, which a pan moves away from it. The sky is
   // drawn at 0.9 camera.far, inside the far plane; the stars are drawn first
   // and write no depth (see createScene), so the hole, the disk and the rest
-  // cover them even when the camera, zoomed far out in a small view, is
-  // farther than that from the hole. The images depend only on the camera
+  // cover them even when the camera is farther than that from the hole,
+  // which zooming alone no longer reaches (see farPlane) but panning the
+  // target away from the hole still does. The images depend only on the camera
   // position, the hole position, the table and that radius, so while none of
   // them changes the stars stay where they are and no buffer is uploaded:
   // relensing them every frame cost about 90 % of the frame's script with
