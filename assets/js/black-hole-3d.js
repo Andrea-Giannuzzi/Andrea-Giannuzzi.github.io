@@ -58,7 +58,10 @@
   // From the checkbox, which a browser may restore unticked on reload.
   let iscoVisible = $("#isco-toggle").checked;
   let focusMode = false;
-  let starOriginalPositions = null;
+  // Unit directions of the stars on the sky, and their positions at the sky
+  // radius around the camera before lensing (see C.skyPositions).
+  let starDirections = null;
+  let starSky = null;
   let lensingTable = null;
   // Traces and retraces lensingTable (see C.lensingTables); built once the
   // scene exists.
@@ -297,6 +300,9 @@
     camera.updateProjectionMatrix();
     renderer.setSize(width, height);
     controls.update();
+    // The sky is centred on the camera and sized by camera.far, both just
+    // changed: this frame is the one painted after a resize.
+    applyLensing();
     renderer.render(scene, camera);
   }
   function failRenderer() {
@@ -764,24 +770,30 @@
 
   // Draws each star at its primary image and, in secondaryStars, at its
   // secondary image across the hole (see C.lensStarField). Centered on the
-  // hole, not on controls.target, which a pan moves away from it. The images
-  // depend only on the camera position, the hole position and the table, so
-  // while none of them changes the stars stay where they are and no buffer is
-  // uploaded: relensing them every frame cost about 90 % of the frame's
-  // script with the camera still. The camera is compared within 1e-9 of its
-  // distance from the hole, not exactly: OrbitControls rebuilds the position from
+  // hole, not on controls.target, which a pan moves away from it. The sky is
+  // drawn at 0.9 camera.far, inside the far plane; the stars are drawn first
+  // and write no depth (see createScene), so the hole, the disk and the rest
+  // cover them even when the camera, zoomed far out in a small view, is
+  // farther than that from the hole. The images depend only on the camera
+  // position, the hole position, the table and that radius, so while none of
+  // them changes the stars stay where they are and no buffer is uploaded:
+  // relensing them every frame cost about 90 % of the frame's script with
+  // the camera still. The camera is compared within 1e-9 of its distance
+  // from the hole, not exactly: OrbitControls rebuilds the position from
   // spherical coordinates on every update, and for about 3 % of positions
   // the round trip moves it by one unit in the last place each frame.
   let lensedFor = null;
   function applyLensing() {
-    if (!stars || !starOriginalPositions) return;
+    if (!stars || !starDirections) return;
+    const radius = 0.9 * camera.far;
     const tolerance = 1e-9 * camera.position.distanceTo(blackHole.position);
-    if (lensedFor && lensedFor.table === lensingTable && lensedFor.hole.equals(blackHole.position)
+    if (lensedFor && lensedFor.table === lensingTable && lensedFor.radius === radius && lensedFor.hole.equals(blackHole.position)
       && lensedFor.camera.distanceTo(camera.position) <= tolerance) return;
-    lensedFor = { table: lensingTable, camera: camera.position.clone(), hole: blackHole.position.clone() };
+    lensedFor = { table: lensingTable, radius, camera: camera.position.clone(), hole: blackHole.position.clone() };
     const primary = stars.geometry.attributes;
     const secondary = secondaryStars.geometry.attributes;
-    C.lensStarField(starOriginalPositions, primary.position.array, camera.position, blackHole.position, lensingTable,
+    C.skyPositions(starDirections, camera.position, radius, starSky);
+    C.lensStarField(starSky, primary.position.array, camera.position, blackHole.position, lensingTable,
       { positions: secondary.position.array, colors: secondary.color.array, baseColors: primary.color.array });
     primary.position.needsUpdate = true;
     secondary.position.needsUpdate = true;
@@ -833,28 +845,46 @@
     // that same unscaled coordinate system, matching the reference scene
     // exactly (blackHole radius 5, disk starting at r=6).
     buildDecorativeDisk();
-    const starPositions = new Float32Array(4000 * 3); const starColors = new Float32Array(4000 * 3);
-    for (let i = 0; i < starPositions.length; i += 3) {
-      starPositions[i] = (Math.random() - 0.5) * 500;
-      starPositions[i + 1] = (Math.random() - 0.5) * 500;
-      starPositions[i + 2] = (Math.random() - 0.5) * 500;
-      const color = new THREE.Color().setHSL(0.6 + Math.random() * 0.1, 0.8, 0.5 + Math.random() * 0.5);
+    // Stars at infinity (see C.skyPositions): directions uniform on the
+    // sphere, z = cos(polar angle) uniform in [-1, 1]. They used to fill a
+    // fixed 500 M cube around the hole, which the camera could leave and see
+    // as a box, and whose stars at finite distance the lensing still bent as
+    // if they were at infinity, even those between the camera and the hole.
+    // A star at infinity has no apparent size, so each is a fixed number of
+    // pixels instead of shrinking with distance.
+    starDirections = new Float32Array(4000 * 3); const starColors = new Float32Array(4000 * 3);
+    for (let i = 0; i < starDirections.length; i += 3) {
+      const z = 2 * Math.random() - 1, azimuth = 2 * Math.PI * Math.random(), across = Math.sqrt(1 - z * z);
+      starDirections[i] = across * Math.cos(azimuth);
+      starDirections[i + 1] = z;
+      starDirections[i + 2] = across * Math.sin(azimuth);
+      const color = new THREE.Color().setHSL(0.6 + Math.random() * 0.1, 0.8, 0.5 + Math.random() * 0.5).multiplyScalar(0.8);
       starColors.set([color.r, color.g, color.b], i);
     }
-    starOriginalPositions = starPositions.slice();
+    starSky = new Float32Array(starDirections.length);
     const starGeometry = new THREE.BufferGeometry();
-    starGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions, 3));
+    starGeometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(starDirections.length), 3));
     starGeometry.setAttribute("color", new THREE.BufferAttribute(starColors, 3));
-    stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ size: 0.4, vertexColors: true, transparent: true, opacity: 0.8 }));
+    // A background: opaque, drawn before everything else and without depth,
+    // so whatever the scene puts in front of the camera covers the sky. The
+    // 0.8 the stars were drawn at is in their colors (starColors above).
+    stars = new THREE.Points(starGeometry, new THREE.PointsMaterial({ size: 1.6, sizeAttenuation: false, vertexColors: true, depthWrite: false }));
+    stars.renderOrder = -1;
+    // The sky follows the camera, so a bounding sphere computed once would not.
+    stars.frustumCulled = false;
     scene.add(stars);
     // Additive, so a secondary image dimmed toward black adds next to nothing
     // over whatever lies behind it; hidden while there is no lensing table.
     const secondaryGeometry = new THREE.BufferGeometry();
-    secondaryGeometry.setAttribute("position", new THREE.BufferAttribute(starPositions.slice(), 3));
+    secondaryGeometry.setAttribute("position", new THREE.BufferAttribute(new Float32Array(starDirections.length), 3));
     secondaryGeometry.setAttribute("color", new THREE.BufferAttribute(new Float32Array(starColors.length), 3));
+    // Full opacity: the colors already carry the stars' 0.8.
     secondaryStars = new THREE.Points(secondaryGeometry, new THREE.PointsMaterial({
-      size: 0.4, vertexColors: true, transparent: true, opacity: 0.8, depthWrite: false, blending: THREE.AdditiveBlending
+      size: 1.6, sizeAttenuation: false, vertexColors: true, transparent: true, depthWrite: false,
+      blending: THREE.AdditiveBlending
     }));
+    secondaryStars.frustumCulled = false;
+    secondaryStars.renderOrder = -1;
     secondaryStars.visible = false;
     scene.add(secondaryStars);
     // transparent:true so opacity can fade the marker as it nears a
@@ -899,6 +929,7 @@
     window.addEventListener("resize", clampFocusToggleToViewport);
     layoutScene();
     // Draw immediately: a preview must not depend on a run or valid form fields.
+    applyLensing();
     renderer.render(scene, camera);
   }
 
