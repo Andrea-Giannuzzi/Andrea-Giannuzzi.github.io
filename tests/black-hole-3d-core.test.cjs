@@ -581,6 +581,15 @@ test('The 3D panel gives the disk ISCO and the radiative efficiency 1 - E_ISCO, 
   }
 });
 
+test('Each scene toggle starts from its checkbox, which a browser may restore unticked on reload', () => {
+  for (const [flag, id] of [['diskVisible', 'disk-toggle'], ['ergosphereVisible', 'ergosphere-toggle'],
+    ['photonSphereVisible', 'photon-sphere-toggle'], ['iscoVisible', 'isco-toggle']]) {
+    assert.match(source, new RegExp(`let ${flag} = \\$\\("#${id}"\\)\\.checked;`), flag);
+    assert.match(page, new RegExp(`<input id="${id}" type="checkbox" checked>`), `${id} on the page`);
+  }
+  assert.match(source, /function buildDecorativeDisk\(\) \{[\s\S]*?disk\.visible = diskVisible;\s*scene\.add\(disk\);/, 'the intro disk too');
+});
+
 test('Every message key and preset of the 3D page has Italian and English copy', () => {
   const keys = new Set();
   for (const [, args] of source.matchAll(/\b(?:text|setMessage)\(([^()]*)\)/g)) {

@@ -51,11 +51,12 @@
   let viewRadius = 24;
   let layoutScale = 1;
   let diskClock = 0;
-  let diskVisible = true;
-  let ergosphereVisible = true;
-  let photonSphereVisible = true;
+  // Each from its checkbox, which a browser may restore unticked on reload:
+  // starting from true, the box stayed unticked and the object was drawn.
+  let diskVisible = $("#disk-toggle").checked;
+  let ergosphereVisible = $("#ergosphere-toggle").checked;
+  let photonSphereVisible = $("#photon-sphere-toggle").checked;
   let iscoRing = null;
-  // From the checkbox, which a browser may restore unticked on reload.
   let iscoVisible = $("#isco-toggle").checked;
   let focusMode = false;
   // Unit directions of the stars on the sky, and their positions at the sky
@@ -477,6 +478,7 @@
     disk = new THREE.Points(geometry, material);
     disk.rotation.x = Math.PI / 7;
     disk.rotation.z = Math.PI / 10;
+    disk.visible = diskVisible;
     scene.add(disk);
   }
 
