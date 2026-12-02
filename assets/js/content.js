@@ -761,7 +761,7 @@ window.PORTFOLIO_CONTENT = {
         {
           meta: "2026 – in corso · Supervisione del dott. Lorenzo Ubaldi",
           title: "QED scalare e polarizzazione del vuoto in de Sitter",
-          description: "Studio della QED scalare in de Sitter, a partire dalla corrente di Schwinger indotta da un campo elettrico costante. Ho lavorato prima sulla corrente regolarizzata con Pauli–Villars: per ottenerne il contributo di ordine e² ho estratto analiticamente il termine di ordine e⁰ della funzione F_φ, mostrando che la divergenza apparente in 1/λ² a campo debole si cancella. In seguito ho studiato il controtermine δ₃ della polarizzazione del vuoto, che il lavoro di riferimento fissa con un fattore di forma di spazio piatto, ricavandolo direttamente in de Sitter: propagatori scalare e vettoriale, controtermine locale con l'heat kernel e kernel di polarizzazione a un loop.",
+          description: "Ho estratto il contributo di ordine e² alla corrente scalare di Schwinger regolarizzata con Pauli-Villars. Ho poi ricavato in de Sitter il coefficiente logaritmico universale del controtermine δ₃ con il metodo del kernel del calore e usato la risposta lineare della corrente per fissare una sottrazione finita per il profilo elettrico scelto.",
           notes: ["order-e0-scalar-function-f-phi", "de-sitter-scalar-vacuum-polarization"]
         }
       ],
@@ -1067,48 +1067,54 @@ window.PORTFOLIO_CONTENT = {
           "identifier": "arXiv:2508.14973v2",
           "url": "https://arxiv.org/abs/2508.14973v2"
         },
-        "title": "Polarizzazione del vuoto e risposta elettromagnetica in De Sitter",
-        "summary": "Studio della polarizzazione del vuoto a un loop nella QED scalare in de Sitter, dai propagatori liberi alla rinormalizzazione e alla risposta a campo elettrico debole.",
+        "title": "Polarizzazione del vuoto nella QED scalare in de Sitter",
+        "summary": "Quattro note sulla polarizzazione del vuoto a un loop e sulla risposta lineare a un campo elettrico classico in de Sitter.",
         "date": "10 settembre 2026",
         "status": "Progetto di ricerca in corso",
         "formatLabel": "Documento",
         "format": "PDF in inglese",
-        "context": "Il progetto studia come formulare il contributo scalare alla funzione a due punti del fotone direttamente nello spaziotempo di de Sitter, distinguendo il controtermine ultravioletto locale dalla risposta finita dipendente dalla curvatura e dalla prescrizione di rinormalizzazione. Lavoro svolto con la supervisione del dott. Lorenzo Ubaldi.",
-        "contribution": "Ho sviluppato quattro note collegate: costruzione e controlli del propagatore scalare di Bunch–Davies, derivazione del controtermine locale con heat kernel, analisi del propagatore vettoriale e dei suoi limiti fisici, e costruzione del kernel di polarizzazione con estrazione della risposta lineare dalla corrente esatta.",
+        "context": "Il progetto studia come formulare il contributo scalare a un loop alla polarizzazione del vuoto del fotone direttamente nello spaziotempo di de Sitter. Le note ricavano il coefficiente logaritmico universale del controtermine di rinormalizzazione del campo e usano la corrente lineare di Schwinger per fissare una sottrazione finita per un dato profilo elettrico. Il raccordo tra il kernel ritardato e la corrente resta aperto. Lavoro svolto con la supervisione del dott. Lorenzo Ubaldi.",
+        "contribution": "Ho sviluppato quattro note collegate sui propagatori liberi, sulla divergenza locale e sul kernel di polarizzazione. In una nota separata ho ricavato il contributo di ordine e² alla corrente scalare regolarizzata con Pauli-Villars, poi usato per fissare la sottrazione finita.",
         "methods": [
           "Modi di Hankel, forma ipergeometrica invariante e formalismo closed-time-path.",
           "Heat kernel, regolarizzazione in tempo proprio e dimensionale.",
           "Bitensori covarianti, prescrizione di parte finita ed espansione a campo debole."
         ],
         "results": [
-          "Controlli della normalizzazione scalare, del limite ultravioletto e del caso conforme, nel dominio di massa effettiva positiva.",
-          "Coefficiente ultravioletto locale coerente nei due regolatori; il fattore di volume si cancella nel raccordo.",
-          "Identificati gli ostacoli infrarossi e di positività del modello Proca con M² = −2H², distinguendo la bisoluzione formale da uno stato quantistico fisico.",
-          "Ottenuti un kernel invariante in parte finita e il coefficiente lineare della corrente, con verifiche analitiche e numeriche riportate nelle note."
+          "Lo stesso coefficiente ultravioletto locale emerge dalla regolarizzazione in tempo proprio e da quella dimensionale.",
+          "Il modello di Proca con M² = -2H² ammette il profilo elettrico classico. La continuazione analitica del correlatore viola la positività.",
+          "Nel caso conforme, la condizione sulla corrente e quella sul fattore di forma del paper danno valori diversi per la parte finita."
         ],
-        "developmentTitle": "Ancora in sviluppo",
-        "development": "Restano da valutare le componenti miste e la convoluzione del kernel ritardato con il profilo elettrico regolato, mantenendo i termini sulla superficie iniziale; occorre inoltre determinare la conversione finita allo schema Pauli–Villars e precisare il raccordo con la condizione di sottrazione originaria. Il confronto fisico tra le prescrizioni non è quindi ancora concluso.",
+        "developmentTitle": "Calcolo aperto",
+        "development": "Resta da valutare la convoluzione del kernel ritardato con il profilo elettrico regolato e confrontarla con la corrente di Pauli-Villars, controllando i termini sulla superficie iniziale e il limite dei regolatori. Per isolare un effetto della curvatura serve un confronto a parità di osservabile e condizione di rinormalizzazione.",
         "documentTitle": "Documenti del progetto",
-        "abstractTitle": "Sintesi del percorso",
-        "abstract": "Le quattro note separano i risultati già derivati dal problema di raccordo ancora aperto. Il controtermine locale non determina da solo la risposta finita in de Sitter, e la sottrazione della risposta su uno specifico profilo elettrico non è automaticamente equivalente alla condizione sul fattore di forma del lavoro di riferimento.",
         "documents": [
           {
-            "title": "1. Propagatore scalare",
+            "title": "1. Funzione a due punti scalare",
+            "description": "Normalizza i modi di Bunch-Davies e costruisce le funzioni a due punti scalari usate nel loop.",
             "pdf": "Nuova%20ricerca/deSitter_scalar_propagator_step1%20%281%29.pdf"
           },
           {
-            "title": "2. Heat kernel e controtermine locale",
+            "title": "2. Kernel del calore e controtermine ultravioletto",
+            "description": "Ricava il coefficiente logaritmico universale del controtermine con lo sviluppo del kernel del calore.",
             "pdf": "Nuova%20ricerca/deSitter_heat_kernel_step2%20%281%29.pdf"
           },
           {
-            "title": "3. Propagatore vettoriale",
+            "title": "3. Modi vettoriali e fondo elettrico",
+            "description": "Ricava il profilo classico per un campo elettrico fisico costante e verifica la positività del correlatore vettoriale continuato analiticamente.",
             "pdf": "Nuova%20ricerca/deSitter_vector_propagator_step3%20%281%29.pdf"
           },
           {
-            "title": "4. Polarizzazione del vuoto",
+            "title": "4. Polarizzazione del vuoto e sottrazione finita",
+            "description": "Costruisce il kernel del loop scalare e usa la corrente lineare per fissare una sottrazione finita per il fondo scelto.",
             "pdf": "Nuova%20ricerca/deSitter_vacuum_polarization_step4%20%281%29.pdf"
           }
-        ]
+        ],
+        "relatedDocument": {
+          "label": "Calcolo collegato",
+          "title": "Contributo di ordine e² alla corrente scalare di Schwinger",
+          "pdf": "assets/research-order-e0-scalar-function-f-phi.pdf"
+        }
       },
       {
         id: "order-e0-scalar-function-f-phi",
@@ -2014,7 +2020,7 @@ window.PORTFOLIO_CONTENT = {
         {
           meta: "2026 – ongoing · Supervised by Dr Lorenzo Ubaldi",
           title: "Scalar QED and Vacuum Polarization in de Sitter",
-          description: "A study of scalar QED in de Sitter, starting from the Schwinger current induced by a constant electric field. I first worked on the Pauli–Villars regularized current: to obtain its order-e² contribution I extracted analytically the order-e⁰ term of the function F_φ, showing that the apparent 1/λ² divergence at weak field cancels. I then studied the vacuum-polarization counterterm δ₃, which the reference work fixes with a flat-space form factor, deriving it directly in de Sitter: scalar and vector propagators, the local counterterm from the heat kernel and the one-loop polarization kernel.",
+          description: "I extracted the order-e² term of the Pauli-Villars regularized scalar Schwinger current. I then used the heat-kernel method to derive the universal logarithmic coefficient of the field-strength counterterm δ₃ in de Sitter and used the linear current to fix a finite subtraction for the chosen electric profile.",
           notes: ["order-e0-scalar-function-f-phi", "de-sitter-scalar-vacuum-polarization"]
         }
       ],
@@ -2320,48 +2326,54 @@ window.PORTFOLIO_CONTENT = {
           "identifier": "arXiv:2508.14973v2",
           "url": "https://arxiv.org/abs/2508.14973v2"
         },
-        "title": "Vacuum polarization and electromagnetic response in De Sitter",
-        "summary": "A study of one-loop vacuum polarization in de Sitter scalar QED, from free propagators to renormalization and the weak-electric-field response.",
+        "title": "Scalar QED Vacuum Polarization in de Sitter Space",
+        "summary": "Four notes on one-loop vacuum polarization and the linear response to a classical electric field in de Sitter space.",
         "date": "September 10, 2026",
-        "status": "Ongoing Research project",
+        "status": "Ongoing research project",
         "formatLabel": "Document",
         "format": "PDF in English",
-        "context": "The project studies how to formulate the scalar contribution to the photon two-point function directly in de Sitter spacetime, separating the local ultraviolet counterterm from the finite response that depends on curvature and the renormalization prescription. Work supervised by Dr Lorenzo Ubaldi.",
-        "contribution": "I developed four connected notes: construction and checks of the Bunch–Davies scalar propagator, derivation of the local counterterm using the heat kernel, analysis of the vector propagator and its physical limitations, and construction of the polarization kernel with extraction of the linear response from the exact current.",
+        "context": "This project investigates how to formulate the one-loop scalar contribution to photon vacuum polarization directly in de Sitter space. The notes derive the universal logarithmic coefficient of the field-strength counterterm and use the linear Schwinger current to fix a finite subtraction for a specified electric background. The matching between the retarded kernel and the current remains open. Work supervised by Dr Lorenzo Ubaldi.",
+        "contribution": "I developed four connected notes on the free propagators, the local divergence and the polarization kernel. In a separate note, I derived the order-e² term of the Pauli-Villars regularized scalar current, which enters the finite subtraction.",
         "methods": [
           "Hankel modes, the invariant hypergeometric form and the closed-time-path formalism.",
           "Heat kernel, proper-time and dimensional regularization.",
           "Covariant bitensors, a finite-part prescription and the weak-field expansion."
         ],
         "results": [
-          "Checks of scalar normalization, the ultraviolet limit and the conformal case, within the positive-effective-mass-squared domain.",
-          "A local ultraviolet coefficient consistent across both regulators; the volume factor cancels in the matching.",
-          "Identified infrared and positivity obstructions in the Proca model with M² = −2H², distinguishing the formal bisolution from a physical quantum state.",
-          "Obtained an invariant finite-part kernel and the linear current coefficient, with analytical and numerical checks reported in the notes."
+          "Proper-time and dimensional regularization give the same local ultraviolet coefficient.",
+          "The Proca model at M² = -2H² admits the classical electric profile. The analytically continued correlator violates positivity.",
+          "In the conformal case, the current condition and the reference form-factor prescription give different finite terms."
         ],
-        "developmentTitle": "Still in development",
-        "development": "The mixed components and the convolution of the retarded kernel with a regulated electric profile remain to be evaluated, retaining initial-surface terms. The finite conversion to the Pauli–Villars scheme and the matching to the original subtraction condition also remain to be established. A physical comparison between the prescriptions is therefore not yet complete.",
+        "developmentTitle": "Open calculation",
+        "development": "The retarded kernel still needs to be convolved with the regulated electric profile and compared with the Pauli-Villars current, with control of the initial-surface terms and the removal of the cutoffs. Isolating a curvature effect requires a shared observable and renormalization condition.",
         "documentTitle": "Project documents",
-        "abstractTitle": "Overview of the work",
-        "abstract": "The four notes separate the results already derived from the remaining matching problem. The local counterterm alone does not determine the finite de Sitter response, and subtracting the response on one electric-field history is not automatically equivalent to the form-factor condition used in the reference paper.",
         "documents": [
           {
-            "title": "1. Scalar propagator",
+            "title": "1. Scalar two-point function",
+            "description": "Normalizes the Bunch-Davies modes and constructs the scalar two-point functions used in the loop.",
             "pdf": "Nuova%20ricerca/deSitter_scalar_propagator_step1%20%281%29.pdf"
           },
           {
-            "title": "2. Heat kernel and local counterterm",
+            "title": "2. Heat kernel and ultraviolet counterterm",
+            "description": "Derives the universal logarithmic coefficient of the field-strength counterterm using the heat-kernel expansion.",
             "pdf": "Nuova%20ricerca/deSitter_heat_kernel_step2%20%281%29.pdf"
           },
           {
-            "title": "3. Vector propagator",
+            "title": "3. Vector modes and electric background",
+            "description": "Derives the classical profile for a constant physical electric field and tests positivity of the analytically continued vector correlator.",
             "pdf": "Nuova%20ricerca/deSitter_vector_propagator_step3%20%281%29.pdf"
           },
           {
-            "title": "4. Vacuum polarization",
+            "title": "4. Vacuum polarization and finite subtraction",
+            "description": "Constructs the scalar-loop kernel and uses the linear current to fix a finite subtraction for the chosen background.",
             "pdf": "Nuova%20ricerca/deSitter_vacuum_polarization_step4%20%281%29.pdf"
           }
-        ]
+        ],
+        "relatedDocument": {
+          "label": "Related calculation",
+          "title": "Order-e² contribution to the scalar Schwinger current",
+          "pdf": "assets/research-order-e0-scalar-function-f-phi.pdf"
+        }
       },
       {
         id: "order-e0-scalar-function-f-phi",

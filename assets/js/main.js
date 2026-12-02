@@ -207,8 +207,11 @@ function renderResearch(language) {
       ? `<div><dt>${item.formatLabel}</dt><dd>${item.format}</dd></div>`
       : "";
     const documentActions = item.documents
-      ? `<ul class="plain-list">${item.documents.map((document) => `
-          <li><a class="text-link" href="${getBasePath()}${document.pdf}" target="_blank" rel="noopener">${document.title} (PDF)</a></li>
+      ? `<ul class="plain-list research-documents">${item.documents.map((document) => `
+          <li>
+            <a class="text-link inline-link" href="${getBasePath()}${document.pdf}" target="_blank" rel="noopener">${document.title} (PDF)</a>
+            ${document.description ? `<div>${document.description}</div>` : ""}
+          </li>
         `).join("")}</ul>`
       : pdfPath
       ? `<div class="actions">
@@ -250,10 +253,14 @@ function renderResearch(language) {
           </section>
           <section>
             <h3>${item.documentTitle || content.research.noteTitle}</h3>
-            <p class="status research-note-label">${item.abstractTitle || content.research.abstractTitle}</p>
-            <p>${item.abstract}</p>
+            ${item.abstract ? `<p class="status research-note-label">${item.abstractTitle || content.research.abstractTitle}</p>
+            <p>${item.abstract}</p>` : ""}
             ${documentResource?.designNote ? `<p>${documentResource.designNote[language]}</p>` : ""}
             ${documentActions}
+            ${item.relatedDocument ? `<p class="research-related-document">
+              <strong>${item.relatedDocument.label}</strong><br>
+              <a class="text-link inline-link" href="${getBasePath()}${item.relatedDocument.pdf}" target="_blank" rel="noopener">${item.relatedDocument.title} (PDF)</a>
+            </p>` : ""}
           </section>
         </div>
       </details>
