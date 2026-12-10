@@ -71,8 +71,8 @@ window.ACADEMIC_PROFILE = Object.freeze({
 window.PORTFOLIO_CONTENT = {
   it: {
     meta: {
-      homeTitle: "Andrea Giannuzzi | Portfolio accademico",
-      homeDescription: "Portfolio accademico di Andrea Giannuzzi, studente triennale in Fisica.",
+      homeTitle: "Andrea Giannuzzi | Fisica teorica",
+      homeDescription: "Ricerca e progetti di Andrea Giannuzzi in fisica teorica, relatività generale e calcolo scientifico, con appunti e un simulatore di buchi neri.",
       projectsTitle: "Projects | Andrea Giannuzzi",
       projectsDescription: "Progetti GitHub di fisica, calcolo scientifico e analisi dati.",
       notesTitle: "Notes | Andrea Giannuzzi",
@@ -1330,8 +1330,8 @@ window.PORTFOLIO_CONTENT = {
   },
   en: {
     meta: {
-      homeTitle: "Andrea Giannuzzi | Academic Portfolio",
-      homeDescription: "Academic portfolio of Andrea Giannuzzi, Bachelor student in Physics.",
+      homeTitle: "Andrea Giannuzzi | Theoretical Physics",
+      homeDescription: "Andrea Giannuzzi's research and projects in theoretical physics, general relativity, and scientific computing, with notes and a black hole simulator.",
       projectsTitle: "Projects | Andrea Giannuzzi",
       projectsDescription: "GitHub projects in physics, scientific computing, and data analysis.",
       notesTitle: "Notes | Andrea Giannuzzi",
