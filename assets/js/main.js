@@ -200,7 +200,30 @@ function renderResearch(language) {
   const container = document.querySelector("[data-research]");
   if (!container) return;
 
+  const labels = content.research;
+  const renderPdfActions = (path, readLabel) => {
+    const href = `${getBasePath()}${path}`;
+    return `<div class="actions">
+          <a class="button ghost" href="${href}" target="_blank" rel="noopener">${readLabel}</a>
+          <a class="button primary" href="${href}" download>${labels.downloadPdf}</a>
+        </div>`;
+  };
+  const renderList = (entries) =>
+    `<ul class="plain-list">${entries.map((entry) => `<li>${entry}</li>`).join("")}</ul>`;
+  const renderAbstract = (item) => item.abstract
+    ? `<p class="status research-note-label">${item.abstractTitle || labels.abstractTitle}</p>
+            <p>${item.abstract}</p>`
+    : "";
+  const renderComparison = (heading, notes, renderBody) => `<section>
+          <h3>${heading}</h3>
+          <div class="research-methods-grid">${notes.map((note) => `<div>
+            <h4>${note.noteLabel}</h4>
+            ${renderBody(note)}
+          </div>`).join("")}</div>
+        </section>`;
+
   container.innerHTML = (content.researchItems || []).map((item) => {
+    const notes = item.workingNote ? [item, item.workingNote] : null;
     const documentResource = getSharedDocument(item.documentId);
     const pdfPath = documentResource?.available && documentResource.path ? documentResource.path : item.pdf;
     const formatMarkup = item.format
@@ -214,11 +237,35 @@ function renderResearch(language) {
           </li>
         `).join("")}</ul>`
       : pdfPath
-      ? `<div class="actions">
-          <a class="button ghost" href="${getBasePath()}${pdfPath}" target="_blank" rel="noopener">${item.documentId ? content.sharedDocuments.openPdf : content.research.readNote}</a>
-          <a class="button primary" href="${getBasePath()}${pdfPath}" download>${content.research.downloadPdf}</a>
-        </div>`
+      ? renderPdfActions(pdfPath, item.documentId ? content.sharedDocuments.openPdf : labels.readNote)
       : "";
+    const researchDetails = notes ? `
+          ${renderComparison(labels.contributionTitle, notes, (note) => `<p class="muted">${note.contribution}</p>`)}
+          ${renderComparison(labels.methodsTitle, notes, (note) => renderList(note.methods))}
+          ${renderComparison(labels.resultsTitle, notes, (note) => renderList(note.results))}
+        ` : `<section>
+            <h3>${item.contributionTitle || labels.contributionTitle}</h3>
+            <p>${item.contribution}</p>
+          </section>
+          <section class="research-methods-grid">
+            <div><h3>${item.methodsTitle || labels.methodsTitle}</h3>${renderList(item.methods)}</div>
+            <div><h3>${item.resultsTitle || labels.resultsTitle}</h3>${renderList(item.results)}</div>
+          </section>`;
+    const documents = notes ? `<div class="research-methods-grid">${notes.map((note) => `
+            <article class="research-note">
+              <h4>${note.noteTitle}</h4>
+              <p>${note.date}</p>
+              ${renderAbstract(note)}
+              ${renderPdfActions(note.pdf, labels.readNote)}
+            </article>
+          `).join("")}</div>` : `
+            ${renderAbstract(item)}
+            ${documentResource?.designNote ? `<p>${documentResource.designNote[language]}</p>` : ""}
+            ${documentActions}
+            ${item.relatedDocument ? `<p class="research-related-document">
+              <strong>${item.relatedDocument.label}</strong><br>
+              <a class="text-link inline-link" href="${getBasePath()}${item.relatedDocument.pdf}" target="_blank" rel="noopener">${item.relatedDocument.title} (PDF)</a>
+            </p>` : ""}`;
     return `
       <details class="research-card reveal visible" id="${item.id}">
         <summary>
@@ -226,41 +273,28 @@ function renderResearch(language) {
           <h2>${item.title}</h2>
           <p>${item.summary}</p>
           <dl class="note-meta research-meta">
-            <div><dt>${content.research.dateLabel}</dt><dd>${item.date}</dd></div>
+            <div><dt>${labels.dateLabel}</dt><dd>${item.date}</dd></div>
             ${formatMarkup}
           </dl>
         </summary>
         <div class="research-expanded">
           <section>
-            <h3>${item.contextTitle || content.research.contextTitle}</h3>
+            <h3>${item.contextTitle || labels.contextTitle}</h3>
             <p>${item.context}</p>
           </section>
-          <section>
-            <h3>${item.contributionTitle || content.research.contributionTitle}</h3>
-            <p>${item.contribution}</p>
-          </section>
-          <section class="research-methods-grid">
-            <div><h3>${item.methodsTitle || content.research.methodsTitle}</h3><ul class="plain-list">${item.methods.map((method) => `<li>${method}</li>`).join("")}</ul></div>
-            <div><h3>${item.resultsTitle || content.research.resultsTitle}</h3><ul class="plain-list">${item.results.map((result) => `<li>${result}</li>`).join("")}</ul></div>
-          </section>
+          ${researchDetails}
           ${item.development ? `<section>
             <h3>${item.developmentTitle}</h3>
             <p>${item.development}</p>
           </section>` : ""}
           <section>
-            <h3>${item.referenceTitle || content.research.referenceTitle}</h3>
+            <h3>${item.referenceTitle || labels.referenceTitle}</h3>
+            ${notes ? `<p class="status research-note-label">${item.noteLabel}</p>` : ""}
             ${(item.references || [item.reference]).map((reference) => `<p><a class="text-link inline-link" href="${reference.url}" target="_blank" rel="noopener">${reference.title}</a><br><span class="muted">${reference.identifier}</span>${reference.note ? `<br>${reference.note}` : ""}</p>`).join("")}
           </section>
           <section>
-            <h3>${item.documentTitle || content.research.noteTitle}</h3>
-            ${item.abstract ? `<p class="status research-note-label">${item.abstractTitle || content.research.abstractTitle}</p>
-            <p>${item.abstract}</p>` : ""}
-            ${documentResource?.designNote ? `<p>${documentResource.designNote[language]}</p>` : ""}
-            ${documentActions}
-            ${item.relatedDocument ? `<p class="research-related-document">
-              <strong>${item.relatedDocument.label}</strong><br>
-              <a class="text-link inline-link" href="${getBasePath()}${item.relatedDocument.pdf}" target="_blank" rel="noopener">${item.relatedDocument.title} (PDF)</a>
-            </p>` : ""}
+            <h3>${item.documentTitle || labels.noteTitle}</h3>
+            ${documents}
           </section>
         </div>
       </details>

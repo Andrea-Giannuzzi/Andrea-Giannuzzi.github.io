@@ -975,13 +975,13 @@ window.PORTFOLIO_CONTENT = {
       {
         "id": "emr-horizon-mergers-null-geodesics",
         "title": "Geodetiche nulle e fusione degli orizzonti nel limite di rapporto di massa estremo",
-        "summary": "Fusione degli orizzonti di due buchi neri quando uno è molto più massiccio dell'altro: la costruzione di Emparan e Martínez estesa a metriche statiche e sfericamente simmetriche, in vista della gravità modificata.",
+        "summary": "Due note sulle fusioni frontali di buchi neri nel limite di rapporto di massa estremo, dalla costruzione geometrica dell’orizzonte alle espressioni analitiche degli integrali geodetici per una metrica di Rezzolla-Zhidenko.",
         "date": "15 novembre 2026",
         "status": "Progetto di ricerca in corso",
         "formatLabel": "Documento",
         "format": "PDF in inglese",
-        "context": "Quando uno dei due buchi neri è molto più massiccio dell'altro, l'orizzonte della fusione si costruisce seguendo a ritroso le geodetiche nulle a partire dall'orizzonte finale, localmente planare: è la costruzione di Emparan e Martínez in Schwarzschild. Il problema è capire quali ipotesi servano per applicarla a una specifica teoria di gravità modificata. Insieme alla nota sulla parametrizzazione di Rezzolla–Zhidenko troncata, è un lavoro preparatorio per uno studio di famiglie di azioni di gravità modificata le cui soluzioni di buco nero si descrivono con la parametrizzazione di Rezzolla–Zhidenko. Lavoro svolto con la supervisione della prof.ssa Noemi Frusciante.",
-        "contribution": "Correzioni al primo ordine attorno a Schwarzschild per una famiglia di soluzioni della teoria, trattando correttamente gli estremi che si spostano con la perturbazione, e condizioni esplicite, non automatiche, sotto cui la costruzione descrive l'orizzonte di una fusione reale in gravità modificata. Le formule integrali per metriche statiche, sfericamente simmetriche e asintoticamente piatte sono ricavate senza postulare la lagrangiana geodetica.",
+        "context": "Quando uno dei due buchi neri è molto più massiccio dell'altro, l'orizzonte della fusione si costruisce seguendo a ritroso le geodetiche nulle a partire dall'orizzonte finale, localmente planare: è la costruzione di Emparan e Martínez in Schwarzschild. Il problema è capire quali ipotesi servano per applicarla a una specifica teoria di gravità modificata. Insieme alla nota sulla parametrizzazione di Rezzolla-Zhidenko troncata, è un lavoro preparatorio per uno studio di famiglie di azioni di gravità modificata le cui soluzioni di buco nero si descrivono con la parametrizzazione di Rezzolla-Zhidenko. Lavoro svolto con la supervisione della prof.ssa Noemi Frusciante.",
+        "contribution": "Ho ricavato le quadrature delle geodetiche nulle per metriche statiche, sfericamente simmetriche e asintoticamente piatte. Ho sviluppato le correzioni al primo ordine attorno a Schwarzschild tenendo conto degli estremi mobili degli integrali e ho esplicitato le condizioni per applicare la costruzione a una soluzione di gravità modificata.",
         "methods": [
           "Limite di Rindler dell'orizzonte del buco nero grande e gravità superficiale.",
           "Lagrangiana geodetica ricavata dall'azione della particella libera; integrali primi nel piano dell'orbita.",
@@ -1018,7 +1018,28 @@ window.PORTFOLIO_CONTENT = {
           }
         ],
         "abstract": "Il contenuto geometrico del metodo di Emparan e Martínez viene reso esplicito, e se ne ricava una possibile generalizzazione a metriche statiche, sfericamente simmetriche e asintoticamente piatte senza assumere come postulato la lagrangiana geodetica. Le identità che discendono dalla sola geometria sono distinte dalle ipotesi, non automatiche, necessarie perché la congruenza costruita rappresenti l'orizzonte di una fusione reale in gravità modificata. Si ricavano le quadrature geodetiche, le condizioni per i generatori critici, una formulazione integrale della durata geometrica della fusione e le correzioni perturbative al primo ordine. Come esempio, le equazioni di campo delle teorie f(R) metriche sono ricavate variazionalmente, senza scegliere prematuramente una specifica teoria alternativa.",
-        "pdf": "assets/research-emr-horizon-mergers-null-geodesics.pdf"
+        "pdf": "assets/research-emr-horizon-mergers-null-geodesics.pdf",
+        "documentTitle": "Note di ricerca",
+        "noteLabel": "Nota di novembre",
+        "noteTitle": "Null geodesics and the geometry of horizon mergers in the extreme mass-ratio limit: a formalism for modified gravity",
+        "workingNote": {
+          "noteLabel": "Nota di dicembre",
+          "noteTitle": "Extreme-mass-ratio head-on mergers with a Rezzolla-Zhidenko black hole",
+          "date": "18 dicembre 2026",
+          "contribution": "Ho ottenuto rappresentazioni analitiche delle quadrature geodetiche per una fusione frontale in cui il buco nero più piccolo è descritto dalla metrica di Rezzolla-Zhidenko troncata a ordine finito.",
+          "methods": [
+            "Riscrittura delle frazioni continue troncate come funzioni razionali della coordinata radiale compatta.",
+            "Fattorizzazione dei polinomi dell’integrando di deflessione e identificazione della rappresentazione integrale di Lauricella.",
+            "Sviluppo binomiale dell’integrando e integrazione termine a termine mediante frazioni semplici."
+          ],
+          "results": [
+            "Espressione analitica dell’integrale di deflessione in termini della funzione ipergeometrica di Lauricella.",
+            "Serie di potenze nel parametro d’impatto, con coefficienti dati da integrali razionali calcolabili per frazioni semplici.",
+            "Espressioni in serie per la differenza di tempo rispetto al generatore radiale e per la durata geometrica della fusione. Il punto in cui gli orizzonti si congiungono è determinato da un’equazione implicita."
+          ],
+          "abstract": "La nota studia l’orizzonte di una fusione frontale nel limite di rapporto di massa estremo, descrivendo il buco nero più piccolo con la parametrizzazione di Rezzolla-Zhidenko. L’integrale di deflessione è espresso in termini della funzione ipergeometrica di Lauricella e come serie di potenze nel parametro d’impatto. I coefficienti della serie sono integrali razionali che si calcolano per frazioni semplici. Gli stessi integrali compaiono nelle serie per la differenza di tempo rispetto al generatore radiale e per la durata geometrica della fusione.",
+          "pdf": "assets/research-emr-rezzolla-zhidenko-head-on-mergers.pdf"
+        }
       },
       {
         "id": "truncated-rezzolla-zhidenko-vacuum",
@@ -2234,13 +2255,13 @@ window.PORTFOLIO_CONTENT = {
       {
         "id": "emr-horizon-mergers-null-geodesics",
         "title": "Null Geodesics and Horizon Mergers in the Extreme Mass-Ratio Limit",
-        "summary": "The horizon merger of two black holes when one is much heavier than the other: the Emparan–Martínez construction extended to static, spherically symmetric metrics, with modified gravity in view.",
+        "summary": "Two notes on head-on black hole mergers in the extreme mass-ratio limit, from the geometric construction of the horizon to analytic expressions for the geodesic integrals in a Rezzolla-Zhidenko metric.",
         "date": "November 15, 2026",
         "status": "Ongoing Research project",
         "formatLabel": "Document",
         "format": "PDF in English",
-        "context": "When one black hole is much heavier than the other, the merger horizon is built by following null geodesics backwards from the final, locally planar horizon: this is the Emparan–Martínez construction in Schwarzschild. The question is which assumptions are needed to apply it to a specific theory of modified gravity. Together with the note on the truncated Rezzolla–Zhidenko parametrization, it is preparatory work for a study of families of modified-gravity actions whose black-hole solutions are described with the Rezzolla–Zhidenko parametrization. Work supervised by Prof. Noemi Frusciante.",
-        "contribution": "First-order corrections around Schwarzschild for a family of solutions of the theory, with a correct treatment of the endpoints that move with the perturbation, and explicit, non-automatic conditions under which the construction describes the horizon of an actual merger in modified gravity. The integral formulas for static, spherically symmetric, asymptotically flat metrics are derived without postulating the geodesic Lagrangian.",
+        "context": "When one black hole is much heavier than the other, the merger horizon is built by following null geodesics backwards from the final, locally planar horizon: this is the Emparan-Martínez construction in Schwarzschild. The question is which assumptions are needed to apply it to a specific theory of modified gravity. Together with the note on the truncated Rezzolla-Zhidenko parametrization, it is preparatory work for a study of families of modified-gravity actions whose black-hole solutions are described with the Rezzolla-Zhidenko parametrization. Work supervised by Prof. Noemi Frusciante.",
+        "contribution": "I derived the null-geodesic quadratures for static, spherically symmetric, asymptotically flat metrics. I worked out the first-order corrections around Schwarzschild, accounting for the moving integration endpoints, and set out the conditions for applying the construction to a solution of a modified theory of gravity.",
         "methods": [
           "Rindler limit of the large black hole's horizon and surface gravity.",
           "Geodesic Lagrangian derived from the free-particle action; first integrals in the orbital plane.",
@@ -2277,7 +2298,28 @@ window.PORTFOLIO_CONTENT = {
           }
         ],
         "abstract": "The geometric content of the method of Emparan and Martínez is made explicit, and a possible generalization to static, spherically symmetric, asymptotically flat metrics is derived without assuming the geodesic Lagrangian as a postulate. Identities established from geometry alone are distinguished from the assumptions, which are not automatic, required for the constructed congruence to represent the horizon of an actual merger in modified gravity. The geodesic quadratures, the conditions for the critical generators, an integral formulation of the geometric merger duration, and first-order perturbative corrections are derived. The field equations of metric f(R) theories are derived variationally as an example, without prematurely choosing a specific alternative theory.",
-        "pdf": "assets/research-emr-horizon-mergers-null-geodesics.pdf"
+        "pdf": "assets/research-emr-horizon-mergers-null-geodesics.pdf",
+        "documentTitle": "Research notes",
+        "noteLabel": "November note",
+        "noteTitle": "Null geodesics and the geometry of horizon mergers in the extreme mass-ratio limit: a formalism for modified gravity",
+        "workingNote": {
+          "noteLabel": "December note",
+          "noteTitle": "Extreme-mass-ratio head-on mergers with a Rezzolla-Zhidenko black hole",
+          "date": "December 18, 2026",
+          "contribution": "I obtained analytic representations of the geodesic quadratures for a head-on merger in which the smaller black hole is described by the Rezzolla-Zhidenko metric truncated at finite order.",
+          "methods": [
+            "Rewrite the truncated continued fractions as rational functions of the compact radial coordinate.",
+            "Factor the polynomials in the deflection integrand and identify the Lauricella integral representation.",
+            "Use a binomial expansion of the integrand and integrate term by term using partial fractions."
+          ],
+          "results": [
+            "Analytic expression for the deflection integral in terms of a Lauricella hypergeometric function.",
+            "Power series in the impact parameter, with coefficients given by rational integrals that can be evaluated by partial fractions.",
+            "Series expressions for the time difference relative to the radial generator and for the geometric duration of the merger. The point where the horizons first meet is determined by an implicit equation."
+          ],
+          "abstract": "The note studies the horizon of a head-on merger in the extreme mass-ratio limit, with the smaller black hole described by the Rezzolla-Zhidenko parametrization. The deflection integral is expressed in terms of a Lauricella hypergeometric function and as a power series in the impact parameter. The series coefficients are rational integrals that can be evaluated by partial fractions. The same integrals appear in the series for the time difference relative to the radial generator and for the geometric duration of the merger.",
+          "pdf": "assets/research-emr-rezzolla-zhidenko-head-on-mergers.pdf"
+        }
       },
       {
         "id": "truncated-rezzolla-zhidenko-vacuum",

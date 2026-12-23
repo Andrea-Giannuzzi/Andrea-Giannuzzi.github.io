@@ -874,6 +874,24 @@ code {
   margin-top: 24px;
 }
 
+.research-methods-grid h4 {
+  margin: 0 0 8px;
+}
+
+.research-note {
+  display: flex;
+  flex-direction: column;
+}
+
+.research-note > p {
+  color: var(--muted);
+}
+
+.research-note .actions {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
 /* Kerr-Newman simulator */
 .black-hole-page {
   background:
