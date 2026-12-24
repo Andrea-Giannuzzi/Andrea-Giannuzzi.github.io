@@ -224,6 +224,7 @@ function renderResearch(language) {
 
   container.innerHTML = (content.researchItems || []).map((item) => {
     const notes = item.workingNote ? [item, item.workingNote] : null;
+    const related = item.relatedDocument;
     const documentResource = getSharedDocument(item.documentId);
     const pdfPath = documentResource?.available && documentResource.path ? documentResource.path : item.pdf;
     const formatMarkup = item.format
@@ -262,9 +263,9 @@ function renderResearch(language) {
             ${renderAbstract(item)}
             ${documentResource?.designNote ? `<p>${documentResource.designNote[language]}</p>` : ""}
             ${documentActions}
-            ${item.relatedDocument ? `<p class="research-related-document">
-              <strong>${item.relatedDocument.label}</strong><br>
-              <a class="text-link inline-link" href="${getBasePath()}${item.relatedDocument.pdf}" target="_blank" rel="noopener">${item.relatedDocument.title} (PDF)</a>
+            ${related ? `<p class="research-related-document">
+              <strong>${related.label}</strong><br>
+              <a class="text-link inline-link" href="${getBasePath()}${related.pdf}" target="_blank" rel="noopener">${related.title} (PDF)</a>
             </p>` : ""}`;
     return `
       <details class="research-card reveal visible" id="${item.id}">
@@ -296,6 +297,12 @@ function renderResearch(language) {
             <h3>${item.documentTitle || labels.noteTitle}</h3>
             ${documents}
           </section>
+          ${notes && related ? `<section>
+            <h3>${related.label}</h3>
+            <h4>${related.title}</h4>
+            ${related.description ? `<p>${related.description}</p>` : ""}
+            ${renderPdfActions(related.pdf, labels.readNote)}
+          </section>` : ""}
         </div>
       </details>
     `;

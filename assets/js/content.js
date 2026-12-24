@@ -1039,6 +1039,12 @@ window.PORTFOLIO_CONTENT = {
           ],
           "abstract": "La nota studia l’orizzonte di una fusione frontale nel limite di rapporto di massa estremo, descrivendo il buco nero più piccolo con la parametrizzazione di Rezzolla-Zhidenko. L’integrale di deflessione è espresso in termini della funzione ipergeometrica di Lauricella e come serie di potenze nel parametro d’impatto. I coefficienti della serie sono integrali razionali che si calcolano per frazioni semplici. Gli stessi integrali compaiono nelle serie per la differenza di tempo rispetto al generatore radiale e per la durata geometrica della fusione.",
           "pdf": "assets/research-emr-rezzolla-zhidenko-head-on-mergers.pdf"
+        },
+        "relatedDocument": {
+          "label": "Fondamenti teorici",
+          "title": "Gauss-Bonnet Gravity: Mathematical Foundations and Black Hole Solutions",
+          "description": "Questa nota ricava le equazioni che governano i buchi neri statici in gravità di Einstein-scalar-Gauss-Bonnet e analizza la regolarità all’orizzonte. Approfondisce così la geometria di partenza usata da Frassino, Lopes e Rocha per studiare la fusione degli orizzonti nel limite di rapporto di massa estremo.",
+          "pdf": "assets/research-gauss-bonnet-gravity.pdf"
         }
       },
       {
@@ -2319,6 +2325,12 @@ window.PORTFOLIO_CONTENT = {
           ],
           "abstract": "The note studies the horizon of a head-on merger in the extreme mass-ratio limit, with the smaller black hole described by the Rezzolla-Zhidenko parametrization. The deflection integral is expressed in terms of a Lauricella hypergeometric function and as a power series in the impact parameter. The series coefficients are rational integrals that can be evaluated by partial fractions. The same integrals appear in the series for the time difference relative to the radial generator and for the geometric duration of the merger.",
           "pdf": "assets/research-emr-rezzolla-zhidenko-head-on-mergers.pdf"
+        },
+        "relatedDocument": {
+          "label": "Theoretical foundations",
+          "title": "Gauss-Bonnet Gravity: Mathematical Foundations and Black Hole Solutions",
+          "description": "This note derives the equations governing static black holes in Einstein-scalar-Gauss-Bonnet gravity and analyzes horizon regularity. It examines the underlying geometry used by Frassino, Lopes, and Rocha to study horizon mergers in the extreme mass-ratio limit.",
+          "pdf": "assets/research-gauss-bonnet-gravity.pdf"
         }
       },
       {
