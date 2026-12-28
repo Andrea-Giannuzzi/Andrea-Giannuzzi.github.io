@@ -19,8 +19,7 @@
     maxSteps: 12000,
     sampleEvery: 4,
     horizonMargin: 1.2e-1,
-    singularityRadius: 5e-2,
-    tolerance: 1e-10
+    singularityRadius: 5e-2
   });
 
   // Central tolerances for controlled regression checks. They are deliberately
@@ -59,7 +58,6 @@
   });
 
   const zeroMatrix = () => Array.from({ length: 4 }, () => Array(4).fill(0));
-  const cloneMatrix = (matrix) => matrix.map((row) => row.slice());
   const physicsError = (code, message) => {
     const error = new Error(message);
     error.code = code;
@@ -1784,7 +1782,6 @@
     maxChristoffelSymmetryResidual,
     runGeodesicBenchmark,
     runScientificValidation,
-    cloneMatrix,
     criticalImpactParameters,
     celestialCoordinates,
     shadowContour

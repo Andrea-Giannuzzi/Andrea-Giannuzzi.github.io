@@ -3,7 +3,6 @@
   "use strict";
   const P = window.KerrNewmanPhysics;
   const DEFAULT_MASS_SOLAR = 10;
-  const DEFAULT_SPIN = 0.7;
   // The next three helpers derive preset (radius, energy, lz) triples from
   // the physics engine's own closed-form functions at module-load time,
   // the same way massiveCircular's own energy/lz already do inline for
@@ -225,6 +224,6 @@
       return { config, autoRun: record.autoRun, error: false };
     } catch (_) { return { config: null, autoRun: false, error: true }; }
   }
-  window.BlackHoleSimulation = Object.freeze({ PRESETS, PRESETS_3D, DEFAULT_MASS_SOLAR, DEFAULT_SPIN,
+  window.BlackHoleSimulation = Object.freeze({ PRESETS, PRESETS_3D,
     validate, presetConfiguration, prepare, toLocalConfiguration, run, save, load, transferTo3D, load3DTransfer });
 }());

@@ -107,14 +107,6 @@
     if (elements.shadowCanvas) shadowAspect = elements.shadowCanvas.height / elements.shadowCanvas.width;
   }
 
-  function renderLists() {
-    const copy = content();
-    document.querySelectorAll("[data-simulator-list]").forEach((list) => {
-      const items = copy[list.dataset.simulatorList] || [];
-      list.innerHTML = items.map((item) => `<li>${item}</li>`).join("");
-    });
-  }
-
   function setInputValuesFromPhysical(physical) {
     currentPhysical = { ...physical };
     if (unitMode === "physical") {
@@ -1211,19 +1203,12 @@
     const watchPixelRatio = () => window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
       .addEventListener("change", () => { scheduleShadowDraw(); watchPixelRatio(); }, { once: true });
     watchPixelRatio();
-    window.addEventListener("resize", () => {
-      if (currentParams) {
-        renderVisualization(lastSimulation, currentParams,
-          P.geometryProperties(currentParams, currentSpacetime));
-      }
-    });
   }
 
   function initialize() {
     if (!document.querySelector("[data-simulator-form]")) return;
     cacheElements();
     language = document.documentElement.lang || "it";
-    renderLists();
     renderCodeComparison();
     renderCodeMetrics();
     fillForm(S.presetConfiguration(activePreset, unitMode));
@@ -1246,7 +1231,6 @@
 
   window.updateBlackHoleSimulatorLanguage = function (nextLanguage) {
     language = nextLanguage;
-    renderLists();
     if (!initialized) return;
     renderScientificValidation();
     renderCodeComparison();
