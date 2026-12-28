@@ -1218,11 +1218,13 @@
     updateGeometry({ preserveTrajectory: false, quiet: true });
     const stored = S.load();
     if (stored.config) {
-      lastSuccessfulConfiguration = stored.config;
-      unitMode = stored.config.unitMode;
-      fillForm(stored.config);
+      // A session may hold a preset saved with other values than today's.
+      const config = stored.config.preset
+        ? S.presetConfiguration(stored.config.preset, stored.config.unitMode) : stored.config;
+      unitMode = config.unitMode;
+      fillForm(config);
       setUnitMode(unitMode);
-      runSimulation(null, stored.config);
+      runSimulation(null, config);
     } else if (stored.error) {
       showStatus((copy) => copy.threeD.storageError);
     }

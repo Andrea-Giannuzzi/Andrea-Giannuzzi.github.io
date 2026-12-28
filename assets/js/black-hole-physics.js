@@ -776,13 +776,15 @@
     // At a turning point the terms of the normalization cancel, and what is
     // left of them is no motion. A positive residue counts as one only at
     // round-off level: its square root, 2.6e-8 for a residue of 7e-16, is
-    // enough to throw a photon off an unstable circular orbit. A negative one
-    // also covers constants typed with about ten digits. Both are relative to
-    // the terms, which scale with the energy squared.
+    // enough to throw a photon off an unstable circular orbit. The circular
+    // presets leave at most 8.3 epsilon of the terms with every input two ulp
+    // off, while constants typed with 14 digits leave 27 and do move. A
+    // negative residue also covers constants typed with about ten digits. Both
+    // are relative to the terms, which scale with the energy squared.
     const termScale = (Math.abs(kappa) + metricContraction(
       g.map((row) => row.map(Math.abs)), velocity.map(Math.abs)
     )) / g[1][1];
-    if (radialSquared < 64 * Number.EPSILON * termScale && radialSquared > -1e-10 * termScale) radialSquared = 0;
+    if (radialSquared < 16 * Number.EPSILON * termScale && radialSquared > -1e-10 * termScale) radialSquared = 0;
     if (!Number.isFinite(radialSquared) || radialSquared < 0) {
       throw physicsError(
         "nonRealRadialVelocity",
@@ -885,9 +887,11 @@
         stopReason = "nonFinite";
         break;
       }
-      // One step can jump the margins checked at the top of the loop.
+      // The step was too long for the motion here, close to a naked singularity
+      // or at a very high energy. The sign of r says nothing physical: RK4 can
+      // throw even an outgoing photon past the center.
       if (state[1] <= 0) {
-        stopReason = horizons.hasHorizon ? "outerHorizon" : "singularState";
+        stopReason = "steppedPastCenter";
         break;
       }
 

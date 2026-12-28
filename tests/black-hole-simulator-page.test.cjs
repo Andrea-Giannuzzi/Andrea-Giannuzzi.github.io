@@ -47,7 +47,7 @@ function element(selector) {
 
 // The page script on its own document. Idle work (convergence, validation)
 // is queued and never run, so a page opens in milliseconds.
-function openPage(language = 'it') {
+function openPage(language = 'it', session = null) {
   const nodes = new Map();
   const $ = (selector) => {
     if (!nodes.has(selector)) nodes.set(selector, element(selector));
@@ -60,7 +60,7 @@ function openPage(language = 'it') {
   });
   $('#bh-inclination').value = '90';
   [, $('[data-validation-status]').innerHTML] = HTML.match(/data-validation-status[^>]*>([\s\S]*?)<\/div>/);
-  const storage = new Map();
+  const storage = new Map(session ? [['black-hole-last-2d-v1', JSON.stringify(session)]] : []);
   const typeset = { count: 0 };
   let ready;
   const window = {
@@ -126,6 +126,16 @@ test('A computed preset opens the 3D view with the automatic run', () => {
   assert.equal(transfer.config.preset, 'photonSpherePrograde');
 });
 
+test('A restored preset still opens the 3D view with the automatic run', () => {
+  const saved = plain(openPage().S.presetConfiguration('photonSpherePrograde', 'geometrized'));
+  // As a session saved with the rounded values of the fields.
+  saved.initial.radius = Number(saved.initial.radius.toPrecision(12));
+  const page = openPage('it', saved);
+  assert.deepEqual(plain(page.S.load().config), plain(page.S.presetConfiguration('photonSpherePrograde', 'geometrized')));
+  page.$('[data-open-3d]').dispatch('click');
+  assert.equal(page.S.load3DTransfer().autoRun, true);
+});
+
 // Rounding differs between engines: node starts photonSpherePrograde at rest,
 // Chrome left v_r^2 = 7e-16 there, whose square root the orbit amplified.
 test('Round-off in a circular launch leaves no radial velocity', () => {
@@ -154,6 +164,11 @@ test('A low-energy photon keeps its radial velocity, and a forbidden one is stil
     assertClose(launch(1e-6, impact)[5] / 1e-6, launch(1, impact)[5], 1e-12, `b = ${impact}`);
     assert.ok(launch(1e-6, impact)[5] < 0, `b = ${impact}`);
   }
+  // 6e-15 off the critical L_z of r = 3 is not round-off: it leaves outward.
+  const outgoing = P.initialStateFromConstants(params, {
+    radius: 3, energy: 1, angularMomentum: 5.1961524227066, massive: false, radialDirection: 'outgoing'
+  });
+  assert.ok(outgoing[5] > 1e-8, `v^r = ${outgoing[5]}`);
   // At r = 12 the turning point is b = 12 / sqrt(1 - 2 / 12) = 13.145.
   for (const energy of [1, 1e-6]) {
     assert.throws(() => launch(energy, 13.2), { code: 'nonRealRadialVelocity' }, `E = ${energy}`);
@@ -281,15 +296,21 @@ test('Without spin or charge there is no inner horizon, and the shadow is 6√3 
   assert.equal(row('[data-shadow-readout]', copy.shadowPanel.height), `${(6 * Math.sqrt(3)).toFixed(4)} M`);
 });
 
-test('A naked singularity reached at finite values is reported as such', () => {
-  const { P } = openPage();
-  const params = { M: 1, a: 2.27, q: 0 };
-  const state = P.initialStateFromConstants(params, {
-    radius: 12, energy: 1, angularMomentum: 0, massive: false, radialDirection: 'ingoing'
-  });
-  const result = P.integrateGeodesic(params, state, { maxLambda: 55 });
-  assert.ok(result.finalState.every(Number.isFinite));
-  assert.equal(result.stopReason, 'singularState');
+test('A step past r = 0 is reported as too long, not as a capture or as non-finite values', () => {
+  const { P, copy } = openPage();
+  const launches = {
+    'falling on a naked singularity': [2.27, { radius: 12, energy: 1, radialDirection: 'ingoing' }],
+    'leaving a horizon at high energy': [0, { radius: 2.25, energy: 82, radialDirection: 'outgoing' }]
+  };
+  for (const [name, [a, options]] of Object.entries(launches)) {
+    const params = { M: 1, a, q: 0 };
+    const state = P.initialStateFromConstants(params, { ...options, angularMomentum: 0, massive: false });
+    const result = P.integrateGeodesic(params, state, { maxLambda: 55 });
+    assert.ok(result.finalState.every(Number.isFinite), name);
+    assert.equal(result.stopReason, 'steppedPastCenter', name);
+    assert.ok(result.points.every((point) => point[1] > 0), `${name}: nothing drawn past the center`);
+  }
+  for (const language of ['it', 'en']) assert.match(copy(language).stopReasons.steppedPastCenter, /r = 0/);
 });
 
 test('The geodesic plot has a name for screen readers and the convergence plot has visible axes', () => {

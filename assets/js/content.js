@@ -740,6 +740,7 @@ window.PORTFOLIO_CONTENT = {
         singularState: "Avvicinamento allo stato singolare",
         escapedToLarge: "Fuga a grande distanza: raggiunto il raggio di fuga impostato",
         invalidMetric: "Stato metrico singolare o non valido",
+        steppedPastCenter: "Arresto: un passo d'integrazione ha scavalcato r = 0. Il passo fisso è troppo lungo per questo moto, vicino a una singolarità senza orizzonte o a energia molto alta",
         nonFinite: "Valori numerici non finiti"
       }
     },
@@ -2027,6 +2028,7 @@ window.PORTFOLIO_CONTENT = {
         singularState: "Approach to the singular state",
         escapedToLarge: "Escaped to large distance: the set escape radius was reached",
         invalidMetric: "Singular or invalid metric state",
+        steppedPastCenter: "Stopped: one integration step jumped past r = 0. The fixed step is too long for this motion, close to a singularity without a horizon or at a very high energy",
         nonFinite: "Non-finite numerical values"
       }
     },
