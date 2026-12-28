@@ -1613,6 +1613,11 @@ code {
   box-shadow: none;
 }
 
+.method-formula + p,
+.method-formula + h3 {
+  margin-top: 18px;
+}
+
 .method-initial-conditions,
 .method-convergence {
   display: grid;
@@ -1662,11 +1667,11 @@ code {
   stroke-width: 1;
 }
 
-.cp-axis-text,
 .cp-legend {
   display: block;
 }
 
+.cp-axis-text,
 .cp-reference-label {
   fill: var(--muted);
   font-size: 11px;

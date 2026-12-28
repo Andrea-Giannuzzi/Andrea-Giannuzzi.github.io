@@ -112,6 +112,9 @@
     if (!(geometry.massMeters > 0) || !Number.isFinite(geometry.massMeters)) {
       throw physicsError("invalidMass", "Mass must be finite and positive.");
     }
+    if (![geometry.aStar, geometry.qStar].every(Number.isFinite)) {
+      throw physicsError("invalidConfiguration", "Charge and angular momentum must be finite.");
+    }
     return { M: 1, a: geometry.aStar, q: geometry.qStar, geometry };
   }
 
@@ -772,7 +775,16 @@
     ];
     const nonRadialNorm = metricContraction(g, velocity);
     let radialSquared = (kappa - nonRadialNorm) / g[1][1];
-    if (radialSquared < 0 && radialSquared > -1e-10) radialSquared = 0;
+    // At a turning point the terms of the normalization cancel, and what is
+    // left of them is no motion. A positive residue counts as one only at
+    // round-off level: its square root, 2.6e-8 for a residue of 7e-16, is
+    // enough to throw a photon off an unstable circular orbit. A negative one
+    // also covers constants typed with about ten digits. Both are relative to
+    // the terms, which scale with the energy squared.
+    const termScale = (Math.abs(kappa) + metricContraction(
+      g.map((row) => row.map(Math.abs)), velocity.map(Math.abs)
+    )) / g[1][1];
+    if (radialSquared < 64 * Number.EPSILON * termScale && radialSquared > -1e-10 * termScale) radialSquared = 0;
     if (!Number.isFinite(radialSquared) || radialSquared < 0) {
       throw physicsError(
         "nonRealRadialVelocity",
@@ -871,8 +883,13 @@
       // Multiplied, not summed: lambda += step drifts by ~2e-13 over 1200 steps,
       // as much as the RK4 error the validation measures.
       lambda = (index + 1) * settings.step;
-      if (!state.every(Number.isFinite) || state[1] <= 0) {
+      if (!state.every(Number.isFinite)) {
         stopReason = "nonFinite";
+        break;
+      }
+      // One step can jump the margins checked at the top of the loop.
+      if (state[1] <= 0) {
+        stopReason = horizons.hasHorizon ? "outerHorizon" : "singularState";
         break;
       }
 
