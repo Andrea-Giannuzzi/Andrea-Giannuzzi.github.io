@@ -214,7 +214,7 @@ window.PORTFOLIO_CONTENT = {
       downloadPdf: "Scarica PDF"
     },
     blackHoleSimulator: {
-      eyebrow: "Simulazione relativistica interattiva",
+      eyebrow: "Black Hole Simulator",
       title: "Kerr–Newman Black Hole Simulator",
       subtitle: "Simulatore relativistico interattivo per geometrie di buchi neri, geodetiche, traiettorie fotoniche e fenomeni di campo forte.",
       launchDemo: "Vai al simulatore 2D",
@@ -1453,7 +1453,7 @@ window.PORTFOLIO_CONTENT = {
       downloadPdf: "Download PDF"
     },
     blackHoleSimulator: {
-      eyebrow: "Interactive relativistic simulation",
+      eyebrow: "Black Hole Simulator",
       title: "Kerr–Newman Black Hole Simulator",
       subtitle: "An interactive relativistic simulator for black-hole geometries, geodesics, photon trajectories, and strong-field phenomena.",
       launchDemo: "Go to the 2D simulator",
