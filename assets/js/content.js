@@ -306,10 +306,10 @@ window.PORTFOLIO_CONTENT = {
         geodesicTitle: "Geodetiche integrate con RK4",
         geodesicNotes: {
           radialInfall: "Caduta da fermo all'infinito (E = 1, L_z = 0): r(τ) e t(τ) sono noti in forma chiusa, quindi il test misura l'errore di troncamento di RK4. L'ordine osservato confronta i passi 2h e h; il grafico aggiunge 4h e 8h.",
-          kerrNewmanInclined: "Orbita massiva non equatoriale da r = 12M, latitudine 23°: non esiste una forma chiusa, ma E, L_z, la costante di Carter Q e la normalizzazione sono invarianti esatti."
+          kerrNewmanInclined: "Orbita di una particella massiva fuori dal piano equatoriale, da r = 12M e latitudine 23°. La soluzione esatta richiede integrali ellittici e qui non è usata: il test controlla che E, L_z, la costante di Carter 𝒬 e la normalizzazione restino costanti."
         },
         shadowTitle: "Ombra di un osservatore lontano",
-        shadowNote: "Bordi del contorno α(β) disegnato nel pannello dell'ombra, per un osservatore sul piano equatoriale (θₒ = π/2, dove α = −ξ), confrontati con formule chiuse: il raggio 3√3 M di Schwarzschild; per Reissner–Nordström con q² = 5/8 l'orbita fotonica cade a 2,5 M e il raggio vale rₚ/√f(rₚ); per Kerr i due bordi vengono dalle orbite fotoniche circolari equatoriali di Bardeen.",
+        shadowNote: "Bordi del contorno α(β) disegnato nel pannello dell'ombra, per un osservatore sul piano equatoriale (θₒ = π/2, dove α = −ξ), confrontati con formule chiuse: il raggio dell'ombra di Schwarzschild, 3√3 M; per Reissner–Nordström con q² = 5/8 l'orbita fotonica cade a 2,5 M e il raggio vale rₚ/√f(rₚ); per Kerr i due bordi vengono dalle orbite fotoniche circolari equatoriali di Bardeen.",
         checkColumn: "Controllo / quantità",
         referenceColumn: "Valore di riferimento",
         computedColumn: "Valore calcolato",
@@ -338,7 +338,7 @@ window.PORTFOLIO_CONTENT = {
           kerrShadowProgradeEdge: "Bordo dell'ombra di Kerr, a* = 0,9, lato co-rotante (α < 0)",
           kerrShadowRetrogradeEdge: "Bordo dell'ombra di Kerr, a* = 0,9, lato contro-rotante (α > 0)",
           radialInfall: "Caduta radiale libera — Schwarzschild da r = 10M",
-          kerrNewmanInclined: "Orbita massiva inclinata — Kerr–Newman a = 0,7, q = 0,2"
+          kerrNewmanInclined: "Orbita inclinata di una particella massiva — Kerr–Newman a = 0,7, q = 0,2"
         },
         measurements: {
           normalization: "Errore massimo di normalizzazione",
@@ -347,7 +347,7 @@ window.PORTFOLIO_CONTENT = {
           analyticalRadius: "Errore relativo massimo di r rispetto alla forma chiusa r(τ)",
           analyticalCoordinateTime: "Errore relativo massimo di t rispetto alla forma chiusa t(τ)",
           convergenceOrder: "Ordine osservato p = log₂[e(2h)/e(h)]",
-          carterConstant: "ΔQ di Carter massimo, scalato su max(1, |Q₀|)",
+          carterConstant: "Δ𝒬 di Carter massimo, scalato su max(1, |𝒬₀|)",
           computationError: "Calcolo interrotto da un errore"
         }
       },
@@ -434,7 +434,7 @@ window.PORTFOLIO_CONTENT = {
             conditions: "Particella massiva su orbita inclinata in Kerr–Newman (a = 0,7, Q = 0,2), passo 0,01, 2000 passi"
           },
           ownCarterDrift: {
-            quantity: "Variazione massima della costante di Carter, scalata su max(1, |Q₀|)",
+            quantity: "Variazione massima della costante di Carter, scalata su max(1, |𝒬₀|)",
             conditions: "Stessa orbita inclinata in Kerr–Newman, passo 0,01, 2000 passi"
           },
           ownStepTime: {
@@ -1545,10 +1545,10 @@ window.PORTFOLIO_CONTENT = {
         geodesicTitle: "RK4-integrated geodesics",
         geodesicNotes: {
           radialInfall: "Fall from rest at infinity (E = 1, L_z = 0): r(τ) and t(τ) are known in closed form, so the test measures the RK4 truncation error. The observed order compares steps 2h and h; the plot adds 4h and 8h.",
-          kerrNewmanInclined: "Non-equatorial massive orbit from r = 12M, latitude 23°: there is no closed form, but E, L_z, the Carter constant Q and the normalization are exact invariants."
+          kerrNewmanInclined: "Orbit of a massive particle outside the equatorial plane, from r = 12M and latitude 23°. The exact solution requires elliptic integrals and is not used here: the test checks that E, L_z, the Carter constant 𝒬 and the normalization stay constant."
         },
         shadowTitle: "Shadow seen by a distant observer",
-        shadowNote: "Edges of the α(β) contour drawn in the shadow panel, for an observer in the equatorial plane (θₒ = π/2, where α = −ξ), against closed forms: the Schwarzschild radius 3√3 M; for Reissner–Nordström with q² = 5/8 the photon orbit lies at 2.5 M and the radius is rₚ/√f(rₚ); for Kerr both edges come from Bardeen's equatorial circular photon orbits.",
+        shadowNote: "Edges of the α(β) contour drawn in the shadow panel, for an observer in the equatorial plane (θₒ = π/2, where α = −ξ), against closed forms: the Schwarzschild shadow radius, 3√3 M; for Reissner–Nordström with q² = 5/8 the photon orbit lies at 2.5 M and the radius is rₚ/√f(rₚ); for Kerr both edges come from Bardeen's equatorial circular photon orbits.",
         checkColumn: "Check / quantity",
         referenceColumn: "Reference value",
         computedColumn: "Computed value",
@@ -1577,7 +1577,7 @@ window.PORTFOLIO_CONTENT = {
           kerrShadowProgradeEdge: "Kerr shadow edge, a* = 0.9, co-rotating side (α < 0)",
           kerrShadowRetrogradeEdge: "Kerr shadow edge, a* = 0.9, counter-rotating side (α > 0)",
           radialInfall: "Free radial fall — Schwarzschild from r = 10M",
-          kerrNewmanInclined: "Inclined massive orbit — Kerr–Newman a = 0.7, q = 0.2"
+          kerrNewmanInclined: "Inclined orbit of a massive particle — Kerr–Newman a = 0.7, q = 0.2"
         },
         measurements: {
           normalization: "Maximum normalization error",
@@ -1586,7 +1586,7 @@ window.PORTFOLIO_CONTENT = {
           analyticalRadius: "Maximum relative error of r against the closed form r(τ)",
           analyticalCoordinateTime: "Maximum relative error of t against the closed form t(τ)",
           convergenceOrder: "Observed order p = log₂[e(2h)/e(h)]",
-          carterConstant: "Maximum Carter ΔQ, scaled by max(1, |Q₀|)",
+          carterConstant: "Maximum Carter Δ𝒬, scaled by max(1, |𝒬₀|)",
           computationError: "Computation stopped by an error"
         }
       },
@@ -1673,7 +1673,7 @@ window.PORTFOLIO_CONTENT = {
             conditions: "Massive particle on an inclined Kerr–Newman orbit (a = 0.7, Q = 0.2), step 0.01, 2000 steps"
           },
           ownCarterDrift: {
-            quantity: "Maximum change of the Carter constant, scaled by max(1, |Q₀|)",
+            quantity: "Maximum change of the Carter constant, scaled by max(1, |𝒬₀|)",
             conditions: "Same inclined Kerr–Newman orbit, step 0.01, 2000 steps"
           },
           ownStepTime: {
