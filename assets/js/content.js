@@ -308,7 +308,7 @@ window.PORTFOLIO_CONTENT = {
           radialInfall: "Caduta da fermo all'infinito (E = 1, L_z = 0): r(τ) e t(τ) sono noti in forma chiusa, quindi il test misura l'errore di troncamento di RK4. L'ordine osservato confronta i passi 2h e h; il grafico aggiunge 4h e 8h.",
           kerrNewmanInclined: "Orbita di una particella massiva fuori dal piano equatoriale, da r = 12M e latitudine 23°. La soluzione esatta richiede integrali ellittici e qui non è usata: il test controlla che E, L_z, la costante di Carter 𝒬 e la normalizzazione restino costanti."
         },
-        shadowTitle: "Ombra di un osservatore lontano",
+        shadowTitle: "Ombra vista da un osservatore lontano",
         shadowNote: "Bordi del contorno α(β) disegnato nel pannello dell'ombra, per un osservatore sul piano equatoriale (θₒ = π/2, dove α = −ξ), confrontati con formule chiuse: il raggio dell'ombra di Schwarzschild, 3√3 M; per Reissner–Nordström con q² = 5/8 l'orbita fotonica cade a 2,5 M e il raggio vale rₚ/√f(rₚ); per Kerr i due bordi vengono dalle orbite fotoniche circolari equatoriali di Bardeen.",
         checkColumn: "Controllo / quantità",
         referenceColumn: "Valore di riferimento",
