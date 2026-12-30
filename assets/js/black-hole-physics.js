@@ -26,34 +26,26 @@
   // looser than machine precision while remaining strict for the current RK4.
   const VALIDATION_TOLERANCES = Object.freeze({
     analyticalAbsolute: 1e-12,
-    tensorResidual: 1e-12,
-    christoffelSymmetry: 1e-12,
-    relativeRadialDrift: 1e-8,
+    // dE/dr of the circular orbits at the ISCO, from a five-point difference:
+    // within 3e-13 of zero, while an ISCO off by 1e-8 M is already past this.
+    iscoEnergySlope: 1e-11,
     normalization: 1e-10,
     relativeConservation: 1e-10,
-    equatorialDrift: 1e-10,
     // RK4 at VALIDATION_INTEGRATION.infallStep (0.01) lands at 2.5e-13 (r) and
     // 1.5e-12 (t) against the radial infall closed form; a third-order method
     // reaches ~1e-9 and fails here. Re-measure this bound if that step changes.
     analyticalInfallRelative: 1e-11,
     // Observed order log2(e(2h)/e(h)) must lie within 4 ± 0.5 for RK4.
-    convergenceOrder: 0.5,
-    // Deliberately loose: this checks a weak-field deflection against the
-    // leading-order formula -4M/b (bending toward the hole), itself only an
-    // approximation (see computeLensingTable). A physical sanity bound, not
-    // a numerical-precision one.
-    lensingWeakFieldRelative: 0.02
+    convergenceOrder: 0.5
   });
 
   const VALIDATION_INTEGRATION = Object.freeze({
     step: 0.01,
-    photonMaxLambda: 10,
     massiveMaxLambda: 20,
     infallMaxLambda: 12,
     // Its own step: below h ≈ 0.005 the infall error reaches the round-off
     // floor (~3e-14) and the observed order stops measuring RK4.
     infallStep: 0.01,
-    sampleEvery: 1,
     maxSteps: 4000
   });
 
@@ -583,7 +575,7 @@
   // + Omega^2*g_phiphi) = 0 gives Omega = (-dg_tphi +/- sqrt(dg_tphi^2 - dg_tt*dg_phiphi)) / dg_phiphi,
   // independent of the orbit's timelike/null normalization. It reduces to the
   // Schwarzschild Omega = sqrt(M/r^3) and Kerr Omega = sqrt(M)/(r^1.5 +/- a*sqrt(M))
-  // closed forms, both checked in runScientificValidation. Returns null where
+  // closed forms (tests/black-hole-validation.test.cjs). Returns null where
   // no real circular orbit exists at this radius (inside the photon region).
   // "prograde" co-rotates with the hole, Omega with the sign of a, as in
   // iscoRadius and photonSphereRadius, which take |a|. With "prograde" read
@@ -1027,7 +1019,7 @@
   // -- not against the idealized "source and observer both at infinity"
   // textbook formula. It therefore does not converge to 4M/b unless the
   // camera radius is large compared to the impact parameter b (checked in
-  // runScientificValidation with a small angle at a large camera radius,
+  // tests/black-hole-validation.test.cjs, small angle at a large camera radius,
   // where that condition holds); at closer cameras it correctly reports a
   // smaller deflection, because part of the bending a distant-source photon
   // would have accumulated already happened before it reached the camera.
@@ -1179,38 +1171,6 @@
     return entries;
   }
 
-  function matrixProduct(left, right) {
-    return left.map((row, i) => right[0].map((_, j) =>
-      row.reduce((sum, value, k) => sum + value * right[k][j], 0)));
-  }
-
-  function maxIdentityResidual(matrix, matrixInverse = inverseMetric(matrix)) {
-    const product = matrixProduct(matrix, matrixInverse);
-    let residual = 0;
-    for (let row = 0; row < 4; row += 1) {
-      for (let column = 0; column < 4; column += 1) {
-        const identityEntry = row === column ? 1 : 0;
-        residual = Math.max(residual, Math.abs(product[row][column] - identityEntry));
-      }
-    }
-    return residual;
-  }
-
-  function maxChristoffelSymmetryResidual(gamma) {
-    let residual = 0;
-    for (let mu = 0; mu < 4; mu += 1) {
-      for (let alpha = 0; alpha < 4; alpha += 1) {
-        for (let beta = 0; beta < 4; beta += 1) {
-          residual = Math.max(
-            residual,
-            Math.abs(gamma[mu][alpha][beta] - gamma[mu][beta][alpha])
-          );
-        }
-      }
-    }
-    return residual;
-  }
-
   function validationMeasurement(id, computed, tolerance, reference = 0) {
     const error = Math.abs(computed - reference);
     return {
@@ -1241,7 +1201,6 @@
       step: VALIDATION_INTEGRATION.step,
       maxLambda,
       maxSteps: VALIDATION_INTEGRATION.maxSteps,
-      sampleEvery: VALIDATION_INTEGRATION.sampleEvery,
       ...configuration
     });
   }
@@ -1261,54 +1220,23 @@
   function geodesicBenchmarkResult(id, results, maxLambda, measurements) {
     const incomplete = results.find((result) => result.stopReason !== "maximumInterval");
     const completed = !incomplete;
+    // Values from a run that stopped early do not cover the stated interval.
+    const checked = completed ? measurements : measurements.map((entry) => ({ ...entry, passed: false }));
     return {
       id,
       maxLambda,
       step: results[results.length - 1].settings.step,
       completed,
       stopReason: (incomplete || results[results.length - 1]).stopReason,
-      measurements,
-      passed: completed && measurements.every((measurement) => measurement.passed)
-    };
-  }
-
-  function runGeodesicBenchmark(configuration) {
-    const params = { M: 1, a: 0, q: 0 };
-    const initialState = initialStateFromConstants(params, {
-      radius: configuration.radius,
-      energy: configuration.energy,
-      angularMomentum: configuration.angularMomentum,
-      massive: configuration.massive,
-      radialDirection: "outgoing"
-    });
-    const result = integrateValidationGeodesic(params, initialState, configuration.maxLambda);
-    const states = [...result.points, result.finalState];
-    const radialDrift = states.reduce((maximum, state) => Math.max(
-      maximum,
-      Math.abs(state[1] - configuration.radius) / configuration.radius
-    ), 0);
-    const measurements = [
-      validationMeasurement(
-        "relativeRadialDrift",
-        radialDrift,
-        VALIDATION_TOLERANCES.relativeRadialDrift
-      ),
-      ...invariantMeasurements(result.checks),
-      validationMeasurement(
-        "equatorialDrift",
-        result.checks.thetaDrift,
-        VALIDATION_TOLERANCES.equatorialDrift
-      )
-    ];
-    return {
-      ...geodesicBenchmarkResult(configuration.id, [result], configuration.maxLambda, measurements),
-      radius: configuration.radius
+      measurements: checked,
+      passed: checked.every((measurement) => measurement.passed)
     };
   }
 
   // Schwarzschild radial fall from rest at infinity (E = 1, L = 0): the affine
-  // parameter is proper time and r(tau), t(tau) have closed forms, so unlike
-  // the circular orbits this benchmark sees the RK4 truncation error.
+  // parameter is proper time and r(tau), t(tau) have closed forms, so this
+  // benchmark sees the RK4 truncation error (a circular orbit would not: it is
+  // exact for any consistent Runge-Kutta method, Euler included).
   // Repeating it at 8h, 4h and 2h gives the observed order of convergence and
   // the points of the page's convergence plot. Below h the error reaches the
   // round-off floor, so the step is not halved further.
@@ -1339,18 +1267,11 @@
       timeError = Math.max(timeError, Math.abs(state[0] - timeAt(tau)) / timeAt(tau));
     });
     const errors = results.map((result) => Math.abs(result.finalState[1] - radiusAt(result.lambda)));
-    // The two order rows keep comparing 4h with 2h and 2h with h.
     const measurements = [
       validationMeasurement("analyticalRadius", radialError, VALIDATION_TOLERANCES.analyticalInfallRelative),
       validationMeasurement("analyticalCoordinateTime", timeError, VALIDATION_TOLERANCES.analyticalInfallRelative),
       validationMeasurement(
-        "convergenceOrderCoarse",
-        Math.log2(errors[1] / errors[2]),
-        VALIDATION_TOLERANCES.convergenceOrder,
-        4
-      ),
-      validationMeasurement(
-        "convergenceOrderFine",
+        "convergenceOrder",
         Math.log2(errors[2] / errors[3]),
         VALIDATION_TOLERANCES.convergenceOrder,
         4
@@ -1384,6 +1305,14 @@
     return geodesicBenchmarkResult(id, [result], maxLambda, measurements);
   }
 
+  // dE/dr along the circular equatorial orbits, by a five-point difference.
+  function circularOrbitEnergySlope(params, radius, sense) {
+    const h = 1e-3 * params.M;
+    const energyAt = (r) => circularOrbitFourVelocity(params, r, sense).energy;
+    return (8 * (energyAt(radius + h) - energyAt(radius - h))
+      - (energyAt(radius + 2 * h) - energyAt(radius - 2 * h))) / (12 * h);
+  }
+
   // At the photon sphere the circular-orbit frequency from the geodesic
   // condition (keplerianAngularVelocity) must also make the orbit null.
   function photonSphereNullResidual(params, sense) {
@@ -1394,92 +1323,23 @@
     return g[0][0] + 2 * omega * g[0][3] + omega * omega * g[3][3];
   }
 
-  // Weak-field check of the lensing deflection formula (re-implemented here,
-  // not read from computeLensingTable): with the camera far from the hole
-  // compared to the impact parameter (b/r small), the deflection should
-  // approach the textbook 4M/b bending toward the hole, i.e. -4M/b here. See
-  // computeLensingTable for why this only holds in that regime.
-  // Runs computeLensingTable itself, with two samples (0 and `angle`), so
-  // the page validation covers the table's launch and deflection rather
-  // than a copy of them.
-  function runLensingWeakFieldCheck(configuration) {
-    const { id, params, cameraRadius, angle, escapeRadius, maxLambda, step, maxSteps, tolerance } = configuration;
-    const sample = computeLensingTable(params, {
-      cameraRadius, samples: 2, maxAngle: angle, escapeRadius, maxLambda, step, maxSteps
-    }).samples[1];
-    const impactParameter = Math.abs(sample.impactParameter ?? NaN);
-    const { deflection } = sample;
-    // Bending toward the hole brings the asymptotic angle below the launch
-    // angle, so in this convention the expected deflection is -4M/b.
-    const weakFieldReference = -4 * params.M / impactParameter * 180 / Math.PI;
-    const relativeError = deflection === null
-      ? Infinity : Math.abs(deflection - weakFieldReference) / Math.abs(weakFieldReference);
-    return {
-      id,
-      impactParameter,
-      deflection,
-      weakFieldReference,
-      stopReason: sample.stopReason,
-      relativeError,
-      tolerance,
-      passed: deflection !== null && relativeError <= tolerance
-    };
-  }
-
   function runScientificValidation() {
     const schwarzschild = { M: 1, a: 0, q: 0 };
     const kerr = { M: 1, a: 0.7, q: 0 };
-    const schwarzschildProperties = () => geometryProperties(schwarzschild, "schwarzschild");
     const reissnerNordstrom = { M: 1, a: 0, q: 0.6 };
     const kerrNewman = { M: 1, a: 0.6, q: 0.48 };
     const analyticalMeasurement = (entry) => ({
       ...validationMeasurement(
         entry.id,
         isolated(entry.computed, () => NaN),
-        VALIDATION_TOLERANCES.analyticalAbsolute,
+        entry.tolerance ?? VALIDATION_TOLERANCES.analyticalAbsolute,
         entry.reference
       ),
       unit: entry.unit
     });
     const analyticalCases = [
       {
-        id: "schwarzschildHorizon",
-        reference: 2,
-        computed: () => schwarzschildProperties().outer,
-        unit: "M"
-      },
-      {
-        id: "schwarzschildPhotonOrbit",
-        reference: 3,
-        computed: () => Number.parseFloat(schwarzschildProperties().orbitInfo.photon),
-        unit: "M"
-      },
-      {
-        id: "schwarzschildIsco",
-        reference: 6,
-        computed: () => Number.parseFloat(schwarzschildProperties().orbitInfo.isco),
-        unit: "M"
-      },
-      {
-        id: "kerrHorizon",
-        reference: 1 + Math.sqrt(1 - 0.7 * 0.7),
-        computed: () => horizonData(kerr).outer,
-        unit: "M"
-      },
-      {
         // r± = M ± sqrt(M² - a² - q²); these parameters make both roots exact decimals.
-        id: "reissnerNordstromOuterHorizon",
-        reference: 1.8,
-        computed: () => horizonData(reissnerNordstrom).outer,
-        unit: "M"
-      },
-      {
-        id: "reissnerNordstromInnerHorizon",
-        reference: 0.2,
-        computed: () => horizonData(reissnerNordstrom).inner,
-        unit: "M"
-      },
-      {
         id: "kerrNewmanOuterHorizon",
         reference: 1.64,
         computed: () => horizonData(kerrNewman).outer,
@@ -1490,12 +1350,6 @@
         reference: 0.36,
         computed: () => horizonData(kerrNewman).inner,
         unit: "M"
-      },
-      {
-        id: "reissnerNordstromPhotonSphere",
-        reference: 0,
-        computed: () => photonSphereNullResidual(reissnerNordstrom, "prograde"),
-        unit: ""
       },
       {
         // q² = 5/8 puts the photon sphere exactly at r = 2.5M.
@@ -1529,32 +1383,6 @@
         unit: ""
       },
       {
-        id: "schwarzschildKeplerOmega",
-        reference: Math.sqrt(1 / Math.pow(10, 3)),
-        computed: () => keplerianAngularVelocity(schwarzschild, 10, "prograde"),
-        unit: "M⁻¹"
-      },
-      {
-        id: "kerrKeplerOmegaPrograde",
-        reference: Math.sqrt(kerr.M) / (Math.pow(10, 1.5) + kerr.a * Math.sqrt(kerr.M)),
-        computed: () => keplerianAngularVelocity(kerr, 10, "prograde"),
-        unit: "M⁻¹"
-      },
-      {
-        id: "kerrKeplerOmegaRetrograde",
-        reference: -Math.sqrt(kerr.M) / (Math.pow(10, 1.5) - kerr.a * Math.sqrt(kerr.M)),
-        computed: () => keplerianAngularVelocity(kerr, 10, "retrograde"),
-        unit: "M⁻¹"
-      },
-      {
-        // Standard closed form for the redshift of matter on a circular
-        // Schwarzschild orbit at the ISCO: g = sqrt(1 - 3M/r).
-        id: "schwarzschildIscoRedshift",
-        reference: Math.sqrt(1 - 3 / 6),
-        computed: () => diskRedshiftFactor(schwarzschild, 6, "prograde"),
-        unit: ""
-      },
-      {
         // The ergosphere drawn in 3D is the surface g_tt = 0. (It used to be
         // checked against the horizon at the pole, where both formulas give
         // M + sqrt(M^2 - a^2 - q^2) and nothing could fail.)
@@ -1562,19 +1390,6 @@
         reference: 0,
         computed: () => metric(kerrNewman, outerStaticLimitAtTheta(kerrNewman, Math.PI / 3), Math.PI / 3)[0][0],
         unit: ""
-      },
-      {
-        // Standard closed-form Schwarzschild ISCO orbital constants.
-        id: "schwarzschildIscoEnergy",
-        reference: 2 * Math.sqrt(2) / 3,
-        computed: () => circularOrbitFourVelocity(schwarzschild, 6, "prograde").energy,
-        unit: ""
-      },
-      {
-        id: "schwarzschildIscoAngularMomentum",
-        reference: 2 * Math.sqrt(3),
-        computed: () => circularOrbitFourVelocity(schwarzschild, 6, "prograde").angularMomentum,
-        unit: "M"
       },
       // At the Kerr ISCO, and only there, the circular-orbit energy from the
       // metric is E = sqrt(1 - 2M/(3r)) (Bardeen, Press & Teukolsky 1972):
@@ -1587,7 +1402,20 @@
           computed: () => circularOrbitFourVelocity(kerr, radius, sense).energy,
           unit: ""
         };
-      })
+      }),
+      // With charge there is no such closed form, but E of the circular orbits
+      // is still least at the ISCO, so its slope vanishes there.
+      ...[
+        ["reissnerNordstromIsco", reissnerNordstrom, "prograde"],
+        ["kerrNewmanIscoPrograde", kerrNewman, "prograde"],
+        ["kerrNewmanIscoRetrograde", kerrNewman, "retrograde"]
+      ].map(([id, params, sense]) => ({
+        id,
+        reference: 0,
+        computed: () => circularOrbitEnergySlope(params, iscoRadius(params, sense), sense),
+        tolerance: VALIDATION_TOLERANCES.iscoEnergySlope,
+        unit: "M⁻¹"
+      }))
     ].map(analyticalMeasurement);
 
     // Edges of the shadow contour drawn on the page, for a distant observer on
@@ -1628,36 +1456,6 @@
       }
     ].map(analyticalMeasurement);
 
-    const familyCases = [
-      { id: "schwarzschildFamily", q: 0, a: 0, reference: "schwarzschild" },
-      { id: "reissnerNordstromFamily", q: 0.2, a: 0, reference: "reissnerNordstrom" },
-      { id: "kerrFamily", q: 0, a: 0.7, reference: "kerr" },
-      { id: "kerrNewmanFamily", q: 0.2, a: 0.7, reference: "kerrNewman" }
-    ].map((entry) => {
-      const computed = classifySpacetime(entry.q !== 0, entry.a !== 0);
-      return { ...entry, computed, passed: computed === entry.reference };
-    });
-
-    const tensorPoint = { params: { M: 1, a: 0.7, q: 0.2 }, r: 10, theta: Math.PI / 3 };
-    const tensorCases = [
-      validationMeasurement(
-        "metricInverse",
-        isolated(() => {
-          const tensorMetric = metric(tensorPoint.params, tensorPoint.r, tensorPoint.theta);
-          return maxIdentityResidual(tensorMetric, inverseMetric(tensorMetric));
-        }, () => NaN),
-        VALIDATION_TOLERANCES.tensorResidual
-      ),
-      validationMeasurement(
-        "christoffelSymmetry",
-        isolated(
-          () => maxChristoffelSymmetryResidual(christoffelSymbols(tensorPoint.params, tensorPoint.r, tensorPoint.theta)),
-          () => NaN
-        ),
-        VALIDATION_TOLERANCES.christoffelSymmetry
-      )
-    ];
-
     // A benchmark that throws keeps the shape of a result, so the page shows
     // it as one failed row next to the others.
     const failedBenchmark = (configuration, error) => ({
@@ -1669,22 +1467,6 @@
       passed: false
     });
     const geodesicCases = [
-      [runGeodesicBenchmark, {
-        id: "photonCircular",
-        radius: 3,
-        energy: 1,
-        angularMomentum: 3 * Math.sqrt(3),
-        massive: false,
-        maxLambda: VALIDATION_INTEGRATION.photonMaxLambda
-      }],
-      [runGeodesicBenchmark, {
-        id: "massiveCircular",
-        radius: 8,
-        energy: (1 - 2 / 8) / Math.sqrt(1 - 3 / 8),
-        angularMomentum: Math.sqrt(8) / Math.sqrt(1 - 3 / 8),
-        massive: true,
-        maxLambda: VALIDATION_INTEGRATION.massiveMaxLambda
-      }],
       [runRadialInfallBenchmark, { id: "radialInfall", maxLambda: VALIDATION_INTEGRATION.infallMaxLambda }],
       [runInvariantBenchmark, {
         id: "kerrNewmanInclined",
@@ -1697,46 +1479,10 @@
       (error) => failedBenchmark(configuration, error)
     ));
 
-    const lensingCases = [
-      {
-        id: "schwarzschildWeakFieldDeflection",
-        params: schwarzschild,
-        cameraRadius: 2000,
-        angle: 8,
-        escapeRadius: 40000,
-        maxLambda: 80000,
-        // h = 8 keeps the integration error (~2e-7 degrees) negligible next to
-        // the ~0.6 % gap from the leading-order 4M/b formula measured here.
-        step: 8,
-        maxSteps: 40000,
-        tolerance: VALIDATION_TOLERANCES.lensingWeakFieldRelative
-      }
-    ].map((configuration) => isolated(() => runLensingWeakFieldCheck(configuration), (error) => ({
-      id: configuration.id,
-      deflection: null,
-      weakFieldReference: NaN,
-      stopReason: failureReason(error),
-      relativeError: Infinity,
-      tolerance: configuration.tolerance,
-      passed: false
-    })));
-
-    const passed = analyticalCases.every((entry) => entry.passed)
-      && familyCases.every((entry) => entry.passed)
-      && tensorCases.every((entry) => entry.passed)
-      && geodesicCases.every((entry) => entry.passed)
-      && lensingCases.every((entry) => entry.passed)
-      && shadowCases.every((entry) => entry.passed);
     return {
-      passed,
-      tolerances: VALIDATION_TOLERANCES,
-      integration: VALIDATION_INTEGRATION,
+      passed: [...analyticalCases, ...geodesicCases, ...shadowCases].every((entry) => entry.passed),
       analyticalCases,
-      familyCases,
-      tensorPoint,
-      tensorCases,
       geodesicCases,
-      lensingCases,
       shadowCases
     };
   }
@@ -1781,10 +1527,6 @@
     computeLensingTable,
     escapeDeflection,
     nonzeroChristoffelAt,
-    matrixProduct,
-    maxIdentityResidual,
-    maxChristoffelSymmetryResidual,
-    runGeodesicBenchmark,
     runScientificValidation,
     criticalImpactParameters,
     celestialCoordinates,

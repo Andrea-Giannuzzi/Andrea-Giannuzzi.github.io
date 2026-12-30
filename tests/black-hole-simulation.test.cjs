@@ -84,6 +84,4 @@ const maximalSpin = 6.67430e-11 * tenSuns ** 2 / 299792458;
 assert.ok(Math.abs(extremalCharge / 1.7136e21 - 1) < 1e-4, `extremal charge ${extremalCharge} C`);
 const extremal = P.dimensionlessParameters({ massSolar: 10, chargeC: extremalCharge, angularMomentum: maximalSpin });
 assert.ok(Math.abs(extremal.q - 1) < 1e-12 && Math.abs(extremal.a - 1) < 1e-12, `q* ${extremal.q}, a* ${extremal.a}`);
-const validation = P.runScientificValidation();
-assert.equal(validation.passed, true, json(validation));
-console.log('Validation, invalid inputs, super-extremality and storage failure tests passed.');
+console.log('Invalid inputs, super-extremality and storage failure tests passed.');

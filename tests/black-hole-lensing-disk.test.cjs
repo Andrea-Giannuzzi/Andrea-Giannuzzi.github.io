@@ -26,11 +26,6 @@ const seedFor = (params, isco) => {
 const defaultTables = {};
 const defaultTable = (cameraRadius) => (defaultTables[cameraRadius] ??= P.computeLensingTable(schwarzschild, { cameraRadius }));
 
-test('Scientific validation, including the new Kepler/redshift/lensing checks, passes', () => {
-  const report = P.runScientificValidation();
-  assert.equal(report.passed, true, JSON.stringify(report, null, 2));
-});
-
 test('Numeric ISCO/photon-sphere radii agree with the formatted circularOrbitInformation strings', () => {
   assert.equal(P.iscoRadius(schwarzschild), 6);
   assert.equal(P.photonSphereRadius(schwarzschild), 3);

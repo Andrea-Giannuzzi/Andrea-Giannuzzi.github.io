@@ -802,15 +802,16 @@
     return `<div class="validation-cell ${className}" role="cell"><span class="validation-cell-label">${label}</span>${value}</div>`;
   }
 
-  function validationRow(name, reference, computed, error, passed) {
+  // The outcome is stated once, above the tables; a row is marked only if it fails.
+  function validationRow(name, entry) {
     const copy = content().validation;
-    const status = passed ? copy.pass : copy.fail;
+    const failure = entry.passed ? "" : ` <span class="validation-badge fail">${copy.fail}</span>`;
     return `<div class="validation-row" role="row">
       ${validationCell(copy.checkColumn, `<strong>${name}</strong>`, "validation-check")}
-      ${validationCell(copy.referenceColumn, reference)}
-      ${validationCell(copy.computedColumn, computed)}
-      ${validationCell(copy.errorColumn, error)}
-      ${validationCell(copy.statusColumn, `<span class="validation-badge ${passed ? "pass" : "fail"}">${status}</span>`)}
+      ${validationCell(copy.referenceColumn, scientificValue(entry.reference, entry.unit))}
+      ${validationCell(copy.computedColumn, scientificValue(entry.computed, entry.unit))}
+      ${validationCell(copy.errorColumn, `<span>${scientificValue(entry.error)}${failure}</span>`)}
+      ${validationCell(copy.toleranceColumn, scientificValue(entry.tolerance))}
     </div>`;
   }
 
@@ -821,7 +822,7 @@
       <div role="columnheader">${copy.referenceColumn}</div>
       <div role="columnheader">${copy.computedColumn}</div>
       <div role="columnheader">${copy.errorColumn}</div>
-      <div role="columnheader">${copy.statusColumn}</div>
+      <div role="columnheader">${copy.toleranceColumn}</div>
     </div>`;
     return `<div class="validation-table" role="table">${header}${rows.join("")}</div>`;
   }
@@ -956,7 +957,7 @@
     const infall = benchmark("radialInfall");
     const inclined = benchmark("kerrNewmanInclined");
     return [
-      { id: "ownOrder", value: measured(infall, "convergenceOrderFine"), digits: 3, where: "#scientific-validation" },
+      { id: "ownOrder", value: measured(infall, "convergenceOrder"), digits: 3, where: "#scientific-validation" },
       { id: "ownAnalyticError", value: measured(infall, "analyticalRadius"), where: "#scientific-validation" },
       { id: "ownEnergyDrift", value: measured(inclined, "relativeEnergy"), where: "#scientific-validation" },
       { id: "ownCarterDrift", value: measured(inclined, "carterConstant"), where: "#scientific-validation" },
@@ -1037,45 +1038,18 @@
     }
 
     const result = validationResult;
+    const checks = [...result.analyticalCases, ...result.geodesicCases.flatMap((benchmark) => benchmark.measurements), ...result.shadowCases];
+    const passedCount = checks.filter((entry) => entry.passed).length;
     elements.validationStatus.className = `validation-status ${result.passed ? "passed" : "failed"}`;
-    elements.validationStatus.innerHTML = `<span class="validation-badge ${result.passed ? "pass" : "fail"}">${result.passed ? copy.pass : copy.fail}</span><span>${result.passed ? copy.overallPass : copy.overallFail}</span>`;
+    elements.validationStatus.innerHTML = `<span class="validation-badge ${result.passed ? "pass" : "fail"}">${result.passed ? copy.pass : copy.fail}</span><span>${passedCount}/${checks.length} ${copy.overall}</span>`;
 
-    const analyticalRow = (entry) => validationRow(
-      copy.benchmarks[entry.id],
-      scientificValue(entry.reference, entry.unit),
-      scientificValue(entry.computed, entry.unit),
-      `${scientificValue(entry.error)}; ${copy.tolerance} ≤ ${scientificValue(entry.tolerance)}`,
-      entry.passed
-    );
-    const analyticalRows = result.analyticalCases.map(analyticalRow);
-    const shadowRows = result.shadowCases.map(analyticalRow);
-    const familyRows = result.familyCases.map((entry) => validationRow(
-      copy.benchmarks[entry.id],
-      spacetimeDisplayName(entry.reference),
-      spacetimeDisplayName(entry.computed),
-      copy.exactMatch,
-      entry.passed
-    ));
-    const tensorRows = result.tensorCases.map((entry) => validationRow(
-      copy.benchmarks[entry.id],
-      scientificValue(entry.reference),
-      scientificValue(entry.computed),
-      `${scientificValue(entry.error)}; ${copy.tolerance} ≤ ${scientificValue(entry.tolerance)}`,
-      entry.passed
-    ));
+    const benchmarkRows = (entries) => entries.map((entry) => validationRow(copy.benchmarks[entry.id], entry));
     const geodesicGroups = result.geodesicCases.map((benchmark) => {
-      const rows = benchmark.measurements.map((entry) => validationRow(
-        copy.measurements[entry.id],
-        scientificValue(entry.reference),
-        scientificValue(entry.computed),
-        `${scientificValue(entry.error)}; ${copy.tolerance} ≤ ${scientificValue(entry.tolerance)}`,
-        entry.passed
-      ));
-      const note = copy.geodesicNotes?.[benchmark.id];
+      const rows = benchmark.measurements.map((entry) => validationRow(copy.measurements[entry.id], entry));
       const intervalState = benchmark.completed ? copy.completedInterval : copy.incompleteInterval;
       return `<article class="validation-geodesic">
         <div class="validation-geodesic-heading">
-          <div><h4>${copy.benchmarks[benchmark.id]}</h4>${note ? `<p>${note}</p>` : ""}</div>
+          <div><h4>${copy.benchmarks[benchmark.id]}</h4><p>${copy.geodesicNotes[benchmark.id]}</p></div>
           <p class="validation-metadata">Δλ = ${formatValidationNumber(benchmark.maxLambda)} · h = ${formatValidationNumber(benchmark.step)} · ${intervalState}</p>
         </div>
         ${validationTable(rows)}
@@ -1085,21 +1059,11 @@
         ) : ""}
       </article>`;
     }).join("");
-    const lensingRows = result.lensingCases.map((entry) => validationRow(
-      copy.benchmarks[entry.id],
-      scientificValue(entry.weakFieldReference, "°"),
-      entry.deflection === null ? "N/A" : scientificValue(entry.deflection, "°"),
-      `${scientificValue(entry.relativeError)}; ${copy.tolerance} ≤ ${scientificValue(entry.tolerance)}`,
-      entry.passed
-    ));
 
     elements.validationResults.innerHTML = `
-      <section class="validation-group"><h3>${copy.analyticalTitle}</h3>${validationTable(analyticalRows)}</section>
-      <section class="validation-group"><h3>${copy.familyTitle}</h3>${validationTable(familyRows)}</section>
-      <section class="validation-group"><h3>${copy.tensorTitle}</h3><p>${copy.tensorPoint}</p>${validationTable(tensorRows)}</section>
+      <section class="validation-group"><h3>${copy.analyticalTitle}</h3>${validationTable(benchmarkRows(result.analyticalCases))}</section>
       <section class="validation-group"><h3>${copy.geodesicTitle}</h3>${geodesicGroups}</section>
-      <section class="validation-group"><h3>${copy.lensingTitle}</h3><p>${copy.lensingNote}</p>${validationTable(lensingRows)}</section>
-      <section class="validation-group"><h3>${copy.shadowTitle}</h3><p>${copy.shadowNote}</p>${validationTable(shadowRows)}</section>`;
+      <section class="validation-group"><h3>${copy.shadowTitle}</h3><p>${copy.shadowNote}</p>${validationTable(benchmarkRows(result.shadowCases))}</section>`;
     elements.validationResults.hidden = false;
   }
 

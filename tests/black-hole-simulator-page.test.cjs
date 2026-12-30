@@ -46,8 +46,9 @@ function element(selector) {
 }
 
 // The page script on its own document. Idle work (convergence, validation)
-// is queued and never run, so a page opens in milliseconds.
-function openPage(language = 'it', session = null) {
+// is queued and run only on request (runIdle), so a page opens in
+// milliseconds. `patch` edits the scripts' source before they load.
+function openPage(language = 'it', session = null, patch = (source) => source) {
   const nodes = new Map();
   const $ = (selector) => {
     if (!nodes.has(selector)) nodes.set(selector, element(selector));
@@ -63,9 +64,10 @@ function openPage(language = 'it', session = null) {
   const storage = new Map(session ? [['black-hole-last-2d-v1', JSON.stringify(session)]] : []);
   const typeset = { count: 0 };
   let ready;
+  const idle = [];
   const window = {
     sessionStorage: { getItem: (key) => storage.get(key) ?? null, setItem: (key, value) => storage.set(key, value) },
-    setTimeout() {}, addEventListener() {}, devicePixelRatio: 1,
+    setTimeout(callback) { idle.push(callback); }, addEventListener() {}, devicePixelRatio: 1,
     matchMedia: () => ({ addEventListener() {} }),
     MathJax: { typesetClear() {}, typesetPromise() { typeset.count += 1; return Promise.resolve(); } }
   };
@@ -81,7 +83,7 @@ function openPage(language = 'it', session = null) {
     ResizeObserver: class { observe() {} },
     requestAnimationFrame() {}, cancelAnimationFrame() {}
   });
-  SCRIPTS.forEach((script) => vm.runInContext(script, context));
+  SCRIPTS.forEach((script) => vm.runInContext(patch(script), context));
   ready();
   return {
     $, typeset, storage, P: window.KerrNewmanPhysics, S: window.BlackHoleSimulation,
@@ -90,7 +92,8 @@ function openPage(language = 'it', session = null) {
     type(selector, value) { $(selector).value = value; $(selector).dispatch('input'); $(selector).dispatch('change'); },
     unit: (mode) => units.find((button) => button.dataset.unitMode === mode).dispatch('click'),
     run: () => $('[data-simulator-form]').dispatch('submit'),
-    language(next) { window.updateBlackHoleSimulatorLanguage(next); }
+    language(next) { window.updateBlackHoleSimulatorLanguage(next); },
+    runIdle() { while (idle.length) idle.shift()(); }
   };
 }
 const plain = (value) => JSON.parse(JSON.stringify(value));
@@ -285,6 +288,33 @@ test('The validation spinner stays while the validation runs, in either language
     assert.match(status.innerHTML, /class="validation-spinner"/, language);
     assert.equal(status.textContent, page.copy(language).validationRunning);
   }
+});
+
+test('The validation states its outcome once and marks only the rows that fail', () => {
+  const failures = (page) => page.$('[data-validation-results]').innerHTML.split('<div class="validation-row" role="row">').slice(1)
+    .filter((row) => row.includes('validation-badge')).map((row) => row.match(/<strong>(.*?)<\/strong>/)[1]);
+  for (const language of ['it', 'en']) {
+    const healthy = openPage(language);
+    healthy.runIdle();
+    const { validation: copy } = healthy.copy(language);
+    assert.equal(healthy.$('[data-validation-status]').textContent, `${copy.pass}24/24 ${copy.overall}`);
+    assert.deepEqual(failures(healthy), []);
+
+    const isco = '- r * r - 9 * q * q + 3 * spin * spin)';
+    const broken = openPage(language, null, (source) => source.replace(isco, isco.replace('9', '8')));
+    broken.runIdle();
+    assert.equal(broken.$('[data-validation-status]').textContent, `${copy.fail}22/24 ${copy.overall}`);
+    assert.deepEqual(failures(broken), [copy.benchmarks.kerrNewmanIscoPrograde, copy.benchmarks.kerrNewmanIscoRetrograde]);
+  }
+});
+
+test('A validation run that stops early fails all its rows', () => {
+  // Too few steps for the inclined orbit (2000) but enough for the fall (1200).
+  const page = openPage('it', null, (source) => source.replace('maxSteps: 4000\n', 'maxSteps: 1500\n'));
+  page.runIdle();
+  const { validation: copy } = page.copy('it');
+  assert.equal(page.$('[data-validation-status]').textContent, `${copy.fail}20/24 ${copy.overall}`);
+  assert.match(page.$('[data-validation-results]').innerHTML, new RegExp(copy.incompleteInterval));
 });
 
 test('Without spin or charge there is no inner horizon, and the shadow is 6√3 M tall', () => {
