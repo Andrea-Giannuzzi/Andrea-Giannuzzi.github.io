@@ -1079,8 +1079,7 @@ code {
   margin: 20px 0 24px;
 }
 
-.state-component-grid,
-.state-dynamics {
+.state-component-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px;
@@ -1090,45 +1089,14 @@ code {
   margin: 0;
 }
 
-.polar-motion,
-.state-dynamics {
+.polar-motion {
   margin-top: 28px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
 }
 
-.polar-motion .formula,
-.state-dynamics .formula {
+.polar-motion .formula {
   margin-top: 0;
-}
-
-.state-dynamics {
-  align-items: start;
-}
-
-.state-dynamics p:first-child {
-  margin-top: 0;
-}
-
-.state-workflow-title {
-  margin: 30px 0 12px;
-  color: var(--accent-strong);
-}
-
-.state-workflow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 32px;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--line);
-  list-style-position: inside;
-}
-
-.state-workflow li {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
 }
 
 .limiting-cases {
@@ -1594,7 +1562,6 @@ code {
 }
 
 .method-columns p,
-.method-initial-conditions p,
 .method-convergence p,
 .convergence-detail p,
 .validation-group > p,
@@ -1615,7 +1582,6 @@ code {
   margin-top: 18px;
 }
 
-.method-initial-conditions,
 .method-convergence {
   display: grid;
   grid-template-columns: minmax(180px, 0.55fr) minmax(0, 1fr);
@@ -1624,11 +1590,6 @@ code {
   margin: 34px 0 20px;
   padding-top: 26px;
   border-top: 1px solid var(--line);
-}
-
-.method-initial-conditions .formula {
-  grid-column: 2;
-  margin-top: -8px;
 }
 
 .method-convergence .formula.method-formula {
@@ -1958,8 +1919,6 @@ code {
   .results-grid,
   .physics-layout,
   .state-component-grid,
-  .state-dynamics,
-  .state-workflow,
   .method-columns,
   .limitations-layout {
     grid-template-columns: minmax(0, 1fr);
@@ -1971,8 +1930,6 @@ code {
   .results-grid > *,
   .physics-layout > *,
   .state-component-grid > *,
-  .state-dynamics > *,
-  .state-workflow > *,
   .method-columns > *,
   .limitations-layout > * {
     min-width: 0;
@@ -2144,14 +2101,8 @@ code {
     padding: 18px;
   }
 
-  .method-initial-conditions,
   .method-convergence {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .method-initial-conditions .formula {
-    grid-column: 1;
-    margin-top: 0;
   }
 
   .method-pipeline {

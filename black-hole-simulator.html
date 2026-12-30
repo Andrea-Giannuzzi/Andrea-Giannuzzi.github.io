@@ -49,7 +49,7 @@
         <h1 data-i18n="blackHoleSimulator.title">Kerr–Newman Black Hole Simulator</h1>
         <p class="lead" data-i18n="blackHoleSimulator.subtitle">Simulatore relativistico interattivo per geometrie di buchi neri, geodetiche, traiettorie fotoniche e fenomeni di campo forte.</p>
         <div class="actions">
-          <a class="button primary" href="#web-demo" data-i18n="blackHoleSimulator.launchDemo">Full Simulator</a>
+          <a class="button primary" href="#web-demo" data-i18n="blackHoleSimulator.launchDemo">Vai al simulatore 2D</a>
         </div>
       </div>
       <div class="simulator-hero-diagram" aria-hidden="true">
@@ -64,6 +64,7 @@
       <p id="simulator-page-nav-title" data-i18n="blackHoleSimulator.onThisPage">In questa pagina</p>
       <ul>
         <li><a href="#physics" data-i18n="blackHoleSimulator.sectionPhysics">Fisica</a></li>
+        <li><a href="#web-demo" data-i18n="blackHoleSimulator.demoEyebrow">Simulatore 2D</a></li>
         <li><a href="#shadow-panel" data-i18n="blackHoleSimulator.shadowPanel.navLabel">Ombra del buco nero</a></li>
         <li><a href="#numerical-method" data-i18n="blackHoleSimulator.methodTitle">Metodo numerico</a></li>
         <li><a href="#scientific-validation" data-i18n="blackHoleSimulator.validationTitle">Validazione scientifica</a></li>
@@ -119,30 +120,6 @@
           <p data-i18n="blackHoleSimulator.geodesicsText">La componente \(v^\theta\) misura il moto polare. Le condizioni iniziali indicano che la traiettoria parte nel piano equatoriale senza moto polare iniziale.</p>
           <p data-i18n="blackHoleSimulator.fullStateText">Il simulatore continua a integrare \(\theta\), senza bloccarlo artificialmente: la conservazione numerica di \(\theta\simeq\pi/2\) è usata come controllo di consistenza.</p>
         </div>
-        <div class="state-dynamics">
-          <div>
-            <p data-i18n="blackHoleSimulator.stateDynamicsText">Introducendo \(v^\mu\), l'equazione geodetica del secondo ordine diventa un sistema del primo ordine per le otto componenti di \(Y\).</p>
-            <div class="formula method-formula">
-              \[
-              \frac{dx^\mu}{d\lambda}=v^\mu,
-              \qquad
-              \frac{dv^\mu}{d\lambda}=-\Gamma^\mu_{\alpha\beta}v^\alpha v^\beta.
-              \]
-              \[
-              \boxed{\frac{dY}{d\lambda}=F(Y)}
-              \]
-            </div>
-          </div>
-          <p data-i18n="blackHoleSimulator.stateFunctionText">Le prime quattro componenti di \(F(Y)\) sono \(v^\mu\); le ultime quattro sono le accelerazioni geodetiche \(-\Gamma^\mu_{\alpha\beta}v^\alpha v^\beta\). È questo il sistema avanzato numericamente da RK4.</p>
-        </div>
-        <h4 class="state-workflow-title" data-i18n="blackHoleSimulator.stateWorkflowTitle">Dallo stato iniziale alla visualizzazione</h4>
-        <ol class="state-workflow">
-          <li data-i18n="blackHoleSimulator.stateWorkflowStep1">I parametri scelti e \(E,L_z\) determinano lo stato iniziale \(Y_0\).</li>
-          <li data-i18n="blackHoleSimulator.stateWorkflowStep2">Si impongono \(\theta_0=\pi/2\) e \(v^\theta_0=0\).</li>
-          <li data-i18n="blackHoleSimulator.stateWorkflowStep3">RK4 avanza \(Y_0\to Y_1\to Y_2\to\cdots\).</li>
-          <li data-i18n="blackHoleSimulator.stateWorkflowStep4">Le funzioni \(r(\lambda)\) e \(\phi(\lambda)\) generano la traiettoria 2D.</li>
-          <li data-i18n="blackHoleSimulator.stateWorkflowStep5">Lo stato completo permette di controllare normalizzazione, quantità conservate e drift equatoriale.</li>
-        </ol>
       </div>
     </section>
 
@@ -317,9 +294,8 @@
     </section>
 
     <section class="section-shell simulator-section numerical-method reveal" id="numerical-method">
-      <p class="eyebrow" data-i18n="blackHoleSimulator.methodEyebrow">Implementazione trasparente</p>
       <h2 data-i18n="blackHoleSimulator.methodTitle">Metodo numerico</h2>
-      <p class="section-intro" data-i18n="blackHoleSimulator.methodIntro">Il simulatore web costruisce la dinamica direttamente dalla metrica completa, mantenendo leggibile ogni passaggio del calcolo relativistico.</p>
+      <p class="section-intro" data-i18n="blackHoleSimulator.methodIntro">Il simulatore web ricava le geodetiche direttamente dalla metrica completa, nei sei passaggi dello schema.</p>
       <ol class="method-pipeline" aria-label="Numerical pipeline" data-i18n-aria-label="blackHoleSimulator.methodPipelineLabel">
         <li>\(g_{\mu\nu}\)</li>
         <li>\(g^{\mu\nu}\)</li>
@@ -336,30 +312,30 @@
             \[g_{\mu\alpha}g^{\alpha\nu}=\delta_\mu{}^\nu.\]
           </div>
           <p data-i18n="blackHoleSimulator.inverseMetricMeaning">La quantità \(g^{\mu\nu}\) non è una metrica fisica diversa: è la matrice inversa di \(g_{\mu\nu}\) e serve ad alzare gli indici tensoriali.</p>
-          <h4 data-i18n="blackHoleSimulator.christoffelRoleTitle">A. Simboli di Christoffel</h4>
+          <h4 data-i18n="blackHoleSimulator.christoffelRoleTitle">Simboli di Christoffel</h4>
           <div class="formula method-formula">
             \[\Gamma^\mu_{\alpha\beta}=\frac12g^{\mu\nu}\left(\partial_\alpha g_{\nu\beta}+\partial_\beta g_{\nu\alpha}-\partial_\nu g_{\alpha\beta}\right).\]
           </div>
           <p data-i18n="blackHoleSimulator.christoffelRoleText">La metrica inversa alza il primo indice e consente di costruire, dalle derivate della metrica, i coefficienti di connessione richiesti dall'equazione geodetica.</p>
         </div>
         <div>
-          <h3 data-i18n="blackHoleSimulator.initialVectorRoleTitle">B. Quadrivettore iniziale da \(E\) e \(L_z\)</h3>
+          <h3 data-i18n="blackHoleSimulator.methodInitialTitle">Condizioni iniziali da \(E\) e \(L_z\)</h3>
           <p data-i18n="blackHoleSimulator.covariantConstantsText">Le quantità conservate sono naturalmente covarianti: \(p_t=-E\), \(p_\phi=L_z\) e \(p_\mu=g_{\mu\nu}v^\nu\). L'inversa permette quindi di ricavare \(v^\mu=g^{\mu\nu}p_\nu\).</p>
           <div class="formula method-formula">
-            \[v^t=-g^{tt}E+g^{t\phi}L_z,\qquad v^\phi=-g^{t\phi}E+g^{\phi\phi}L_z.\]
+            \[v^t=-g^{tt}E+g^{t\phi}L_z,\]
+            \[v^\phi=-g^{t\phi}E+g^{\phi\phi}L_z.\]
+          </div>
+          <p data-i18n="blackHoleSimulator.methodInitialText">Dopo aver ottenuto \(v^t\) e \(v^\phi\), la componente radiale segue dalla normalizzazione; Entrante/Uscente seleziona il segno di \(v^r\).</p>
+          <div class="formula method-formula">
+            \[g_{\mu\nu}v^\mu v^\nu=\kappa,\]
+            \[\kappa=-1\ \mathrm{(timelike)},\qquad \kappa=0\ \mathrm{(null)}.\]
           </div>
           <h3 data-i18n="blackHoleSimulator.methodEvolutionTitle">Sistema geodetico e RK4</h3>
-          <p data-i18n="blackHoleSimulator.methodEvolutionText">La connessione genera il sistema del primo ordine per lo stato completo. Il simulatore web usa il metodo classico Runge–Kutta del quarto ordine a passo fisso: una scelta trasparente per questa implementazione nel browser, non un integratore di produzione ad alta precisione.</p>
+          <p data-i18n="blackHoleSimulator.methodEvolutionText">Con \(v^\mu\) tra le incognite, l'equazione geodetica del secondo ordine diventa un sistema del primo ordine per le otto componenti di \(Y\). Il simulatore web lo integra con il metodo classico di Runge–Kutta del quarto ordine a passo fisso, non con un integratore di produzione ad alta precisione.</p>
           <div class="formula method-formula">
+            \[\frac{dY}{d\lambda}=F(Y):\]
             \[\frac{dx^\mu}{d\lambda}=v^\mu,\qquad \frac{dv^\mu}{d\lambda}=-\Gamma^\mu_{\alpha\beta}v^\alpha v^\beta.\]
           </div>
-        </div>
-      </div>
-      <div class="method-initial-conditions">
-        <h3 data-i18n="blackHoleSimulator.methodInitialTitle">Condizioni iniziali da \(E\) e \(L_z\)</h3>
-        <p data-i18n="blackHoleSimulator.methodInitialText">Dopo aver ottenuto \(v^t\) e \(v^\phi\), la componente radiale segue dalla normalizzazione; Entrante/Uscente seleziona il segno di \(v^r\).</p>
-        <div class="formula method-formula">
-          \[g_{\mu\nu}v^\mu v^\nu=\kappa,\qquad \kappa=-1\ \mathrm{(timelike)},\qquad \kappa=0\ \mathrm{(null)}.\]
         </div>
       </div>
       <div class="method-convergence">
@@ -382,7 +358,6 @@
     </section>
 
     <section class="section-shell simulator-section scientific-validation reveal" id="scientific-validation">
-      <p class="eyebrow" data-i18n="blackHoleSimulator.validationEyebrow">Benchmark controllati</p>
       <h2 data-i18n="blackHoleSimulator.validationTitle">Validazione scientifica</h2>
       <p class="section-intro" data-i18n="blackHoleSimulator.validationIntro">Test analitici e di regressione eseguiti una sola volta con lo stesso core KerrNewmanPhysics usato dal simulatore web. Sono distinti dai controlli numerici della traiettoria scelta dall'utente.</p>
       <div class="validation-status" data-validation-status aria-live="polite">
@@ -393,7 +368,6 @@
     </section>
 
     <section class="section-shell simulator-section code-comparison reveal" id="code-comparison">
-      <p class="eyebrow" data-i18n="blackHoleSimulator.codeComparison.eyebrow">Codici di riferimento</p>
       <h2 data-i18n="blackHoleSimulator.codeComparison.title">Confronto con codici pubblici</h2>
       <p class="section-intro" data-i18n="blackHoleSimulator.codeComparison.intro">Il simulatore web è affiancato a codici pubblici affermati per geodetiche in Kerr e ray tracing relativistico. La prima tabella confronta scopo e metodo; la seconda affianca i numeri di accuratezza e prestazioni pubblicati dagli autori di ciascun codice a quelli misurati in questa pagina. Non è stata eseguita nessuna misura comparativa sugli stessi problemi.</p>
       <div class="validation-group">
@@ -418,14 +392,12 @@
     </section>
 
     <section class="section-shell simulator-section simulator-limitations reveal" id="limitations">
-      <p class="eyebrow" data-i18n="blackHoleSimulator.limitationsEyebrow">Scelte del modello</p>
       <h2 data-i18n="blackHoleSimulator.limitationsTitle">Limiti del simulatore 2D</h2>
       <p class="section-intro" data-i18n="blackHoleSimulator.limitationsIntro">Questi limiti riguardano il simulatore 2D. Il simulatore 3D integra le stesse equazioni con lo stesso solver, quindi valgono anche per lui, tranne le condizioni iniziali equatoriali: può partire da qualsiasi latitudine e in qualsiasi direzione.</p>
       <div class="limitations-layout">
         <article>
           <h3 data-i18n="blackHoleSimulator.webScopeTitle">Modello fisico</h3>
           <dl class="limitations-list">
-            <div><dt data-i18n="blackHoleSimulator.testParticleTitle">Approssimazione di particella di prova</dt><dd data-i18n="blackHoleSimulator.testParticleText">La traiettoria non modifica lo sfondo di Kerr–Newman.</dd></div>
             <div><dt data-i18n="blackHoleSimulator.stationaryGeometryTitle">Geometria stazionaria fissata</dt><dd data-i18n="blackHoleSimulator.stationaryGeometryText">Non è un'evoluzione di relatività numerica di uno spaziotempo dinamico.</dd></div>
             <div><dt data-i18n="blackHoleSimulator.neutralParticlesTitle">Particelle di prova neutre</dt><dd data-i18n="blackHoleSimulator.neutralParticlesText">Il simulatore web integra geodetiche senza forza di Lorentz.</dd></div>
             <div><dt data-i18n="blackHoleSimulator.equatorialConditionsTitle">Condizioni iniziali equatoriali</dt><dd data-i18n="blackHoleSimulator.equatorialConditionsText">Nel simulatore 2D si impongono \(\theta_0=\pi/2\) e \(v^\theta_0=0\); lo stato coordinato completo viene integrato e la conservazione del piano è monitorata numericamente.</dd></div>
@@ -435,7 +407,7 @@
           <h3 data-i18n="blackHoleSimulator.beyondScopeTitle">Coordinate ed effetti esclusi</h3>
           <dl class="limitations-list">
             <div><dt data-i18n="blackHoleSimulator.coordinatesTitle">Coordinate di Boyer–Lindquist</dt><dd data-i18n="blackHoleSimulator.coordinatesText">Sono naturali per la geometria stazionaria di Kerr–Newman ma presentano una singolarità coordinata agli orizzonti; il solver si arresta vicino all'orizzonte esterno e non implica che la particella termini fisicamente lì.</dd></div>
-            <div><dt data-i18n="blackHoleSimulator.backreactionTitle">Nessuna self-force o backreaction</dt><dd data-i18n="blackHoleSimulator.backreactionText">Non sono incluse reazione di radiazione, self-force o modifiche dello spaziotempo di fondo.</dd></div>
+            <div><dt data-i18n="blackHoleSimulator.testParticleTitle">Approssimazione di particella di prova</dt><dd data-i18n="blackHoleSimulator.testParticleText">La particella non modifica lo spaziotempo di Kerr–Newman: backreaction, self-force e reazione di radiazione non sono incluse.</dd></div>
             <div><dt data-i18n="blackHoleSimulator.coordinatePlotTitle">Visualizzazione coordinata</dt><dd data-i18n="blackHoleSimulator.coordinatePlotText">Il grafico \(x=r\cos\phi\), \(y=r\sin\phi\) non è un embedding euclideo dello spaziotempo curvo, e non lo è nemmeno la scena 3D.</dd></div>
           </dl>
         </article>
@@ -444,10 +416,8 @@
 
     <section class="section-shell simulator-section simulator-theory reveal" id="theoretical-background">
       <div class="theory-copy">
-        <p class="eyebrow" data-i18n="blackHoleSimulator.theoryEyebrow">Documentazione teorica</p>
         <h2 data-i18n="blackHoleSimulator.theoryTitle">Fondamenti teorici</h2>
-        <p data-i18n="blackHoleSimulator.theoryIntro">Il documento completo, 86 pagine in inglese, sviluppa il percorso da massa, carica e momento angolare attraverso Einstein–Maxwell, Reissner–Nordström, Kerr, le coordinate di Boyer–Lindquist e Kerr–Newman.</p>
-        <p data-i18n="blackHoleSimulator.theoryDetails">Titolo ufficiale: «Mass, Charge, and Angular Momentum: From Einstein–Maxwell to the Kerr–Newman Metric». La trattazione comprende orizzonti, ergoregione, geodetiche e integrazione numerica.</p>
+        <p data-i18n="blackHoleSimulator.theoryIntro">«Mass, Charge, and Angular Momentum: From Einstein–Maxwell to the Kerr–Newman Metric» parte da massa, carica e momento angolare e arriva alla metrica di Kerr–Newman attraverso Einstein–Maxwell, Reissner–Nordström, Kerr e le coordinate di Boyer–Lindquist. Tratta anche orizzonti, ergoregione, geodetiche e integrazione numerica.</p>
       </div>
       <article class="theory-document-card" data-shared-document="kerrNewmanTheory">
         <span class="document-motif" aria-hidden="true"></span>
