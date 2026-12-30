@@ -299,8 +299,8 @@ test('circularOrbitFourVelocity at the Schwarzschild ISCO matches the closed-for
   // around this function).
   const state = P.circularOrbitFourVelocity(schwarzschild, 6, 'prograde');
   assert.ok(state, 'expected a valid circular orbit at the ISCO');
-  assert.ok(Math.abs(state.energy - (2 * Math.sqrt(2)) / 3) < 1e-9, state.energy);
-  assert.ok(Math.abs(state.angularMomentum - 2 * Math.sqrt(3)) < 1e-9, state.angularMomentum);
+  assert.ok(Math.abs(state.energy - (2 * Math.sqrt(2)) / 3) < 1e-12, state.energy);
+  assert.ok(Math.abs(state.angularMomentum - 2 * Math.sqrt(3)) < 1e-12, state.angularMomentum);
   assert.ok(Math.abs(P.diskRedshiftFactor(schwarzschild, 6) - 1 / state.uT) < 1e-12);
 
   // Kerr prograde ISCO must still return a physically valid, normalized
