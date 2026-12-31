@@ -99,8 +99,7 @@
       validationResults: document.querySelector("[data-validation-results]"),
       convergenceDetail: document.querySelector("[data-convergence-detail]"),
       firstRk4Step: document.querySelector("[data-first-rk4-step]"),
-      codeComparison: document.querySelector("[data-code-comparison]"),
-      codeMetrics: document.querySelector("[data-code-metrics]")
+      codeComparison: document.querySelector("[data-code-comparison]")
     };
     // The width/height attributes in the HTML set the plot's proportions;
     // drawShadow then resizes the buffer to the displayed width.
@@ -879,122 +878,22 @@
   }
 
   // Language-independent part of the code comparison; the cell text is in
-  // content.js under codeComparison.rows, keyed by the same ids. `metrics`
-  // holds numbers published by each code's authors, copied as written, with
-  // the exact place in the source; their quantity and conditions are in
-  // content.js under codeComparison.metrics, keyed by metric id. This
-  // simulator's numbers are measured on the page instead (ownMetrics).
+  // content.js under codeComparison.rows, keyed by the same ids.
   const CODE_COMPARISON = Object.freeze([
-    { id: "thisCode", source: { label: "black-hole-physics.js", url: "assets/js/black-hole-physics.js" }, metrics: [] },
+    { id: "thisCode", source: { label: "black-hole-physics.js", url: "assets/js/black-hole-physics.js" } },
     { id: "einsteinpy", name: "EinsteinPy", url: "https://github.com/einsteinpy/einsteinpy",
-      source: { label: "Zenodo DOI", url: "https://doi.org/10.5281/zenodo.2582387" }, metrics: [
-        // EinsteinPy's Geodesic module runs the FANTASY integrator.
-        { id: "fantasyCircular", value: null,
-          source: { label: "Christian &amp; Chan 2021 (FANTASY)", url: "https://arxiv.org/abs/2010.02237", locator: "Sect. 5.1" } },
-        { id: "fantasyOrder", value: "2, 4",
-          source: { label: "Christian &amp; Chan 2021 (FANTASY)", url: "https://arxiv.org/abs/2010.02237", locator: "Sect. 5.3, Fig. 4" } }
-      ] },
+      source: { label: "Zenodo DOI", url: "https://doi.org/10.5281/zenodo.2582387" } },
     { id: "gyoto", name: "GYOTO", url: "https://github.com/gyoto/Gyoto",
-      source: { label: "Vincent et al. 2011", url: "https://arxiv.org/abs/1109.4769" }, metrics: [
-        { id: "gyotoInvariants", value: "10<sup>−5</sup>",
-          source: { label: "Aimar et al. 2023 (GYOTO 2.0)", url: "https://arxiv.org/abs/2311.18802", locator: "Sect. 3.1" } },
-        { id: "gyotoImageTime", value: "~15 min",
-          source: { label: "Vincent et al. 2011", url: "https://arxiv.org/abs/1109.4769", locator: "Appendix" } }
-      ] },
+      source: { label: "Vincent et al. 2011", url: "https://arxiv.org/abs/1109.4769" } },
     { id: "geokerr", name: "geokerr", url: "https://faculty.washington.edu/agol/geokerr/index.html",
-      source: { label: "Dexter &amp; Agol 2009", url: "https://arxiv.org/abs/0903.0620" }, metrics: [
-        { id: "geokerrDigits", value: "≥ 14",
-          source: { label: "Dexter &amp; Agol 2009", url: "https://arxiv.org/abs/0903.0620", locator: "Sect. 5" } },
-        { id: "geokerrSpeedup", value: "5–500×",
-          source: { label: "Dexter &amp; Agol 2009", url: "https://arxiv.org/abs/0903.0620", locator: "Sect. 5" } }
-      ] },
+      source: { label: "Dexter &amp; Agol 2009", url: "https://arxiv.org/abs/0903.0620" } },
     { id: "gray2", name: "GRay2", url: "https://github.com/luxsrc/gray",
-      source: { label: "Chan et al. 2018", url: "https://arxiv.org/abs/1706.07062" }, metrics: [
-        { id: "gray2Order", value: "4",
-          source: { label: "Chan et al. 2018", url: "https://arxiv.org/abs/1706.07062", locator: "Sect. 3.1, Figs. 4–5" } },
-        { id: "gray2StepCpu", value: "66.0 ns",
-          source: { label: "Chan et al. 2018", url: "https://arxiv.org/abs/1706.07062", locator: "Sect. 4, Table 2" } },
-        { id: "gray2StepGpu", value: "1.15 ns",
-          source: { label: "Chan et al. 2018", url: "https://arxiv.org/abs/1706.07062", locator: "Sect. 4, Table 2" } }
-      ] },
+      source: { label: "Chan et al. 2018", url: "https://arxiv.org/abs/1706.07062" } },
     { id: "raptor", name: "RAPTOR", url: "https://github.com/tbronzwaer/raptor",
-      source: { label: "Bronzwaer et al. 2018", url: "https://arxiv.org/abs/1801.10452" }, metrics: [
-        { id: "raptorOrder", value: "2 (Verlet), 4 (RK4)",
-          source: { label: "Bronzwaer et al. 2018", url: "https://arxiv.org/abs/1801.10452", locator: "Sect. 4.1, Fig. 3" } },
-        { id: "raptorCpu", value: "10 707",
-          source: { label: "Bronzwaer et al. 2018", url: "https://arxiv.org/abs/1801.10452", locator: "Sect. 4.2.2, App. B" } },
-        { id: "raptorGpu", value: "104 900",
-          source: { label: "Bronzwaer et al. 2018", url: "https://arxiv.org/abs/1801.10452", locator: "Sect. 4.2.2, App. B" } },
-        { id: "raptorCrossCode", value: "≲ 0.6%", source: { label: "Gold et al. 2020", url: "https://doi.org/10.3847/1538-4357/ab96c6", locator: "Sect. 3.2, Table 2" } }
-      ] }
+      source: { label: "Bronzwaer et al. 2018", url: "https://arxiv.org/abs/1801.10452" } }
   ]);
-  // Read by the tests, which check every metric's source and copy.
+  // Read by the tests, which check every code's source and copy.
   window.BlackHoleCodeComparison = CODE_COMPARISON;
-
-  // RK4 steps per second on this device (shown as time per step) for a fixed Kerr–Newman photon run
-  // of 2000 steps, after one warm-up run so the integrator is compiled. Each
-  // step includes the invariant checks integrateGeodesic always makes.
-  let stepRate = null;
-
-  function measureStepRate() {
-    const params = { M: 1, a: 0.7, q: 0.2 };
-    const state = P.initialStateFromConstants(params, {
-      radius: 20, energy: 1, angularMomentum: 7, massive: false, radialDirection: "ingoing"
-    });
-    const settings = { step: 0.01, maxLambda: 20, maxSteps: 2000, sampleEvery: 2000 };
-    P.integrateGeodesic(params, state, settings);
-    const start = performance.now();
-    const result = P.integrateGeodesic(params, state, settings);
-    const seconds = (performance.now() - start) / 1000;
-    return seconds > 0 ? Math.round(result.lambda / settings.step) / seconds : null;
-  }
-
-  // This simulator's numbers, measured on the page: from the scientific
-  // validation once it has run, and the step rate on this device.
-  function ownMetrics() {
-    const benchmark = (id) => validationResult?.geodesicCases.find((entry) => entry.id === id);
-    const measured = (entry, id) => entry?.measurements.find((measurement) => measurement.id === id)?.computed;
-    const infall = benchmark("radialInfall");
-    const inclined = benchmark("kerrNewmanInclined");
-    return [
-      { id: "ownOrder", value: measured(infall, "convergenceOrder"), digits: 3, where: "#scientific-validation" },
-      { id: "ownAnalyticError", value: measured(infall, "analyticalRadius"), where: "#scientific-validation" },
-      { id: "ownEnergyDrift", value: measured(inclined, "relativeEnergy"), where: "#scientific-validation" },
-      { id: "ownCarterDrift", value: measured(inclined, "carterConstant"), where: "#scientific-validation" },
-      { id: "ownStepTime", value: stepRate === null ? null : 1e6 / stepRate, digits: 1, unit: "µs" }
-    ];
-  }
-
-  function renderCodeMetrics() {
-    const copy = content().codeComparison;
-    if (!elements?.codeMetrics || !copy?.metricsColumns) return;
-    const columns = copy.metricsColumns;
-    const header = `<div class="validation-row validation-table-header" role="row">
-      ${["code", "quantity", "value", "conditions", "source"].map((key) => `<div role="columnheader">${columns[key]}</div>`).join("")}
-    </div>`;
-    const row = (name, metricId, value, source) => `<div class="validation-row" role="row">
-      ${validationCell(columns.code, `<strong>${name}</strong>`, "validation-check")}
-      ${validationCell(columns.quantity, `<span>${copy.metrics[metricId].quantity}</span>`)}
-      ${validationCell(columns.value, `<span>${value}</span>`)}
-      ${validationCell(columns.conditions, `<span>${copy.metrics[metricId].conditions}</span>`)}
-      ${validationCell(columns.source, `<span>${source}</span>`)}
-    </div>`;
-    const own = ownMetrics().map((metric) => row(
-      copy.rows.thisCode.name,
-      metric.id,
-      metric.value === undefined || metric.value === null
-        ? copy.measuring
-        : `${formatNumber(metric.value, metric.digits ?? 6)}${metric.unit ? ` ${metric.unit}` : ""}`,
-      metric.where ? `<a href="${metric.where}">${copy.measuredHere}</a>` : copy.measuredOnDevice
-    ));
-    const published = CODE_COMPARISON.flatMap((code) => code.metrics.map((metric) => row(
-      code.name,
-      metric.id,
-      copy.metrics[metric.id].value ?? metric.value,
-      externalLink(metric.source.url, `${metric.source.label}, ${metric.source.locator}`)
-    )));
-    elements.codeMetrics.innerHTML = `<div class="validation-table" role="table" aria-label="${copy.metricsTitle}">${header}${own.join("")}${published.join("")}</div>`;
-  }
 
   const externalLink = (url, label) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
 
@@ -1078,15 +977,7 @@
           validationError = error;
         }
         renderScientificValidation();
-        renderCodeMetrics();
         resolve(validationResult);
-        // Measured after the validation so the two do not compete for the CPU.
-        const measure = () => {
-          stepRate = measureStepRate();
-          renderCodeMetrics();
-        };
-        if ("requestIdleCallback" in window) window.requestIdleCallback(measure, { timeout: 2000 });
-        else window.setTimeout(measure, 0);
       };
       if ("requestIdleCallback" in window) {
         window.requestIdleCallback(run, { timeout: 800 });
@@ -1174,7 +1065,6 @@
     cacheElements();
     language = document.documentElement.lang || "it";
     renderCodeComparison();
-    renderCodeMetrics();
     fillForm(S.presetConfiguration(activePreset, unitMode));
     updateUnitLabels();
     bindEvents();
@@ -1200,7 +1090,6 @@
     if (!initialized) return;
     renderScientificValidation();
     renderCodeComparison();
-    renderCodeMetrics();
     updateUnitLabels();
     renderConfigurationState();
     renderGeometry();

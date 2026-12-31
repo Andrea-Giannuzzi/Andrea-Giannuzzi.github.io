@@ -218,6 +218,7 @@ window.PORTFOLIO_CONTENT = {
       title: "Kerr–Newman Black Hole Simulator",
       subtitle: "Simulatore relativistico interattivo per geometrie di buchi neri, geodetiche, traiettorie fotoniche e fenomeni di campo forte.",
       launchDemo: "Vai al simulatore 2D",
+      reportErrors: "Se notate errori, scrivetemi a",
       threeD: {
         "open": "Apri simulatore 3D",
         "title": "Black Hole 3D Simulator",
@@ -353,7 +354,7 @@ window.PORTFOLIO_CONTENT = {
       },
       codeComparison: {
         title: "Confronto con codici pubblici",
-        intro: "Il simulatore web è affiancato a codici pubblici affermati per geodetiche in Kerr e ray tracing relativistico. La prima tabella confronta scopo e metodo; la seconda affianca i numeri di accuratezza e prestazioni pubblicati dagli autori di ciascun codice a quelli misurati in questa pagina. Non è stata eseguita nessuna misura comparativa sugli stessi problemi.",
+        intro: "Il simulatore web è affiancato a codici pubblici affermati per geodetiche in Kerr e ray tracing relativistico. La tabella confronta metodo d'integrazione, coordinate, calcolo dell'ombra e supporto della carica, non accuratezza né velocità.",
         sourcesNote: "Dati tratti dai repository e dagli articoli originali, consultati il 18 ottobre 2026.",
         tableLabel: "Confronto tra codici",
         columns: {
@@ -407,106 +408,6 @@ window.PORTFOLIO_CONTENT = {
             shadow: "Immagini con trasporto radiativo da una griglia della camera (α, β)",
             kerrNewman: "No: Kerr senza carica"
           }
-        },
-        metricsTitle: "Numeri dichiarati e misurati",
-        metricsIntro: "Per gli altri codici sono riportati i valori pubblicati dai loro autori, copiati come sono scritti e con la posizione esatta nella fonte; per questo simulatore i valori sono misurati in questa pagina. Problemi di prova, passi, tolleranze e hardware sono diversi: i numeri dicono che cosa ciascun metodo ottiene nelle condizioni indicate, non stilano una classifica.",
-        metricsColumns: {
-          code: "Codice",
-          quantity: "Grandezza",
-          value: "Valore",
-          conditions: "Condizioni",
-          source: "Fonte"
-        },
-        measuring: "misura in corso…",
-        measuredHere: "misurato in questa pagina (validazione)",
-        measuredOnDevice: "misurato sul tuo dispositivo",
-        metrics: {
-          ownOrder: {
-            quantity: "Ordine di convergenza osservato",
-            conditions: "Caduta radiale in Schwarzschild, passi 0,02 e 0,01, contro la soluzione in forma chiusa"
-          },
-          ownAnalyticError: {
-            quantity: "Errore relativo massimo su r(τ)",
-            conditions: "Caduta radiale in Schwarzschild da r = 10M, passo 0,01, 1200 passi"
-          },
-          ownEnergyDrift: {
-            quantity: "Variazione relativa massima dell'energia E",
-            conditions: "Particella massiva su orbita inclinata in Kerr–Newman (a = 0,7, Q = 0,2), passo 0,01, 2000 passi"
-          },
-          ownCarterDrift: {
-            quantity: "Variazione massima della costante di Carter, scalata su max(1, |𝒬₀|)",
-            conditions: "Stessa orbita inclinata in Kerr–Newman, passo 0,01, 2000 passi"
-          },
-          ownStepTime: {
-            quantity: "Tempo per passo RK4 di un raggio",
-            conditions: "Fotone in Kerr–Newman, 2000 passi da 0,01 dopo un'esecuzione di riscaldamento; ogni passo include i controlli degli invarianti; JavaScript nel browser, dipende da dispositivo e browser"
-          },
-          fantasyCircular: {
-            quantity: "Conservazione delle costanti del moto su orbite circolari",
-            value: "alla precisione di macchina",
-            conditions: "Integratore FANTASY usato da EinsteinPy; ISCO in Schwarzschild e orbita circolare in Kerr con a = 0,5; nessun valore numerico riportato"
-          },
-          fantasyOrder: {
-            quantity: "Ordine di convergenza dell'errore sulla costante di Carter",
-            conditions: "Schemi FANTASY di secondo e quarto ordine su un'orbita generica in Kerr con a = 0,5; pendenze confrontate con le rette Δt² e Δt⁴"
-          },
-          gyotoInvariants: {
-            quantity: "Conservazione delle costanti K₁ e K₂ (Walker–Penrose)",
-            conditions: "GYOTO 2.0, geodetiche nulle specifiche in Kerr, parametri d'integrazione predefiniti; la fonte non dice se l'errore è relativo o assoluto"
-          },
-          gyotoImageTime: {
-            quantity: "Tempo di calcolo di un'immagine",
-            conditions: "1000 × 1000 pixel, osservatore a r = 100 M, un core di un Intel Core 2 Duo a 2,4 GHz; versione del 2011"
-          },
-          geokerrDigits: {
-            quantity: "Cifre significative concordi tra le due inversioni (I_μ = I_u)",
-            conditions: "Verifica interna della soluzione semi-analitica \"in tutti i casi\"; nessuna integrazione a passi"
-          },
-          geokerrSpeedup: {
-            quantity: "Accelerazione rispetto all'integrazione numerica",
-            conditions: "Contro un integratore Bulirsch–Stoer degli autori; dipende soprattutto dall'applicazione; hardware non indicato"
-          },
-          gray2Order: {
-            quantity: "Ordine di convergenza osservato",
-            conditions: "Errore sulla normalizzazione u² per sei orbite fotoniche sferiche instabili in Kerr con soluzione analitica, Δλ da 1/4 a 1/1024; ordine letto dalle pendenze"
-          },
-          gray2StepCpu: {
-            quantity: "Tempo per passo RK4 di un raggio",
-            conditions: "Doppia precisione, coordinate di Kerr–Schild, CPU mobile Intel i7-3720QM (4 core); raggi da r = 1024M verso a = 0,999M"
-          },
-          gray2StepGpu: {
-            quantity: "Tempo per passo RK4 di un raggio",
-            conditions: "Stesso test in doppia precisione su una GPU NVIDIA Titan Black"
-          },
-          raptorOrder: {
-            quantity: "Ordine di convergenza degli errori su E, L e Q",
-            conditions: "Geodetica in Kerr con a = 0,998 e inclinazione 90°; norme L1 al tempo finale confrontate con rette di pendenza −2 e −4"
-          },
-          raptorCpu: {
-            quantity: "Geodetiche integrate al secondo",
-            conditions: "Trasporto radiativo in uno snapshot GRMHD (non solo geodetiche), 512 × 512 pixel, RK2, passo 0,03, precisione singola; 10 core Intel i7-6950X a 3,0 GHz"
-          },
-          raptorGpu: {
-            quantity: "Geodetiche integrate al secondo",
-            conditions: "Stesso test su una GPU GeForce GTX 1080"
-          },
-          raptorCrossCode: {
-            quantity: "Discrepanza relativa del flusso totale tra codici (verifica incrociata EHT)",
-            conditions: "Cinque test d'immagine standard; sette codici: BHOSS, GRTRANS, IPOLE, ODYSSEY, RAIKOU, RAPTOR e VRT2"
-          }
-        },
-        differencesTitle: "Differenze principali",
-        differences: {
-          scopeTitle: "Scopo",
-          scopeText: "GYOTO e RAPTOR producono immagini per la ricerca; GRay2 è un integratore di geodetiche per GPU e CPU; geokerr ed EinsteinPy forniscono geodetiche come libreria. Questo simulatore è didattico: rende ispezionabili nel browser metrica, inversa, derivate e simboli di Christoffel, e non include trasporto radiativo.",
-          methodTitle: "Metodo d'integrazione",
-          methodText: "Qui RK4 classico a passo fisso avanza il sistema del primo ordine per \\((x^\\mu,v^\\mu)\\), senza stima dell'errore locale; anche GRay2 usa per default RK4 classico, ma in coordinate di Kerr–Schild cartesiane. geokerr evita l'integrazione passo-passo con integrali ellittici; GYOTO usa per default un Runge–Kutta–Fehlberg adattivo; RAPTOR adatta il passo a posizione e velocità; EinsteinPy usa un integratore simplettico hamiltoniano.",
-          kerrNewmanTitle: "Carica del buco nero",
-          kerrNewmanText: "Tra i codici confrontati, solo questo simulatore ed EinsteinPy accettano la carica \\(Q\\) insieme alla rotazione, cioè la metrica di Kerr–Newman; nel repository principale GYOTO offre la carica solo senza rotazione (Reissner–Nordström), mentre geokerr, GRay2 e RAPTOR sono descritti per Kerr. Questo simulatore integra particelle neutre; la classe KerrNewman di EinsteinPy include anche la forza di Lorentz su una particella carica, che il suo modulo Geodesic non usa.",
-          coordinatesTitle: "Coordinate e orizzonte",
-          coordinatesText: "Questo simulatore usa soltanto Boyer–Lindquist, singolari all'orizzonte, e si arresta a un margine dall'orizzonte esterno. GYOTO, GRay2 e RAPTOR offrono coordinate di Kerr–Schild, regolari attraverso l'orizzonte.",
-          shadowTitle: "Ombra e lensing",
-          shadowText: "geokerr, GYOTO e RAPTOR partono dal piano dell'immagine \\((\\alpha,\\beta)\\). Qui il contorno dell'ombra \\(\\alpha(\\beta)\\) visto da un osservatore lontano è calcolato dalle orbite fotoniche sferiche di Kerr–Newman e disegnato sotto la visualizzazione geodetica, per l'inclinazione scelta, senza tracciare raggi; la tabella di lensing del 3D è unidimensionale ed equatoriale: una deflessione per angolo, senza dipendenza dall'inclinazione; ne ricava l'immagine primaria e quella secondaria di ogni stella, non quelle di ordine superiore."
         }
       },
       limitationsTitle: "Limiti del simulatore 2D",
@@ -1457,6 +1358,7 @@ window.PORTFOLIO_CONTENT = {
       title: "Kerr–Newman Black Hole Simulator",
       subtitle: "An interactive relativistic simulator for black-hole geometries, geodesics, photon trajectories, and strong-field phenomena.",
       launchDemo: "Go to the 2D simulator",
+      reportErrors: "If you notice any errors, write to me at",
       threeD: {
         "open": "Open 3D simulator",
         "title": "Black Hole 3D Simulator",
@@ -1592,7 +1494,7 @@ window.PORTFOLIO_CONTENT = {
       },
       codeComparison: {
         title: "Comparison with Public Codes",
-        intro: "The web simulator is set beside established public codes for Kerr geodesics and relativistic ray tracing. The first table compares scope and method; the second sets the accuracy and performance numbers published by each code's authors beside those measured on this page. No comparative measurement on the same problems has been made.",
+        intro: "The web simulator is set beside established public codes for Kerr geodesics and relativistic ray tracing. The table compares integration method, coordinates, shadow computation and support for charge, not accuracy or speed.",
         sourcesNote: "Data taken from the original repositories and papers, consulted on 18 October 2026.",
         tableLabel: "Code comparison",
         columns: {
@@ -1646,106 +1548,6 @@ window.PORTFOLIO_CONTENT = {
             shadow: "Radiative-transfer images from a camera grid (α, β)",
             kerrNewman: "No: uncharged Kerr"
           }
-        },
-        metricsTitle: "Published and measured numbers",
-        metricsIntro: "For the other codes the table gives the values published by their authors, copied as written and with the exact place in the source; for this simulator the values are measured on this page. Test problems, steps, tolerances and hardware differ: the numbers say what each method achieves under the stated conditions, they do not make a ranking.",
-        metricsColumns: {
-          code: "Code",
-          quantity: "Quantity",
-          value: "Value",
-          conditions: "Conditions",
-          source: "Source"
-        },
-        measuring: "measuring…",
-        measuredHere: "measured on this page (validation)",
-        measuredOnDevice: "measured on your device",
-        metrics: {
-          ownOrder: {
-            quantity: "Observed order of convergence",
-            conditions: "Schwarzschild radial infall, steps 0.02 and 0.01, against the closed-form solution"
-          },
-          ownAnalyticError: {
-            quantity: "Maximum relative error in r(τ)",
-            conditions: "Schwarzschild radial infall from r = 10M, step 0.01, 1200 steps"
-          },
-          ownEnergyDrift: {
-            quantity: "Maximum relative change of the energy E",
-            conditions: "Massive particle on an inclined Kerr–Newman orbit (a = 0.7, Q = 0.2), step 0.01, 2000 steps"
-          },
-          ownCarterDrift: {
-            quantity: "Maximum change of the Carter constant, scaled by max(1, |𝒬₀|)",
-            conditions: "Same inclined Kerr–Newman orbit, step 0.01, 2000 steps"
-          },
-          ownStepTime: {
-            quantity: "Time per RK4 step of one ray",
-            conditions: "Kerr–Newman photon, 2000 steps of 0.01 after a warm-up run; each step includes the invariant checks; JavaScript in the browser, depends on device and browser"
-          },
-          fantasyCircular: {
-            quantity: "Conservation of the constants of motion on circular orbits",
-            value: "to machine accuracy",
-            conditions: "FANTASY integrator used by EinsteinPy; Schwarzschild ISCO and a circular orbit in Kerr with a = 0.5; no numerical value given"
-          },
-          fantasyOrder: {
-            quantity: "Order of convergence of the Carter-constant error",
-            conditions: "Second- and fourth-order FANTASY schemes on a generic orbit in Kerr with a = 0.5; slopes compared with Δt² and Δt⁴ lines"
-          },
-          gyotoInvariants: {
-            quantity: "Conservation of the constants K₁ and K₂ (Walker–Penrose)",
-            conditions: "GYOTO 2.0, specific null geodesics in Kerr, default integration parameters; the source does not say whether the error is relative or absolute"
-          },
-          gyotoImageTime: {
-            quantity: "Computing time of one image",
-            conditions: "1000 × 1000 pixels, observer at r = 100 M, one core of a 2.4 GHz Intel Core 2 Duo; 2011 version"
-          },
-          geokerrDigits: {
-            quantity: "Significant digits agreeing between the two inversions (I_μ = I_u)",
-            conditions: "Internal check of the semi-analytic solution \"in all cases\"; no step-by-step integration"
-          },
-          geokerrSpeedup: {
-            quantity: "Speed-up over numerical integration",
-            conditions: "Against the authors' Bulirsch–Stoer integrator; depends mostly on the application; hardware not stated"
-          },
-          gray2Order: {
-            quantity: "Observed order of convergence",
-            conditions: "Error in the normalization u² for six unstable spherical photon orbits in Kerr with analytic solutions, Δλ from 1/4 to 1/1024; order read from the slopes"
-          },
-          gray2StepCpu: {
-            quantity: "Time per RK4 step of one ray",
-            conditions: "Double precision, Kerr–Schild coordinates, Intel i7-3720QM mobile CPU (4 cores); rays from r = 1024M toward a = 0.999M"
-          },
-          gray2StepGpu: {
-            quantity: "Time per RK4 step of one ray",
-            conditions: "Same double-precision test on an NVIDIA Titan Black GPU"
-          },
-          raptorOrder: {
-            quantity: "Order of convergence of the errors in E, L and Q",
-            conditions: "Geodesic in Kerr with a = 0.998 and inclination 90°; L1 norms at the final time compared with slope −2 and −4 lines"
-          },
-          raptorCpu: {
-            quantity: "Geodesics integrated per second",
-            conditions: "Radiative transfer through a GRMHD snapshot (not geodesics alone), 512 × 512 pixels, RK2, step 0.03, single precision; 10 cores of an Intel i7-6950X at 3.0 GHz"
-          },
-          raptorGpu: {
-            quantity: "Geodesics integrated per second",
-            conditions: "Same test on a GeForce GTX 1080 GPU"
-          },
-          raptorCrossCode: {
-            quantity: "Relative total-flux discrepancy among codes (EHT cross-code verification)",
-            conditions: "Five standardized image tests; seven codes: BHOSS, GRTRANS, IPOLE, ODYSSEY, RAIKOU, RAPTOR and VRT2"
-          }
-        },
-        differencesTitle: "Main differences",
-        differences: {
-          scopeTitle: "Scope",
-          scopeText: "GYOTO and RAPTOR produce images for research; GRay2 is a geodesic integrator for GPUs and CPUs; geokerr and EinsteinPy provide geodesics as a library. This simulator is educational: it makes the metric, its inverse, its derivatives and the Christoffel symbols inspectable in the browser, and it includes no radiative transfer.",
-          methodTitle: "Integration method",
-          methodText: "Here classical fixed-step RK4 advances the first-order system for \\((x^\\mu,v^\\mu)\\), with no local error estimate; GRay2 also uses classical RK4 by default, but in Cartesian Kerr–Schild coordinates. geokerr avoids step-by-step integration through elliptic integrals; GYOTO uses an adaptive Runge–Kutta–Fehlberg scheme by default; RAPTOR adapts the step to position and velocity; EinsteinPy uses a symplectic Hamiltonian integrator.",
-          kerrNewmanTitle: "Black-hole charge",
-          kerrNewmanText: "Among the codes compared, only this simulator and EinsteinPy accept the charge \\(Q\\) together with spin, i.e. the Kerr–Newman metric; in its main repository GYOTO offers charge only without spin (Reissner–Nordström), while geokerr, GRay2 and RAPTOR are described for Kerr. This simulator integrates neutral particles; EinsteinPy's KerrNewman class also includes the Lorentz force on a charged particle, which its Geodesic module does not use.",
-          coordinatesTitle: "Coordinates and horizon",
-          coordinatesText: "This simulator uses Boyer–Lindquist coordinates only, which are singular at the horizon, and stops at a margin from the outer horizon. GYOTO, GRay2 and RAPTOR offer Kerr–Schild coordinates, which are regular across the horizon.",
-          shadowTitle: "Shadow and lensing",
-          shadowText: "geokerr, GYOTO and RAPTOR start from the image plane \\((\\alpha,\\beta)\\). Here the shadow contour \\(\\alpha(\\beta)\\) seen by a distant observer is computed from the Kerr–Newman spherical photon orbits and drawn below the geodesic visualization, for the chosen inclination, without tracing rays; the 3D lensing table is one-dimensional and equatorial: one deflection per angle, with no inclination dependence; it gives each star its primary and secondary image, not the higher-order ones."
         }
       },
       limitationsTitle: "Limitations of the 2D simulator",
