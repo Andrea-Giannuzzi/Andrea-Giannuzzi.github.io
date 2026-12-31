@@ -597,6 +597,32 @@ test('The 3D panel gives the disk ISCO and the radiative efficiency 1 - E_ISCO, 
   }
 });
 
+test('The 3D panel keeps the black hole apart from the numerical checks, and gives no Carter change on the equator', () => {
+  const lists = [...page.matchAll(/<summary data-i18n="threeD\.(\w+)">[^<]*<\/summary><dl id="([\w-]+)">/g)].map(([, key, id]) => [key, id]);
+  assert.deepEqual(lists, [['blackHole', 'black-hole-properties'], ['diagnostics', 'diagnostics']]);
+  assert.match(source, /const blackHole = \[\s*\[c\.outerHorizon,[\s\S]*?radiativeEfficiencyHelp"\)\]\s*\];\s*const numerical = \[\s*\[c\.normalizationError,/);
+  assert.match(source, /C\.isEquatorial\(simulation\.initialState\) \? text\("carterEquatorial"\) : format\(checks\.scaledCarterChange\)/);
+  assert.match(source, /values\.carter = C\.isEquatorial\(prepared\.initialState\) \? "0" : format\(constants\.carter\);/);
+  for (const { name, run } of runs) {
+    const inclined = name.includes('Inclined');
+    assert.equal(C.isEquatorial(run.initialState), !inclined, name);
+    // Off the equator the check is real: a nonzero constant, kept by the solver.
+    // On it both are rounding alone.
+    if (inclined) assert.ok(run.result.initialConstants.carter > 1 && run.result.checks.scaledCarterChange > 1e-16, name);
+    else assert.ok(run.result.checks.scaledCarterChange < 1e-20 && run.result.checks.thetaDrift === 0, name);
+  }
+  const { config } = runs.find(({ name }) => name === 'massiveInclined').run;
+  const launch = (latitude, elevation) => C.isEquatorial(S.prepare({ ...config, preset: null, initial: { ...config.initial, latitude, elevation } }).initialState);
+  assert.equal(launch(0, 0), true);
+  assert.equal(launch(0, 5), false, 'from the equator but not along it');
+  assert.equal(launch(5, 0), false, 'along the parallel but off the equator');
+  for (const language of ['it', 'en']) {
+    const { blackHole, carterEquatorial, derivedHelp, diagnostics } = copyFor(language).threeD;
+    assert.ok(carterEquatorial, language);
+    assert.ok(derivedHelp.includes(blackHole) && derivedHelp.includes(diagnostics), `${language}: the note names both headings`);
+  }
+});
+
 test('The focus button takes its place in the top bar and is what focus mode leaves visible', () => {
   const nav = page.match(/<nav [\s\S]*?<\/nav>/)[0];
   assert.ok(nav.includes('id="focus-toggle"') && nav.includes('data-i18n="threeD.back"'), 'same bar as the link it once covered on phones');

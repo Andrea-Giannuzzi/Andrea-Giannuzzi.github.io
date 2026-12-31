@@ -158,16 +158,17 @@
       const prepared = S.prepare(readConfiguration());
       const constants = P.conservedQuantities(prepared.params, prepared.initialState);
       values.energy = format(constants.energy); values.momentum = format(constants.angularMomentum);
-      values.carter = format(constants.carter);
+      // cos(pi/2) is not exactly zero in floating point: on the equator the constant would read 1e-32.
+      values.carter = C.isEquatorial(prepared.initialState) ? "0" : format(constants.carter);
     } catch (_) { /* Incomplete or invalid fields must not show stale derived values. */ }
     $("[data-derived-energy]").textContent = values.energy;
     $("[data-derived-momentum]").textContent = values.momentum;
     $("[data-derived-carter]").textContent = values.carter;
   }
   function renderDiagnostics() {
-    const target = $("#diagnostics");
-    target.replaceChildren();
-    if (!simulation) { target.textContent = text("noRun"); return; }
+    const lists = [$("#black-hole-properties"), $("#diagnostics")];
+    lists.forEach((list) => list.replaceChildren());
+    if (!simulation) { lists.forEach((list) => { list.textContent = text("noRun"); }); return; }
     const c = copy();
     const { result, properties } = simulation;
     const checks = result.checks;
@@ -179,25 +180,27 @@
     // Kerr is 1 - 1/sqrt(3), 42.3 %.
     const isco = P.iscoRadius(simulation.params);
     const iscoEnergy = isco === null ? null : P.circularOrbitFourVelocity(simulation.params, isco, "prograde")?.energy;
-    const rows = [
+    const blackHole = [
       [c.outerHorizon, properties.hasHorizon ? `${format(properties.outer)} M` : c.overExtremalWarning],
       [text("iscoRadius"), isco === null ? format(null) : `${format(isco)} M`],
       [text("radiativeEfficiency"), Number.isFinite(iscoEnergy) ? `${(100 * (1 - iscoEnergy)).toPrecision(3)} %` : format(null),
-        Number.isFinite(iscoEnergy) && text("radiativeEfficiencyHelp")],
+        Number.isFinite(iscoEnergy) && text("radiativeEfficiencyHelp")]
+    ];
+    const numerical = [
       [c.normalizationError, format(checks.normalizationError)],
       [c.energyChange, format(checks.relativeEnergyChange)],
       [c.momentumChange, checks.angularMomentumIsZero ? `|ΔL_z| = ${format(checks.absoluteAngularMomentumChange)}` : format(checks.relativeAngularMomentumChange)],
-      [text("carterChange"), format(checks.scaledCarterChange)],
+      [text("carterChange"), C.isEquatorial(simulation.initialState) ? text("carterEquatorial") : format(checks.scaledCarterChange)],
       [c.stopReason, c.stopReasons[result.stopReason]]
     ];
-    rows.forEach(([label, value, help]) => {
+    [blackHole, numerical].forEach((rows, index) => rows.forEach(([label, value, help]) => {
       const dt = document.createElement("dt"); const dd = document.createElement("dd");
-      dt.textContent = label; dd.textContent = value; target.append(dt, dd);
+      dt.textContent = label; dd.textContent = value; lists[index].append(dt, dd);
       if (help) {
         const small = document.createElement("small");
         small.className = "field-help"; small.textContent = help; dd.append(small);
       }
-    });
+    }));
   }
   // The far plane at twice the zoom-out limit, 2 maxDistance = max(200, 10
   // viewRadius) layoutScale: with the camera that far from the hole the scene

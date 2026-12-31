@@ -97,7 +97,7 @@
                 <input id="bh-speed" name="speed" type="number" min="0" max="0.9999999999999999" step="any" required aria-describedby="speed-help"></label>
               <p id="speed-help" data-i18n="threeD.speedHelp">Particelle massive: 0 ≤ v/c &lt; 1. Fotoni: v/c = 1.</p>
             </div>
-            <p data-i18n="threeD.derivedHelp">Quantità iniziali calcolate dai parametri correnti; i controlli numerici descrivono invece l’ultima traiettoria eseguita.</p>
+            <p data-i18n="threeD.derivedHelp">Quantità iniziali calcolate dai parametri correnti; «Buco nero» e «Controlli numerici», più in basso, descrivono invece l’ultima simulazione eseguita.</p>
             <dl>
               <dt data-i18n="specificEnergy">Energia E</dt><dd><output data-derived-energy></output></dd>
               <dt data-i18n="axialMomentum">Momento angolare assiale L_z / M</dt><dd><output data-derived-momentum></output></dd>
@@ -108,6 +108,7 @@
           <button class="button primary run-simulation" type="submit" data-i18n="threeD.start">Avvia simulazione</button>
           <p class="simulation-status" data-simulation-status aria-live="polite"></p>
         </form>
+          <details class="diagnostics"><summary data-i18n="threeD.blackHole">Buco nero</summary><dl id="black-hole-properties"></dl></details>
           <details class="diagnostics"><summary data-i18n="threeD.diagnostics">Controlli numerici</summary><dl id="diagnostics"></dl></details>
         </details>
       </div>
