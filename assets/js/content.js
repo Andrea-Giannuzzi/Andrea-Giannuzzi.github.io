@@ -417,7 +417,7 @@ window.PORTFOLIO_CONTENT = {
           rows: {
             sphericalPhotonD: { problem: "Fotone su un'orbita sferica instabile", quantity: "Kerr, a = M, r = (1 + √3)M. Angolo φ percorso in un'oscillazione completa in latitudine" },
             massiveOrbit: { problem: "Particella massiva su un'orbita inclinata", quantity: "Kerr, a = 0,5M, da r = 20M. Costante di Carter 𝒬/M², che deve restare costante: massimo scarto fino a τ = 1000M" },
-            deflectionPrograde5: { problem: "Deflessione di un fotone sul piano equatoriale", quantity: "Kerr, parametro d'impatto b = 5M. La fonte non riporta la rotazione usata: qui a = 0,9M" }
+            deflectionPrograde5: { problem: "Deflessione di un fotone sul piano equatoriale", quantity: "Kerr, fotone che gira nel verso del buco nero, parametro d'impatto 5M (b = −5M nei segni della fonte). La fonte non riporta la rotazione usata: qui a = 0,9M. Errore sull'angolo percorso tra due passaggi a r = 30M" }
           }
         }
       },
@@ -1568,7 +1568,7 @@ window.PORTFOLIO_CONTENT = {
           rows: {
             sphericalPhotonD: { problem: "Photon on an unstable spherical orbit", quantity: "Kerr, a = M, r = (1 + √3)M. Angle φ swept in one full oscillation in latitude" },
             massiveOrbit: { problem: "Massive particle on an inclined orbit", quantity: "Kerr, a = 0.5M, from r = 20M. Carter constant 𝒬/M², which must stay constant: largest deviation up to τ = 1000M" },
-            deflectionPrograde5: { problem: "Deflection of a photon in the equatorial plane", quantity: "Kerr, impact parameter b = 5M. The source does not state the spin it used: here a = 0.9M" }
+            deflectionPrograde5: { problem: "Deflection of a photon in the equatorial plane", quantity: "Kerr, photon co-rotating with the black hole, impact parameter 5M (b = −5M with the signs of the source). The source does not state the spin it used: here a = 0.9M. Error on the angle swept between two passages at r = 30M" }
           }
         }
       },
