@@ -370,10 +370,15 @@
 
     <section class="section-shell simulator-section code-comparison reveal" id="code-comparison">
       <h2 data-i18n="blackHoleSimulator.codeComparison.title">Confronto con codici pubblici</h2>
-      <p class="section-intro" data-i18n="blackHoleSimulator.codeComparison.intro">Il simulatore web è affiancato a codici pubblici affermati per geodetiche in Kerr e ray tracing relativistico. La tabella confronta metodo d'integrazione, coordinate, calcolo dell'ombra e supporto della carica, non accuratezza né velocità.</p>
+      <p class="section-intro" data-i18n="blackHoleSimulator.codeComparison.intro">Il simulatore web è affiancato a codici pubblici affermati per geodetiche in Kerr e ray tracing relativistico. La prima tabella confronta metodo d'integrazione, coordinate, calcolo dell'ombra e supporto della carica; la seconda misura l'errore su tre problemi di prova già pubblicati.</p>
       <div class="validation-group">
         <p class="panel-context" data-i18n="blackHoleSimulator.codeComparison.sourcesNote">Dati tratti dai repository e dagli articoli originali, consultati il 18 ottobre 2026.</p>
         <div data-code-comparison></div>
+      </div>
+      <div class="validation-group benchmarks">
+        <h3 data-i18n="blackHoleSimulator.codeComparison.benchmarks.title">Errore su tre problemi pubblicati</h3>
+        <div data-benchmarks></div>
+        <p class="panel-context"><span data-i18n="blackHoleSimulator.codeComparison.benchmarks.note">Errori in valore assoluto rispetto al valore esatto (relativi per la costante di Carter). I due codici partono dagli stessi dati e usano lo stesso passo: 0,01 per i fotoni, 0,1 per la particella massiva. EinsteinPy 0.5.0 è usato all'ordine 4, come RK4; per ogni problema è riportato il migliore tra i risultati con accoppiamento ω = 1 (predefinito) e ω = 0,01. Tre problemi non bastano per una classifica.</span> <a href="comparison/results.json" data-i18n="blackHoleSimulator.codeComparison.benchmarks.allCases">Tutti gli 11 casi calcolati</a></p>
       </div>
     </section>
 

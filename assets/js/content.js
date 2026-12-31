@@ -354,7 +354,7 @@ window.PORTFOLIO_CONTENT = {
       },
       codeComparison: {
         title: "Confronto con codici pubblici",
-        intro: "Il simulatore web è affiancato a codici pubblici affermati per geodetiche in Kerr e ray tracing relativistico. La tabella confronta metodo d'integrazione, coordinate, calcolo dell'ombra e supporto della carica, non accuratezza né velocità.",
+        intro: "Il simulatore web è affiancato a codici pubblici affermati per geodetiche in Kerr e ray tracing relativistico. La prima tabella confronta metodo d'integrazione, coordinate, calcolo dell'ombra e supporto della carica; la seconda misura l'errore su tre problemi di prova già pubblicati.",
         sourcesNote: "Dati tratti dai repository e dagli articoli originali, consultati il 18 ottobre 2026.",
         tableLabel: "Confronto tra codici",
         columns: {
@@ -407,6 +407,17 @@ window.PORTFOLIO_CONTENT = {
             coordinates: "Boyer–Lindquist e Kerr–Schild, anche in forma modificata",
             shadow: "Immagini con trasporto radiativo da una griglia della camera (α, β)",
             kerrNewman: "No: Kerr senza carica"
+          }
+        },
+        benchmarks: {
+          title: "Errore su tre problemi pubblicati",
+          note: "Errori in valore assoluto rispetto al valore esatto (relativi per la costante di Carter). I due codici partono dagli stessi dati e usano lo stesso passo: 0,01 per i fotoni, 0,1 per la particella massiva. EinsteinPy 0.5.0 è usato all'ordine 4, come RK4; per ogni problema è riportato il migliore tra i risultati con accoppiamento ω = 1 (predefinito) e ω = 0,01. Tre problemi non bastano per una classifica.",
+          allCases: "Tutti gli 11 casi calcolati",
+          columns: { problem: "Problema", exact: "Valore esatto", simulator: "Errore di questo simulatore", einsteinpy: "Errore di EinsteinPy", source: "Fonte del problema" },
+          rows: {
+            sphericalPhotonD: { problem: "Fotone su un'orbita sferica instabile", quantity: "Kerr, a = M, r = (1 + √3)M. Angolo φ percorso in un'oscillazione completa in latitudine" },
+            massiveOrbit: { problem: "Particella massiva su un'orbita inclinata", quantity: "Kerr, a = 0,5M, da r = 20M. Costante di Carter 𝒬/M², che deve restare costante: massimo scarto fino a τ = 1000M" },
+            deflectionPrograde5: { problem: "Deflessione di un fotone sul piano equatoriale", quantity: "Kerr, parametro d'impatto b = 5M. La fonte non riporta la rotazione usata: qui a = 0,9M" }
           }
         }
       },
@@ -1494,7 +1505,7 @@ window.PORTFOLIO_CONTENT = {
       },
       codeComparison: {
         title: "Comparison with Public Codes",
-        intro: "The web simulator is set beside established public codes for Kerr geodesics and relativistic ray tracing. The table compares integration method, coordinates, shadow computation and support for charge, not accuracy or speed.",
+        intro: "The web simulator is set beside established public codes for Kerr geodesics and relativistic ray tracing. The first table compares integration method, coordinates, shadow computation and support for charge; the second measures the error on three published test problems.",
         sourcesNote: "Data taken from the original repositories and papers, consulted on 18 October 2026.",
         tableLabel: "Code comparison",
         columns: {
@@ -1547,6 +1558,17 @@ window.PORTFOLIO_CONTENT = {
             coordinates: "Boyer–Lindquist and Kerr–Schild, including modified forms",
             shadow: "Radiative-transfer images from a camera grid (α, β)",
             kerrNewman: "No: uncharged Kerr"
+          }
+        },
+        benchmarks: {
+          title: "Error on three published problems",
+          note: "Absolute errors with respect to the exact value (relative for the Carter constant). Both codes start from the same data and use the same step: 0.01 for the photons, 0.1 for the massive particle. EinsteinPy 0.5.0 runs at order 4, like RK4; for each problem the better of the results with coupling ω = 1 (its default) and ω = 0.01 is given. Three problems are not enough for a ranking.",
+          allCases: "All 11 computed cases",
+          columns: { problem: "Problem", exact: "Exact value", simulator: "Error of this simulator", einsteinpy: "Error of EinsteinPy", source: "Source of the problem" },
+          rows: {
+            sphericalPhotonD: { problem: "Photon on an unstable spherical orbit", quantity: "Kerr, a = M, r = (1 + √3)M. Angle φ swept in one full oscillation in latitude" },
+            massiveOrbit: { problem: "Massive particle on an inclined orbit", quantity: "Kerr, a = 0.5M, from r = 20M. Carter constant 𝒬/M², which must stay constant: largest deviation up to τ = 1000M" },
+            deflectionPrograde5: { problem: "Deflection of a photon in the equatorial plane", quantity: "Kerr, impact parameter b = 5M. The source does not state the spin it used: here a = 0.9M" }
           }
         }
       },
