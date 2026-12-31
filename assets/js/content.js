@@ -263,7 +263,8 @@ window.PORTFOLIO_CONTENT = {
         "speedHelp": "Particelle massive: 0 ≤ v/c < 1. Fotoni: v/c = 1. Nei lanci personalizzati l’energia locale è normalizzata a 1; preset e importazioni conservano la normalizzazione originale. Non è una frequenza fisica.",
         "derivedHelp": "Quantità iniziali calcolate dai parametri correnti; i controlli numerici descrivono invece l’ultima traiettoria eseguita.",
         "iscoRadius": "ISCO del disco (prograda)",
-        "radiativeEfficiency": "Efficienza radiativa 1 − E_ISCO",
+        "radiativeEfficiency": "Efficienza radiativa del disco",
+        "radiativeEfficiencyHelp": "Quanta parte della propria energia di riposo (mc²) il gas del disco irraggia prima di cadere nel buco nero: 1 − E_ISCO.",
         "carter": "Costante di Carter 𝒬 / M² (distinta dalla carica elettrica)",
         "carterChange": "Variazione di Carter |Δ𝒬| / max(1, |𝒬₀|)"
       },
@@ -1502,7 +1503,8 @@ window.PORTFOLIO_CONTENT = {
         "speedHelp": "Massive particles: 0 ≤ v/c < 1. Photons: v/c = 1. Custom launches use local energy normalized to 1; presets and imports retain their original normalization. This is not a physical frequency.",
         "derivedHelp": "Initial quantities calculated from the current fields; numerical checks refer to the last executed trajectory.",
         "iscoRadius": "Disk ISCO (prograde)",
-        "radiativeEfficiency": "Radiative efficiency 1 − E_ISCO",
+        "radiativeEfficiency": "Radiative efficiency of the disk",
+        "radiativeEfficiencyHelp": "The fraction of its rest energy (mc²) that the disk gas radiates before falling into the black hole: 1 − E_ISCO.",
         "carter": "Carter constant 𝒬 / M² (distinct from electric charge)",
         "carterChange": "Carter change |Δ𝒬| / max(1, |𝒬₀|)"
       },

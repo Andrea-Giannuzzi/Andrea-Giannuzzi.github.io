@@ -41,7 +41,7 @@ summary { cursor: pointer; font-size: 13px; }
 .run-simulation { background: #ffaa00; color: #15100a; border: 0; width: 100%; margin-top: 20px; font-weight: 600; }
 .run-simulation:hover { background: #ffc15c; }
 .simulation-status { overflow-wrap: anywhere; }
-dl { font-size: 12px; } dt { color: #bbb; margin-top: 10px; } dd { margin: 3px 0; overflow-wrap: anywhere; }
+dl { font-size: 12px; } dt { color: #bbb; margin-top: 10px; } dd { margin: 3px 0; overflow-wrap: anywhere; } dd .field-help { display: block; margin-top: 2px; }
 footer { padding: 12px 24px 16px; text-align: center; background: linear-gradient(to top, #000f, #0009 75%, transparent); }
 .playback-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; }
 .playback-controls button, .scene-note, .disk-toggle { pointer-events: auto; }

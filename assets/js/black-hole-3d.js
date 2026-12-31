@@ -241,16 +241,21 @@
     const rows = [
       [c.outerHorizon, properties.hasHorizon ? `${format(properties.outer)} M` : c.overExtremalWarning],
       [text("iscoRadius"), isco === null ? format(null) : `${format(isco)} M`],
-      [text("radiativeEfficiency"), Number.isFinite(iscoEnergy) ? `${(100 * (1 - iscoEnergy)).toPrecision(3)} %` : format(null)],
+      [text("radiativeEfficiency"), Number.isFinite(iscoEnergy) ? `${(100 * (1 - iscoEnergy)).toPrecision(3)} %` : format(null),
+        Number.isFinite(iscoEnergy) && text("radiativeEfficiencyHelp")],
       [c.normalizationError, format(checks.normalizationError)],
       [c.energyChange, format(checks.relativeEnergyChange)],
       [c.momentumChange, checks.angularMomentumIsZero ? `|ΔL_z| = ${format(checks.absoluteAngularMomentumChange)}` : format(checks.relativeAngularMomentumChange)],
       [text("carterChange"), format(checks.scaledCarterChange)],
       [c.stopReason, c.stopReasons[result.stopReason]]
     ];
-    rows.forEach(([label, value]) => {
+    rows.forEach(([label, value, help]) => {
       const dt = document.createElement("dt"); const dd = document.createElement("dd");
       dt.textContent = label; dd.textContent = value; target.append(dt, dd);
+      if (help) {
+        const small = document.createElement("small");
+        small.className = "field-help"; small.textContent = help; dd.append(small);
+      }
     });
   }
   // The far plane at twice the zoom-out limit, 2 maxDistance = max(200, 10
