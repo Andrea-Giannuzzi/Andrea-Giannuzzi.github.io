@@ -597,6 +597,15 @@ test('The 3D panel gives the disk ISCO and the radiative efficiency 1 - E_ISCO, 
   }
 });
 
+test('The focus button takes its place in the top bar and is what focus mode leaves visible', () => {
+  const nav = page.match(/<nav [\s\S]*?<\/nav>/)[0];
+  assert.ok(nav.includes('id="focus-toggle"') && nav.includes('data-i18n="threeD.back"'), 'same bar as the link it once covered on phones');
+  const css = fs.readFileSync(path.join(__dirname, '../assets/css/black-hole-3d.css'), 'utf8');
+  assert.match(css, /#ui-layer\.focus-mode \{ visibility: hidden; \}\s*#ui-layer\.focus-mode #focus-toggle \{ visibility: visible; \}/);
+  assert.doesNotMatch(css, /#focus-toggle \{[^}]*position:/);
+  assert.match(source, /\$\("#ui-layer"\)\.classList\.toggle\("focus-mode", focusMode\);/);
+});
+
 test('Each scene toggle starts from its checkbox, which a browser may restore unticked on reload', () => {
   for (const [flag, id] of [['diskVisible', 'disk-toggle'], ['ergosphereVisible', 'ergosphere-toggle'],
     ['photonSphereVisible', 'photon-sphere-toggle'], ['iscoVisible', 'isco-toggle']]) {

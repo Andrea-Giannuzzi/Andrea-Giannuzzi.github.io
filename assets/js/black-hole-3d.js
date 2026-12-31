@@ -92,65 +92,6 @@
     $("[data-preset-state]").textContent = preset ? `${c.activePreset}: ${c.presets[preset]}` : c.customConfiguration;
     $("#pause").textContent = text(paused ? "resume" : "pause");
     $("#focus-toggle").textContent = text(focusMode ? "exitFocusMode" : "focusMode");
-    positionFocusToggle();
-  }
-  // Keeps #focus-toggle visually beside the "Torna al 2D"/"Back to 2D" link
-  // even though it must stay a DOM sibling of #ui-layer, not a child of the
-  // header nav (see the HTML/CSS: #ui-layer's [hidden] rule erases its whole
-  // subtree, so a button nested inside it would vanish along with the rest
-  // of the interface, leaving no way back out of focus mode). Positioned
-  // from the link's live rect rather than a fixed CSS offset because its
-  // text -- and therefore its width -- changes between IT/EN, and the nav
-  // wraps to a second row under 700px; called from updateLabels() (covers
-  // language switches and exiting focus mode, which already calls it) and
-  // from layoutScene()'s own !focusMode branch (covers resize/init/panel
-  // toggle), the same two places already trusted for this kind of
-  // measurement.
-  //
-  // Always to the link's left -- never to its right, where the IT/EN
-  // language buttons sit immediately after it in the same nav row, so
-  // placing the button there overlaps them (found from user feedback: an
-  // earlier version of this function preferred that side when there was
-  // room toward the viewport edge, without accounting for those buttons in
-  // the way). A minimum on-screen margin still applies on very narrow
-  // viewports, where the button may end up close to the link -- acceptable,
-  // unlike overlapping IT/EN.
-  function positionFocusToggle() {
-    if (focusMode) return; // #ui-layer is hidden; the link's rect would read as all-zero.
-    const button = $("#focus-toggle");
-    const link = $('.scene-header nav a[data-i18n="threeD.back"]');
-    if (!button || !link) return;
-    const linkRect = link.getBoundingClientRect();
-    if (!linkRect.width && !linkRect.height) return; // not laid out yet
-    const buttonRect = button.getBoundingClientRect();
-    const gap = 8;
-    const margin = 8;
-    const top = Math.max(margin, linkRect.top + (linkRect.height - buttonRect.height) / 2);
-    const left = Math.max(margin, linkRect.left - gap - buttonRect.width);
-    button.style.top = `${top}px`;
-    button.style.left = `${left}px`;
-  }
-  // Complementary safety net for when the viewport changes size *while*
-  // focus mode is active: positionFocusToggle() can't recompute a position
-  // from the "Torna al 2D" link then (it's inside the hidden #ui-layer, so
-  // its rect reads as all-zero -- see above), so the button would otherwise
-  // keep whatever pixel position it had before the resize, which can now
-  // sit outside the new viewport, off-screen and unreachable -- the only
-  // way back out of focus mode (found in CAO review). This only clamps the
-  // existing position back on-screen; it never tries to read the hidden
-  // link's layout.
-  function clampFocusToggleToViewport() {
-    const button = $("#focus-toggle");
-    if (!button) return;
-    const rect = button.getBoundingClientRect();
-    if (!rect.width && !rect.height) return;
-    const margin = 8;
-    const maxLeft = Math.max(margin, window.innerWidth - rect.width - margin);
-    const maxTop = Math.max(margin, window.innerHeight - rect.height - margin);
-    const left = Math.min(Math.max(rect.left, margin), maxLeft);
-    const top = Math.min(Math.max(rect.top, margin), maxTop);
-    if (left !== rect.left) button.style.left = `${left}px`;
-    if (top !== rect.top) button.style.top = `${top}px`;
   }
   function localize() {
     document.documentElement.lang = language;
@@ -293,12 +234,8 @@
     const width = container.clientWidth, height = container.clientHeight;
     if (!width || !height) return;
     const bounds = container.getBoundingClientRect();
-    // In focus mode #ui-layer (header/parameter panel/footer) is [hidden],
-    // which makes getBoundingClientRect() return an all-zero rect for each
-    // of them -- reading that as if it were real layout data would collapse
-    // availableHeight to its 80px floor and force a drastic, wrong camera
-    // zoom. The canvas genuinely owns the whole viewport in this mode, so
-    // skip reading those rects entirely and use it directly.
+    // In focus mode the header, the panel and the footer keep their boxes but
+    // are not shown, so the scene is framed on the whole viewport.
     let left = 0, top = 0, bottom = height;
     if (!focusMode) {
       const panel = $("#parameter-panel").getBoundingClientRect();
@@ -308,7 +245,6 @@
       bottom = Math.min(height, footer.top - bounds.top);
       if (width > 700 && $("#parameter-panel").open) left = panel.right - bounds.left + 16;
       if (width <= 700) top = Math.max(top, panel.bottom - bounds.top + 12);
-      positionFocusToggle();
     }
     const availableWidth = Math.max(80, width - left);
     const availableHeight = Math.max(80, bottom - top);
@@ -947,12 +883,6 @@
     for (const selector of ["#canvas-container", ".scene-header", "#parameter-panel", "footer"]) observer.observe($(selector));
     $("#parameter-panel").addEventListener("toggle", layoutScene);
     window.addEventListener("resize", layoutScene);
-    // Runs on every resize regardless of focus mode -- layoutScene() only
-    // repositions #focus-toggle from the "Torna al 2D" link when the UI is
-    // visible; this is the fallback that keeps it on-screen (and therefore
-    // reachable) when the viewport changes size while focus mode hides that
-    // link. See clampFocusToggleToViewport()'s comment.
-    window.addEventListener("resize", clampFocusToggleToViewport);
     layoutScene();
     // Draw immediately: a preview must not depend on a run or valid form fields.
     applyLensing();
@@ -1221,11 +1151,10 @@
     iscoVisible = event.target.checked;
     if (iscoRing) iscoRing.visible = iscoVisible;
   });
-  // Lives outside #ui-layer (see the HTML) so it stays clickable even while
-  // everything else is hidden -- otherwise there would be no way back.
+  // The CSS hides the interface except this button, the way back.
   $("#focus-toggle").addEventListener("click", () => {
     focusMode = !focusMode;
-    $("#ui-layer").hidden = focusMode;
+    $("#ui-layer").classList.toggle("focus-mode", focusMode);
     updateLabels();
     layoutScene();
   });
