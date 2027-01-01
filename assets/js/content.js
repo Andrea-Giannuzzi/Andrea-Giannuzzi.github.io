@@ -216,9 +216,8 @@ window.PORTFOLIO_CONTENT = {
     blackHoleSimulator: {
       eyebrow: "Black Hole Simulator",
       title: "Kerr–Newman Black Hole Simulator",
-      subtitle: "Simulatore relativistico interattivo per geometrie di buchi neri, geodetiche, traiettorie fotoniche e fenomeni di campo forte.",
       launchDemo: "Vai al simulatore 2D",
-      reportErrors: "Se notate errori, scrivetemi a",
+      reportErrors: "Se notate errori o avete idee per migliorare il simulatore, in particolare l'effetto di lensing in 3D, scrivetemi a",
       threeD: {
         "open": "Apri simulatore 3D",
         "title": "Black Hole 3D Simulator",
@@ -1367,9 +1366,8 @@ window.PORTFOLIO_CONTENT = {
     blackHoleSimulator: {
       eyebrow: "Black Hole Simulator",
       title: "Kerr–Newman Black Hole Simulator",
-      subtitle: "An interactive relativistic simulator for black-hole geometries, geodesics, photon trajectories, and strong-field phenomena.",
       launchDemo: "Go to the 2D simulator",
-      reportErrors: "If you notice any errors, write to me at",
+      reportErrors: "If you notice any errors or have ideas to improve the simulator, especially the lensing effect in 3D, write to me at",
       threeD: {
         "open": "Open 3D simulator",
         "title": "Black Hole 3D Simulator",
