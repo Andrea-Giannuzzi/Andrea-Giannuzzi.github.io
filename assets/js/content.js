@@ -216,9 +216,8 @@ window.PORTFOLIO_CONTENT = {
     blackHoleSimulator: {
       eyebrow: "Black Hole Simulator",
       title: "Kerr–Newman Black Hole Simulator",
-      subtitle: "Simulatore relativistico interattivo per geometrie di buchi neri, geodetiche, traiettorie fotoniche e fenomeni di campo forte.",
       launchDemo: "Vai al simulatore 2D",
-      reportErrors: "Se notate errori, scrivetemi a",
+      reportErrors: "Se notate errori o avete idee per migliorare il simulatore, in particolare l'effetto di lensing in 3D, scrivetemi a",
       threeD: {
         "open": "Apri simulatore 3D",
         "title": "Black Hole 3D Simulator",
@@ -301,7 +300,7 @@ window.PORTFOLIO_CONTENT = {
       methodInitialText: "Dopo aver ottenuto \\(v^t\\) e \\(v^\\phi\\), la componente radiale segue dalla normalizzazione; Entrante/Uscente seleziona il segno di \\(v^r\\).",
       openCalculationDetails: "Consulta i dettagli di calcolo del simulatore web",
       validationTitle: "Validazione scientifica",
-      validationIntro: "Questi controlli usano le stesse funzioni che calcolano la traiettoria e i valori mostrati nella pagina: confrontano i risultati con valori noti o verificano che le quantità conservate restino costanti. Si eseguono una volta all'apertura della pagina e non dipendono dai parametri scelti.",
+      validationIntro: "Questi controlli usano le stesse funzioni che calcolano la traiettoria e i valori mostrati nella pagina: confrontano i risultati con valori noti o verificano che le quantità conservate restino costanti. Si eseguono una volta all'apertura della pagina e non dipendono dai parametri scelti. Un errore «< 1e-15» è al livello dell'arrotondamento: il computer conserva circa 16 cifre.",
       validationRunning: "Validazione in corso…",
       validation: {
         overall: "controlli entro la tolleranza dichiarata.",
@@ -357,7 +356,7 @@ window.PORTFOLIO_CONTENT = {
       },
       codeComparison: {
         title: "Confronto con codici pubblici",
-        intro: "Il simulatore web è affiancato a codici pubblici affermati per geodetiche in Kerr e ray tracing relativistico. La tabella confronta metodo d'integrazione, coordinate, calcolo dell'ombra e supporto della carica, non accuratezza né velocità.",
+        intro: "Il simulatore web è affiancato a codici pubblici affermati per geodetiche in Kerr e ray tracing relativistico. La prima tabella confronta metodo d'integrazione, coordinate, calcolo dell'ombra e supporto della carica; la seconda misura l'errore su tre problemi di prova già pubblicati.",
         sourcesNote: "Dati tratti dai repository e dagli articoli originali, consultati il 18 ottobre 2026.",
         tableLabel: "Confronto tra codici",
         columns: {
@@ -410,6 +409,17 @@ window.PORTFOLIO_CONTENT = {
             coordinates: "Boyer–Lindquist e Kerr–Schild, anche in forma modificata",
             shadow: "Immagini con trasporto radiativo da una griglia della camera (α, β)",
             kerrNewman: "No: Kerr senza carica"
+          }
+        },
+        benchmarks: {
+          title: "Errore su tre problemi pubblicati",
+          note: "Errori in valore assoluto rispetto al valore esatto (relativi per la costante di Carter). I due codici partono dagli stessi dati e usano lo stesso passo: 0,01 per i fotoni, 0,1 per la particella massiva. EinsteinPy 0.5.0 è usato all'ordine 4, come RK4; per ogni problema è riportato il migliore tra i risultati con accoppiamento ω = 1 (predefinito) e ω = 0,01. Tre problemi non bastano per una classifica.",
+          allCases: "Tutti gli 11 casi calcolati",
+          columns: { problem: "Problema", exact: "Valore esatto", simulator: "Errore di questo simulatore", einsteinpy: "Errore di EinsteinPy", source: "Fonte del problema" },
+          rows: {
+            sphericalPhotonD: { problem: "Fotone su un'orbita sferica instabile", quantity: "Kerr, a = M, r = (1 + √3)M. Angolo φ percorso in un'oscillazione completa in latitudine" },
+            massiveOrbit: { problem: "Particella massiva su un'orbita inclinata", quantity: "Kerr, a = 0,5M, da r = 20M. Costante di Carter 𝒬/M², che deve restare costante: massimo scarto fino a τ = 1000M" },
+            deflectionPrograde5: { problem: "Deflessione di un fotone sul piano equatoriale", quantity: "Kerr, fotone che gira nel verso del buco nero, parametro d'impatto 5M (b = −5M nei segni della fonte). La fonte non riporta la rotazione usata: qui a = 0,9M. Errore sull'angolo percorso tra due passaggi a r = 30M" }
           }
         }
       },
@@ -527,7 +537,6 @@ window.PORTFOLIO_CONTENT = {
       normalizationError: "Errore di normalizzazione massimo",
       energyChange: "ΔE relativo massimo",
       momentumChange: "ΔL_z relativo massimo",
-      thetaDrift: "Drift equatoriale massimo |θ − π/2|",
       stopReason: "Arresto integrazione",
       calculationDetails: "Dettagli di calcolo",
       currentMetric: "Metrica al punto iniziale",
@@ -1359,9 +1368,8 @@ window.PORTFOLIO_CONTENT = {
     blackHoleSimulator: {
       eyebrow: "Black Hole Simulator",
       title: "Kerr–Newman Black Hole Simulator",
-      subtitle: "An interactive relativistic simulator for black-hole geometries, geodesics, photon trajectories, and strong-field phenomena.",
       launchDemo: "Go to the 2D simulator",
-      reportErrors: "If you notice any errors, write to me at",
+      reportErrors: "If you notice any errors or have ideas to improve the simulator, especially the lensing effect in 3D, write to me at",
       threeD: {
         "open": "Open 3D simulator",
         "title": "Black Hole 3D Simulator",
@@ -1444,7 +1452,7 @@ window.PORTFOLIO_CONTENT = {
       methodInitialText: "After obtaining \\(v^t\\) and \\(v^\\phi\\), the radial component follows from normalization; Ingoing/Outgoing selects the sign of \\(v^r\\).",
       openCalculationDetails: "See the web simulator calculation details",
       validationTitle: "Scientific Validation",
-      validationIntro: "These checks use the same functions that compute the trajectory and the values shown on this page: they compare the results with known values or check that the conserved quantities stay constant. They run once when the page opens and do not depend on the chosen parameters.",
+      validationIntro: "These checks use the same functions that compute the trajectory and the values shown on this page: they compare the results with known values or check that the conserved quantities stay constant. They run once when the page opens and do not depend on the chosen parameters. An error “< 1e-15” is at round-off level: the computer keeps about 16 digits.",
       validationRunning: "Running validation…",
       validation: {
         overall: "checks within the stated tolerance.",
@@ -1500,7 +1508,7 @@ window.PORTFOLIO_CONTENT = {
       },
       codeComparison: {
         title: "Comparison with Public Codes",
-        intro: "The web simulator is set beside established public codes for Kerr geodesics and relativistic ray tracing. The table compares integration method, coordinates, shadow computation and support for charge, not accuracy or speed.",
+        intro: "The web simulator is set beside established public codes for Kerr geodesics and relativistic ray tracing. The first table compares integration method, coordinates, shadow computation and support for charge; the second measures the error on three published test problems.",
         sourcesNote: "Data taken from the original repositories and papers, consulted on 18 October 2026.",
         tableLabel: "Code comparison",
         columns: {
@@ -1553,6 +1561,17 @@ window.PORTFOLIO_CONTENT = {
             coordinates: "Boyer–Lindquist and Kerr–Schild, including modified forms",
             shadow: "Radiative-transfer images from a camera grid (α, β)",
             kerrNewman: "No: uncharged Kerr"
+          }
+        },
+        benchmarks: {
+          title: "Error on three published problems",
+          note: "Absolute errors with respect to the exact value (relative for the Carter constant). Both codes start from the same data and use the same step: 0.01 for the photons, 0.1 for the massive particle. EinsteinPy 0.5.0 runs at order 4, like RK4; for each problem the better of the results with coupling ω = 1 (its default) and ω = 0.01 is given. Three problems are not enough for a ranking.",
+          allCases: "All 11 computed cases",
+          columns: { problem: "Problem", exact: "Exact value", simulator: "Error of this simulator", einsteinpy: "Error of EinsteinPy", source: "Source of the problem" },
+          rows: {
+            sphericalPhotonD: { problem: "Photon on an unstable spherical orbit", quantity: "Kerr, a = M, r = (1 + √3)M. Angle φ swept in one full oscillation in latitude" },
+            massiveOrbit: { problem: "Massive particle on an inclined orbit", quantity: "Kerr, a = 0.5M, from r = 20M. Carter constant 𝒬/M², which must stay constant: largest deviation up to τ = 1000M" },
+            deflectionPrograde5: { problem: "Deflection of a photon in the equatorial plane", quantity: "Kerr, photon co-rotating with the black hole, impact parameter 5M (b = −5M with the signs of the source). The source does not state the spin it used: here a = 0.9M. Error on the angle swept between two passages at r = 30M" }
           }
         }
       },
@@ -1670,7 +1689,6 @@ window.PORTFOLIO_CONTENT = {
       normalizationError: "Maximum normalization error",
       energyChange: "Maximum relative ΔE",
       momentumChange: "Maximum relative ΔL_z",
-      thetaDrift: "Maximum equatorial drift |θ − π/2|",
       stopReason: "Integration stop",
       calculationDetails: "Calculation details",
       currentMetric: "Metric at the initial point",

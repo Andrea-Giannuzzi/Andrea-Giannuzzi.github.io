@@ -40,6 +40,11 @@
     return value.toFixed(digits).replace(/\.?0+$/, "");
   };
 
+  // Below 1e-15 an error is the rounding of numbers stored with about 16
+  // digits: 0 and 2e-16 say the same thing, so both read "< 1e-15".
+  const errorText = (value, format = formatNumber) =>
+    Math.abs(value) < 1e-15 ? "&lt; 1e-15" : format(value);
+
   function content() {
     return window.PORTFOLIO_CONTENT?.[language]?.blackHoleSimulator || {};
   }
@@ -99,7 +104,8 @@
       validationResults: document.querySelector("[data-validation-results]"),
       convergenceDetail: document.querySelector("[data-convergence-detail]"),
       firstRk4Step: document.querySelector("[data-first-rk4-step]"),
-      codeComparison: document.querySelector("[data-code-comparison]")
+      codeComparison: document.querySelector("[data-code-comparison]"),
+      benchmarks: document.querySelector("[data-benchmarks]")
     };
     // The width/height attributes in the HTML set the plot's proportions;
     // drawShadow then resizes the buffer to the displayed width.
@@ -647,14 +653,13 @@
     const stop = simulation?.result.stopReason;
     const momentumValue = checks
       ? checks.angularMomentumIsZero
-        ? `N/A (|ΔL_z| = ${formatNumber(checks.absoluteAngularMomentumChange)})`
-        : formatNumber(checks.relativeAngularMomentumChange)
+        ? `N/A (|ΔL_z| ${checks.absoluteAngularMomentumChange < 1e-15 ? "" : "= "}${errorText(checks.absoluteAngularMomentumChange)})`
+        : errorText(checks.relativeAngularMomentumChange)
       : "—";
     const rows = [
-      [copy.normalizationError, checks ? formatNumber(checks.normalizationError) : "—"],
-      [copy.energyChange, checks ? formatNumber(checks.relativeEnergyChange) : "—"],
+      [copy.normalizationError, checks ? errorText(checks.normalizationError) : "—"],
+      [copy.energyChange, checks ? errorText(checks.relativeEnergyChange) : "—"],
       [copy.momentumChange, momentumValue],
-      [copy.thetaDrift, checks ? formatNumber(checks.thetaDrift) : "—"],
       [copy.stopReason, stop ? copy.stopReasons[stop] || stop : "—"],
       ...convergenceRows(simulation)
     ];
@@ -809,7 +814,7 @@
       ${validationCell(copy.checkColumn, `<strong>${name}</strong>`, "validation-check")}
       ${validationCell(copy.referenceColumn, scientificValue(entry.reference, entry.unit))}
       ${validationCell(copy.computedColumn, scientificValue(entry.computed, entry.unit))}
-      ${validationCell(copy.errorColumn, `<span>${scientificValue(entry.error)}${failure}</span>`)}
+      ${validationCell(copy.errorColumn, `<span>${errorText(entry.error, scientificValue)}${failure}</span>`)}
       ${validationCell(copy.toleranceColumn, scientificValue(entry.tolerance))}
     </div>`;
   }
@@ -895,6 +900,18 @@
   // Read by the tests, which check every code's source and copy.
   window.BlackHoleCodeComparison = CODE_COMPARISON;
 
+  // Three published test problems, from comparison/results.json (written by
+  // comparison/run.py); the tests check the numbers against that file.
+  const BENCHMARKS = Object.freeze([
+    { id: "sphericalPhotonD", exact: "−3.713759", unit: "rad", simulator: 6.1e-8, einsteinpy: 1.3e-6,
+      source: { label: "Chan et al. 2018 (GRay2), Sect. 3.1, Table 1", url: "https://arxiv.org/abs/1706.07062" } },
+    { id: "massiveOrbit", exact: "14.44", unit: "", simulator: 1.5e-13, einsteinpy: 1.5e-8,
+      source: { label: "Christian &amp; Chan 2021 (FANTASY), Sect. 5.3, Fig. 4", url: "https://arxiv.org/abs/2010.02237" } },
+    { id: "deflectionPrograde5", exact: "1.389799", unit: "rad", simulator: 1.7e-13, einsteinpy: 1.7e-11,
+      source: { label: "Gold et al. 2020 (EHT), Sect. 3.1, Fig. 1", url: "https://doi.org/10.3847/1538-4357/ab96c6" } }
+  ]);
+  window.BlackHoleBenchmarks = BENCHMARKS;
+
   const externalLink = (url, label) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
 
   function renderCodeComparison() {
@@ -914,6 +931,26 @@
       </div>`;
     });
     elements.codeComparison.innerHTML = `<div class="validation-table" role="table" aria-label="${copy.tableLabel}">${header}${rows.join("")}</div>`;
+  }
+
+  function renderBenchmarks() {
+    const copy = content().codeComparison?.benchmarks;
+    if (!elements?.benchmarks || !copy) return;
+    const { columns } = copy;
+    const header = `<div class="validation-row validation-table-header" role="row">
+      ${["problem", "exact", "simulator", "einsteinpy", "source"].map((key) => `<div role="columnheader">${columns[key]}</div>`).join("")}
+    </div>`;
+    const rows = BENCHMARKS.map((entry) => {
+      const text = copy.rows[entry.id];
+      return `<div class="validation-row" role="row">
+        ${validationCell(columns.problem, `<div><strong>${text.problem}</strong><br><span class="muted">${text.quantity}</span></div>`, "validation-check")}
+        ${validationCell(columns.exact, `<span>${entry.exact}${entry.unit ? ` ${entry.unit}` : ""}</span>`)}
+        ${validationCell(columns.simulator, `<span>${entry.simulator.toExponential(1)}</span>`)}
+        ${validationCell(columns.einsteinpy, `<span>${entry.einsteinpy.toExponential(1)}</span>`)}
+        ${validationCell(columns.source, `<span>${externalLink(entry.source.url, entry.source.label)}</span>`)}
+      </div>`;
+    });
+    elements.benchmarks.innerHTML = `<div class="validation-table" role="table" aria-label="${copy.title}">${header}${rows.join("")}</div>`;
   }
 
   function scientificValue(value, unit = "") {
@@ -1065,6 +1102,7 @@
     cacheElements();
     language = document.documentElement.lang || "it";
     renderCodeComparison();
+    renderBenchmarks();
     fillForm(S.presetConfiguration(activePreset, unitMode));
     updateUnitLabels();
     bindEvents();
@@ -1090,6 +1128,7 @@
     if (!initialized) return;
     renderScientificValidation();
     renderCodeComparison();
+    renderBenchmarks();
     updateUnitLabels();
     renderConfigurationState();
     renderGeometry();

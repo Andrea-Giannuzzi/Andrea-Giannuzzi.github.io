@@ -83,6 +83,13 @@ test('The page validation passes', () => {
   assert.equal(report.passed, true, JSON.stringify(report, null, 2));
 });
 
+test('Every validation row has the same tolerance, except the order of convergence', () => {
+  const report = P.runScientificValidation();
+  const rows = [...report.analyticalCases, ...report.shadowCases, ...report.geodesicCases.flatMap((entry) => entry.measurements)];
+  assert.equal(rows.length, 24);
+  for (const { id, tolerance } of rows) assert.equal(tolerance, id === 'convergenceOrder' ? 0.5 : 1e-11, id);
+});
+
 test('Horizons are M ± sqrt(M^2 - a^2 - q^2) where the roots are exact', () => {
   for (const [params, outer, inner] of [
     [schwarzschild, 2, 0], [{ M: 1, a: 0, q: 0.6 }, 1.8, 0.2], [{ M: 1, a: 0.8, q: 0 }, 1.6, 0.4], [{ M: 1, a: 0.6, q: 0.48 }, 1.64, 0.36]

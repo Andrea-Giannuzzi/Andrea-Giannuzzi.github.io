@@ -1,0 +1,294 @@
+{
+  "python": "3.12.14",
+  "packages": {
+    "einsteinpy": "0.5.0",
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "sympy": "1.14.0",
+    "mpmath": "1.3.0"
+  },
+  "einsteinpyOrder": 4,
+  "cases": [
+    {
+      "id": "sphericalPhotonA",
+      "measure": "azimuthPerOscillation",
+      "a": 1.0,
+      "step": 0.01,
+      "position": [
+        0,
+        1.8,
+        1.5707963267948966,
+        0
+      ],
+      "momentum": [
+        -1,
+        0,
+        3.5819547735838317,
+        1.36
+      ],
+      "maxCosTheta": 0.93869047732988,
+      "exact": 12.033427231908368,
+      "simulatorError": 4.541055531603888e-09,
+      "einsteinpyErrors": {
+        "1.0": null,
+        "0.01": 5.775375306882324e-07
+      }
+    },
+    {
+      "id": "sphericalPhotonB",
+      "measure": "azimuthPerOscillation",
+      "a": 1.0,
+      "step": 0.01,
+      "position": [
+        0,
+        2.0,
+        1.5707963267948966,
+        0
+      ],
+      "momentum": [
+        -1,
+        0,
+        4.0,
+        1.0
+      ],
+      "maxCosTheta": 0.9717365435132913,
+      "exact": 10.84278803951935,
+      "simulatorError": 1.7447387534730296e-08,
+      "einsteinpyErrors": {
+        "1.0": null,
+        "0.01": 2.1471675957229763e-06
+      }
+    },
+    {
+      "id": "sphericalPhotonD",
+      "measure": "azimuthPerOscillation",
+      "a": 1.0,
+      "step": 0.01,
+      "position": [
+        0,
+        2.732050807568877,
+        1.5707963267948966,
+        0
+      ],
+      "momentum": [
+        -1,
+        0,
+        5.084919513674825,
+        -1.0
+      ],
+      "maxCosTheta": 0.9818631439679051,
+      "exact": -3.713759403902877,
+      "simulatorError": 6.08701005155865e-08,
+      "einsteinpyErrors": {
+        "1.0": null,
+        "0.01": 1.2699952551820104e-06
+      }
+    },
+    {
+      "id": "sphericalPhotonE",
+      "measure": "azimuthPerOscillation",
+      "a": 1.0,
+      "step": 0.01,
+      "position": [
+        0,
+        3.0,
+        1.5707963267948966,
+        0
+      ],
+      "momentum": [
+        -1,
+        0,
+        5.196152422706632,
+        -2.0
+      ],
+      "maxCosTheta": 0.9351512532139085,
+      "exact": -4.072767165430038,
+      "simulatorError": 5.719369866596935e-09,
+      "einsteinpyErrors": {
+        "1.0": 0.005493118318052659,
+        "0.01": 1.7024769238815907e-07
+      }
+    },
+    {
+      "id": "sphericalPhotonF",
+      "measure": "azimuthPerOscillation",
+      "a": 1.0,
+      "step": 0.01,
+      "position": [
+        0,
+        3.8284271247461903,
+        1.5707963267948966,
+        0
+      ],
+      "momentum": [
+        -1,
+        0,
+        3.1028079215397013,
+        -6.0
+      ],
+      "maxCosTheta": 0.46335287038983786,
+      "exact": -4.744968901749167,
+      "simulatorError": 1.0057199517632398e-10,
+      "einsteinpyErrors": {
+        "1.0": 1.4017821570178057e-08,
+        "0.01": 2.810532251373843e-09
+      }
+    },
+    {
+      "id": "massiveOrbit",
+      "measure": "carterDrift",
+      "a": 0.5,
+      "step": 0.1,
+      "lambda": 1000,
+      "position": [
+        0,
+        20,
+        1.5707963267948966,
+        0
+      ],
+      "momentum": [
+        -0.9764550153430405,
+        0,
+        3.8,
+        3
+      ],
+      "carter": 14.44,
+      "exact": 0.0,
+      "simulatorError": 1.5210055437364645e-13,
+      "einsteinpyErrors": {
+        "1.0": 1.5147425758144095e-08,
+        "0.01": 2.9700735294539973e+94
+      }
+    },
+    {
+      "id": "deflectionRetrograde10",
+      "measure": "azimuthBetweenPassages",
+      "a": 0.9,
+      "step": 0.01,
+      "impactParameter": -10,
+      "position": [
+        0,
+        30,
+        1.5707963267948966,
+        0
+      ],
+      "momentum": [
+        -1,
+        -1.014671220061455,
+        0,
+        -10
+      ],
+      "exact": -3.1857209666693036,
+      "deflection": 0.7205036139539612,
+      "simulatorError": 3.1530333899354446e-14,
+      "einsteinpyErrors": {
+        "1.0": 1.2995382547842382e-11,
+        "0.01": 8.943956686380261e-13
+      }
+    },
+    {
+      "id": "deflectionRetrograde8",
+      "measure": "azimuthBetweenPassages",
+      "a": 0.9,
+      "step": 0.01,
+      "impactParameter": -8,
+      "position": [
+        0,
+        30,
+        1.5707963267948966,
+        0
+      ],
+      "momentum": [
+        -1,
+        -1.0353872517528546,
+        0,
+        -8
+      ],
+      "exact": -3.857825916853372,
+      "deflection": 1.2532938661300812,
+      "simulatorError": 1.199040866595169e-14,
+      "einsteinpyErrors": {
+        "1.0": 2.9900082409994866e-11,
+        "0.01": 1.0955680807001045e-12
+      }
+    },
+    {
+      "id": "deflectionPrograde4",
+      "measure": "azimuthBetweenPassages",
+      "a": 0.9,
+      "step": 0.01,
+      "impactParameter": 4,
+      "position": [
+        0,
+        30,
+        1.5707963267948966,
+        0
+      ],
+      "momentum": [
+        -1,
+        -1.0617091766648226,
+        0,
+        4
+      ],
+      "exact": 5.050468020166419,
+      "deflection": 2.1782904489070827,
+      "simulatorError": 1.865174681370263e-14,
+      "einsteinpyErrors": {
+        "1.0": 1.6525225632335605e-09,
+        "0.01": 4.922640073345974e-11
+      }
+    },
+    {
+      "id": "deflectionPrograde5",
+      "measure": "azimuthBetweenPassages",
+      "a": 0.9,
+      "step": 0.01,
+      "impactParameter": 5,
+      "position": [
+        0,
+        30,
+        1.5707963267948966,
+        0
+      ],
+      "momentum": [
+        -1,
+        -1.0565888306500082,
+        0,
+        5
+      ],
+      "exact": 4.194599502852017,
+      "deflection": 1.38979883089849,
+      "simulatorError": 1.6608936448392342e-13,
+      "einsteinpyErrors": {
+        "1.0": 1.340065836075155e-10,
+        "0.01": 1.6722623286113958e-11
+      }
+    },
+    {
+      "id": "deflectionPrograde10",
+      "measure": "azimuthBetweenPassages",
+      "a": 0.9,
+      "step": 0.01,
+      "impactParameter": 10,
+      "position": [
+        0,
+        30,
+        1.5707963267948966,
+        0
+      ],
+      "momentum": [
+        -1,
+        -1.0131645254315058,
+        0,
+        10
+      ],
+      "exact": 2.9653014225202505,
+      "deflection": 0.5046329840006724,
+      "simulatorError": 1.3322676295501878e-15,
+      "einsteinpyErrors": {
+        "1.0": 1.2372325386422744e-11,
+        "0.01": 9.823253321883385e-13
+      }
+    }
+  ]
+}
