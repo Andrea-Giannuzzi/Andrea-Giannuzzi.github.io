@@ -5,7 +5,7 @@
   if (!P) return;
 
   const S = window.BlackHoleSimulation;
-  const { PRESETS, DEFAULT_MASS_SOLAR, DEFAULT_SPIN } = S;
+  const { PRESETS } = S;
   let lastSuccessfulConfiguration = null;
 
   let elements;
@@ -16,6 +16,10 @@
   let currentSpacetime = null;
   let lastSimulation = null;
   let activePreset = "photonCapture";
+  let shownMetric = null;
+  // The message under the form, as a function of the copy, so a language
+  // change can write the same message again.
+  let statusMessage = () => "";
   let initialized = false;
   let validationResult = null;
   let validationError = null;
@@ -42,6 +46,15 @@
 
   function localizedError(error) {
     return content().errors?.[error.code] || content().errors?.unexpected || error.message;
+  }
+
+  function showStatus(message) {
+    statusMessage = message;
+    elements.status.replaceChildren(...[message(content())].flat());
+  }
+
+  function showError(error) {
+    showStatus((copy) => `${copy.initialConditionError}: ${localizedError(error)}`);
   }
 
   function cacheElements() {
@@ -86,20 +99,11 @@
       validationResults: document.querySelector("[data-validation-results]"),
       convergenceDetail: document.querySelector("[data-convergence-detail]"),
       firstRk4Step: document.querySelector("[data-first-rk4-step]"),
-      codeComparison: document.querySelector("[data-code-comparison]"),
-      codeMetrics: document.querySelector("[data-code-metrics]")
+      codeComparison: document.querySelector("[data-code-comparison]")
     };
     // The width/height attributes in the HTML set the plot's proportions;
     // drawShadow then resizes the buffer to the displayed width.
     if (elements.shadowCanvas) shadowAspect = elements.shadowCanvas.height / elements.shadowCanvas.width;
-  }
-
-  function renderLists() {
-    const copy = content();
-    document.querySelectorAll("[data-simulator-list]").forEach((list) => {
-      const items = copy[list.dataset.simulatorList] || [];
-      list.innerHTML = items.map((item) => `<li>${item}</li>`).join("");
-    });
   }
 
   function setInputValuesFromPhysical(physical) {
@@ -140,6 +144,11 @@
 
   function setUnitMode(nextMode) {
     const physical = readPhysicalInputs();
+    // A blank field has no value to convert.
+    if (![physical.massSolar, physical.chargeC, physical.angularMomentum].every(Number.isFinite)) {
+      showError({ code: "invalidConfiguration" });
+      return;
+    }
     unitMode = nextMode;
     document.querySelectorAll("[data-unit-mode]").forEach((button) => {
       const active = button.dataset.unitMode === unitMode;
@@ -190,23 +199,25 @@
     renderConfigurationState();
   }
 
-  function applyPreset(presetName) {
-    const preset = PRESETS[presetName];
-    if (!preset) return;
-    const physical = {
-      massSolar: DEFAULT_MASS_SOLAR,
-      chargeC: preset.qC,
-      angularMomentum: P.angularMomentumForSpin(DEFAULT_MASS_SOLAR, preset.aStar)
-    };
+  // The fields show about eleven digits of a preset, enough to read; its runs
+  // take the exact values from readConfiguration.
+  function fillForm(config) {
+    const { physical, initial, preset } = config;
+    const shown = preset ? formatInput : String;
     setInputValuesFromPhysical(physical);
-    elements.object.value = preset.object;
-    elements.radius.value = formatInput(preset.radius);
-    elements.energy.value = formatInput(preset.energy);
-    elements.lz.value = formatInput(preset.lz);
-    elements.direction.value = preset.direction;
-    activePreset = presetName;
+    elements.object.value = initial.massive ? "massive" : "photon";
+    elements.radius.value = shown(initial.radius);
+    elements.energy.value = shown(initial.energy);
+    elements.lz.value = shown(initial.angularMomentum);
+    elements.direction.value = initial.radialDirection;
+    activePreset = preset;
     renderConfigurationState();
     updateImpactParameter();
+  }
+
+  function applyPreset(presetName) {
+    if (!PRESETS[presetName]) return;
+    fillForm(S.presetConfiguration(presetName, unitMode));
     updateGeometry({ preserveTrajectory: false, quiet: false });
   }
 
@@ -219,38 +230,45 @@
       ? formatNumber(lz / energy) : "N/A";
   }
 
+  // Everything that belongs to the last run, or its absence.
+  function renderRun() {
+    renderVisualization(lastSimulation, currentParams && P.geometryProperties(currentParams, currentSpacetime));
+    renderNumericalChecks(lastSimulation);
+    renderCalculationDetails(lastSimulation);
+  }
+
   function markTrajectoryStale() {
     lastSimulation = null;
-    if (currentParams) {
-      const properties = P.geometryProperties(currentParams, currentSpacetime);
-      renderVisualization(null, currentParams, properties);
-    }
-    renderNumericalChecks(null);
-    elements.status.textContent = content().initialConditionsChanged || "";
+    renderRun();
+    // Without a geometry the message already says which value is wrong.
+    if (currentParams) showStatus((copy) => copy.initialConditionsChanged);
+  }
+
+  function renderGeometry() {
+    const properties = currentParams && P.geometryProperties(currentParams, currentSpacetime);
+    elements.massKg.textContent = currentParams ? `${formatNumber(currentParams.geometry.massKg)} kg` : "—";
+    renderProperties(currentParams, currentPhysical, properties);
+    renderMetric(currentSpacetime);
+    renderShadow(currentParams);
   }
 
   function updateGeometry({ preserveTrajectory = false, quiet = false } = {}) {
+    let failure = null;
     try {
       const physical = readPhysicalInputs();
-      const params = P.dimensionlessParameters(physical);
-      const spacetime = selectedSpacetimeFromInputs();
+      currentParams = P.dimensionlessParameters(physical);
       currentPhysical = physical;
-      currentParams = params;
-      currentSpacetime = spacetime;
-      const properties = P.geometryProperties(params, spacetime);
-      if (!preserveTrajectory) lastSimulation = null;
-      elements.massKg.textContent = `${formatNumber(params.geometry.massKg)} kg`;
-      renderProperties(params, physical, properties);
-      renderMetric(params, properties.spacetime);
-      renderVisualization(lastSimulation, params, properties);
-      renderShadow(params);
-      renderNumericalChecks(lastSimulation);
-      if (!quiet) elements.status.textContent = content().geometryLive || "";
+      currentSpacetime = selectedSpacetimeFromInputs();
     } catch (error) {
-      currentParams = null;
-      renderShadow(null);
-      elements.status.textContent = `${content().initialConditionError}: ${localizedError(error)}`;
+      // Results of the previous values must not pass for results of these.
+      currentParams = currentPhysical = currentSpacetime = null;
+      failure = error;
     }
+    if (failure || !preserveTrajectory) lastSimulation = null;
+    renderGeometry();
+    renderRun();
+    if (failure) showError(failure);
+    else if (!quiet) showStatus((copy) => copy.geometryLive);
   }
 
   function spacetimeDisplayName(type) {
@@ -262,13 +280,21 @@
     }[type] || type;
   }
 
+  // Null and 0 both mean that the surface does not exist: no horizon at all,
+  // or, without spin and charge, no inner one.
   function radialDisplay(value, massMeters) {
-    if (value === null || !Number.isFinite(value)) return content().notAvailable;
+    if (!(value > 0)) return content().horizonAbsent;
     return `${formatNumber(value)} M (${formatNumber(value * massMeters / 1000)} km)`;
   }
 
   function renderProperties(params, physical, properties) {
     const copy = content();
+    if (!params) {
+      elements.spacetimeName.textContent = "—";
+      elements.warning.hidden = true;
+      elements.properties.innerHTML = "";
+      return;
+    }
     elements.spacetimeName.textContent = spacetimeDisplayName(properties.spacetime);
     elements.warning.hidden = properties.hasHorizon;
     const geometry = params.geometry;
@@ -312,21 +338,29 @@
 \[\begin{aligned}ds^2={}&-\left(1-\frac{2Mr-Q^2}{\Sigma}\right)dt^2-\frac{2a(2Mr-Q^2)\sin^2\theta}{\Sigma}\,dt\,d\phi+\frac{\Sigma}{\Delta}dr^2+\Sigma\,d\theta^2\\&+\left(r^2+a^2+\frac{a^2(2Mr-Q^2)\sin^2\theta}{\Sigma}\right)\sin^2\theta\,d\phi^2.\end{aligned}\]`;
   }
 
-  function renderMetric(params, type) {
-    elements.metricLatex.textContent = metricLatex(type);
+  // The formula depends on the family alone, so typing a value within one
+  // family leaves it as it is.
+  function renderMetric(type) {
+    if (type === shownMetric) return;
+    shownMetric = type;
+    elements.metricLatex.textContent = type ? metricLatex(type) : "—";
     if (window.MathJax?.typesetPromise) {
       if (window.MathJax.typesetClear) window.MathJax.typesetClear([elements.metricLatex]);
       window.MathJax.typesetPromise([elements.metricLatex]);
     }
   }
 
+  // A preset runs with its exact values, not with the rounded ones the fields
+  // show: rounding takes the circular orbits off their radius.
   function readConfiguration() {
-    return S.validate({ version: 1, physical: readPhysicalInputs(), unitMode, preset: activePreset,
+    if (activePreset) return S.presetConfiguration(activePreset, unitMode);
+    return S.validate({ version: 1, physical: readPhysicalInputs(), unitMode, preset: null,
       initial: { radius: numberValue(elements.radius), energy: numberValue(elements.energy),
         angularMomentum: numberValue(elements.lz), massive: elements.object.value === "massive",
         radialDirection: elements.direction.value },
-      maxLambda: activePreset ? PRESETS[activePreset].maxLambda : P.NUMERICS.maxLambda });
+      maxLambda: P.NUMERICS.maxLambda });
   }
+
   function runSimulation(event, restoredConfiguration = null) {
     if (event) event.preventDefault();
     try {
@@ -338,17 +372,15 @@
       currentParams = params;
       currentPhysical = physical;
       currentSpacetime = properties.spacetime;
-      renderVisualization(lastSimulation, params, properties);
-      renderShadow(params);
       scheduleConvergence(simulation);
-      renderNumericalChecks(lastSimulation);
-      renderCalculationDetails(lastSimulation);
-      elements.status.textContent = `${content().simulationReady} ${content().stopReasons[result.stopReason] || result.stopReason}`;
-      if (!saved) elements.status.textContent += ` ${content().threeD.storageError}`;
+      renderGeometry();
+      renderRun();
+      showStatus((copy) => [copy.simulationReady, copy.stopReasons[result.stopReason] || result.stopReason,
+        ...(saved ? [] : [copy.threeD.storageError])].join(" "));
     } catch (error) {
       lastSimulation = null;
-      renderNumericalChecks(null);
-      elements.status.textContent = `${content().initialConditionError}: ${localizedError(error)}`;
+      renderRun();
+      showError(error);
     }
   }
 
@@ -363,7 +395,8 @@
     context.restore();
   }
 
-  function renderVisualization(simulation, params, properties) {
+  // Without properties, that is without a valid geometry, only the axes.
+  function renderVisualization(simulation, properties) {
     const canvas = elements.canvas;
     if (!canvas) return;
     const context = canvas.getContext("2d");
@@ -375,8 +408,8 @@
     const radii = points.map((state) => state[1]).filter((value) => Number.isFinite(value));
     const referenceRadius = Math.max(
       4,
-      properties.outerStaticLimit || 0,
-      properties.outer || 0,
+      properties?.outerStaticLimit || 0,
+      properties?.outer || 0,
       ...radii
     );
     const scale = Math.min(width, height) * 0.43 / referenceRadius;
@@ -393,12 +426,12 @@
     context.lineTo(centerX, height);
     context.stroke();
 
-    if (properties.hasHorizon && properties.outerStaticLimit > properties.outer) {
+    if (properties?.hasHorizon && properties.outerStaticLimit > properties.outer) {
       drawCircle(context, centerX, centerY, properties.outerStaticLimit * scale, {
         fillStyle: "rgba(212, 180, 131, 0.12)", strokeStyle: "rgba(212, 180, 131, 0.55)", lineWidth: 2
       });
     }
-    if (properties.hasHorizon) {
+    if (properties?.hasHorizon) {
       drawCircle(context, centerX, centerY, properties.outer * scale, {
         fillStyle: "rgba(8, 10, 14, 0.96)", strokeStyle: "#d4b483", lineWidth: 3
       });
@@ -407,7 +440,7 @@
         strokeStyle: "rgba(155, 183, 212, 0.7)", lineWidth: 2
       });
       context.setLineDash([]);
-    } else {
+    } else if (properties) {
       drawCircle(context, centerX, centerY, 5, { fillStyle: "#d4b483" });
     }
 
@@ -441,16 +474,14 @@
       context.closePath();
       context.fill();
     }
-    renderLegend(properties);
+    renderLegend(properties, points.length > 1);
   }
 
-  function renderLegend(properties) {
+  function renderLegend(properties, hasTrajectory) {
     const copy = content();
-    const items = [
-      ["trajectory", copy.trajectory],
-      ["initial", copy.initialPoint]
-    ];
-    if (properties.hasHorizon) {
+    const items = hasTrajectory
+      ? [["trajectory", copy.trajectory], ["initial", copy.initialPoint]] : [];
+    if (properties?.hasHorizon) {
       items.push(["outer-horizon", copy.outerEventHorizon]);
       if (properties.inner > 1e-6) items.push(["inner-horizon", copy.innerEventHorizon]);
       if (properties.outerStaticLimit > properties.outer) items.push(["ergoregion", copy.ergoregion]);
@@ -470,7 +501,9 @@
     let failure = null;
     if (params) {
       try {
-        contour = P.shadowContour(params, inclination * Math.PI / 180, 256);
+        // The readout shows four decimals and takes the height from the
+        // highest sample: 256 of them miss the top by 2e-4 M.
+        contour = P.shadowContour(params, inclination * Math.PI / 180, 2049);
       } catch (error) {
         failure = localizedError(error);
       }
@@ -712,7 +745,11 @@
   }
 
   function renderCalculationDetails(simulation) {
-    if (!simulation) return;
+    if (!simulation) {
+      [elements.initialMetric, elements.inverseMetric, elements.initialVector, elements.integrationParameters,
+        elements.firstRk4Step, elements.christoffel].forEach((panel) => { panel.textContent = "—"; });
+      return;
+    }
     const { params, initialState, result } = simulation;
     const g = P.metric(params, initialState[1], initialState[2]);
     const inverse = P.inverseMetric(g);
@@ -764,15 +801,16 @@
     return `<div class="validation-cell ${className}" role="cell"><span class="validation-cell-label">${label}</span>${value}</div>`;
   }
 
-  function validationRow(name, reference, computed, error, passed) {
+  // The outcome is stated once, above the tables; a row is marked only if it fails.
+  function validationRow(name, entry) {
     const copy = content().validation;
-    const status = passed ? copy.pass : copy.fail;
+    const failure = entry.passed ? "" : ` <span class="validation-badge fail">${copy.fail}</span>`;
     return `<div class="validation-row" role="row">
       ${validationCell(copy.checkColumn, `<strong>${name}</strong>`, "validation-check")}
-      ${validationCell(copy.referenceColumn, reference)}
-      ${validationCell(copy.computedColumn, computed)}
-      ${validationCell(copy.errorColumn, error)}
-      ${validationCell(copy.statusColumn, `<span class="validation-badge ${passed ? "pass" : "fail"}">${status}</span>`)}
+      ${validationCell(copy.referenceColumn, scientificValue(entry.reference, entry.unit))}
+      ${validationCell(copy.computedColumn, scientificValue(entry.computed, entry.unit))}
+      ${validationCell(copy.errorColumn, `<span>${scientificValue(entry.error)}${failure}</span>`)}
+      ${validationCell(copy.toleranceColumn, scientificValue(entry.tolerance))}
     </div>`;
   }
 
@@ -783,7 +821,7 @@
       <div role="columnheader">${copy.referenceColumn}</div>
       <div role="columnheader">${copy.computedColumn}</div>
       <div role="columnheader">${copy.errorColumn}</div>
-      <div role="columnheader">${copy.statusColumn}</div>
+      <div role="columnheader">${copy.toleranceColumn}</div>
     </div>`;
     return `<div class="validation-table" role="table">${header}${rows.join("")}</div>`;
   }
@@ -840,122 +878,22 @@
   }
 
   // Language-independent part of the code comparison; the cell text is in
-  // content.js under codeComparison.rows, keyed by the same ids. `metrics`
-  // holds numbers published by each code's authors, copied as written, with
-  // the exact place in the source; their quantity and conditions are in
-  // content.js under codeComparison.metrics, keyed by metric id. This
-  // simulator's numbers are measured on the page instead (ownMetrics).
+  // content.js under codeComparison.rows, keyed by the same ids.
   const CODE_COMPARISON = Object.freeze([
-    { id: "thisCode", source: { label: "black-hole-physics.js", url: "assets/js/black-hole-physics.js" }, metrics: [] },
+    { id: "thisCode", source: { label: "black-hole-physics.js", url: "assets/js/black-hole-physics.js" } },
     { id: "einsteinpy", name: "EinsteinPy", url: "https://github.com/einsteinpy/einsteinpy",
-      source: { label: "Zenodo DOI", url: "https://doi.org/10.5281/zenodo.2582387" }, metrics: [
-        // EinsteinPy's Geodesic module runs the FANTASY integrator.
-        { id: "fantasyCircular", value: null,
-          source: { label: "Christian &amp; Chan 2021 (FANTASY)", url: "https://arxiv.org/abs/2010.02237", locator: "Sect. 5.1" } },
-        { id: "fantasyOrder", value: "2, 4",
-          source: { label: "Christian &amp; Chan 2021 (FANTASY)", url: "https://arxiv.org/abs/2010.02237", locator: "Sect. 5.3, Fig. 4" } }
-      ] },
+      source: { label: "Zenodo DOI", url: "https://doi.org/10.5281/zenodo.2582387" } },
     { id: "gyoto", name: "GYOTO", url: "https://github.com/gyoto/Gyoto",
-      source: { label: "Vincent et al. 2011", url: "https://arxiv.org/abs/1109.4769" }, metrics: [
-        { id: "gyotoInvariants", value: "10<sup>−5</sup>",
-          source: { label: "Aimar et al. 2023 (GYOTO 2.0)", url: "https://arxiv.org/abs/2311.18802", locator: "Sect. 3.1" } },
-        { id: "gyotoImageTime", value: "~15 min",
-          source: { label: "Vincent et al. 2011", url: "https://arxiv.org/abs/1109.4769", locator: "Appendix" } }
-      ] },
+      source: { label: "Vincent et al. 2011", url: "https://arxiv.org/abs/1109.4769" } },
     { id: "geokerr", name: "geokerr", url: "https://faculty.washington.edu/agol/geokerr/index.html",
-      source: { label: "Dexter &amp; Agol 2009", url: "https://arxiv.org/abs/0903.0620" }, metrics: [
-        { id: "geokerrDigits", value: "≥ 14",
-          source: { label: "Dexter &amp; Agol 2009", url: "https://arxiv.org/abs/0903.0620", locator: "Sect. 5" } },
-        { id: "geokerrSpeedup", value: "5–500×",
-          source: { label: "Dexter &amp; Agol 2009", url: "https://arxiv.org/abs/0903.0620", locator: "Sect. 5" } }
-      ] },
+      source: { label: "Dexter &amp; Agol 2009", url: "https://arxiv.org/abs/0903.0620" } },
     { id: "gray2", name: "GRay2", url: "https://github.com/luxsrc/gray",
-      source: { label: "Chan et al. 2018", url: "https://arxiv.org/abs/1706.07062" }, metrics: [
-        { id: "gray2Order", value: "4",
-          source: { label: "Chan et al. 2018", url: "https://arxiv.org/abs/1706.07062", locator: "Sect. 3.1, Figs. 4–5" } },
-        { id: "gray2StepCpu", value: "66.0 ns",
-          source: { label: "Chan et al. 2018", url: "https://arxiv.org/abs/1706.07062", locator: "Sect. 4, Table 2" } },
-        { id: "gray2StepGpu", value: "1.15 ns",
-          source: { label: "Chan et al. 2018", url: "https://arxiv.org/abs/1706.07062", locator: "Sect. 4, Table 2" } }
-      ] },
+      source: { label: "Chan et al. 2018", url: "https://arxiv.org/abs/1706.07062" } },
     { id: "raptor", name: "RAPTOR", url: "https://github.com/tbronzwaer/raptor",
-      source: { label: "Bronzwaer et al. 2018", url: "https://arxiv.org/abs/1801.10452" }, metrics: [
-        { id: "raptorOrder", value: "2 (Verlet), 4 (RK4)",
-          source: { label: "Bronzwaer et al. 2018", url: "https://arxiv.org/abs/1801.10452", locator: "Sect. 4.1, Fig. 3" } },
-        { id: "raptorCpu", value: "10 707",
-          source: { label: "Bronzwaer et al. 2018", url: "https://arxiv.org/abs/1801.10452", locator: "Sect. 4.2.2, App. B" } },
-        { id: "raptorGpu", value: "104 900",
-          source: { label: "Bronzwaer et al. 2018", url: "https://arxiv.org/abs/1801.10452", locator: "Sect. 4.2.2, App. B" } },
-        { id: "raptorCrossCode", value: "≲ 0.6%", source: { label: "Gold et al. 2020", url: "https://doi.org/10.3847/1538-4357/ab96c6", locator: "Sect. 3.2, Table 2" } }
-      ] }
+      source: { label: "Bronzwaer et al. 2018", url: "https://arxiv.org/abs/1801.10452" } }
   ]);
-  // Read by the tests, which check every metric's source and copy.
+  // Read by the tests, which check every code's source and copy.
   window.BlackHoleCodeComparison = CODE_COMPARISON;
-
-  // RK4 steps per second on this device (shown as time per step) for a fixed Kerr–Newman photon run
-  // of 2000 steps, after one warm-up run so the integrator is compiled. Each
-  // step includes the invariant checks integrateGeodesic always makes.
-  let stepRate = null;
-
-  function measureStepRate() {
-    const params = { M: 1, a: 0.7, q: 0.2 };
-    const state = P.initialStateFromConstants(params, {
-      radius: 20, energy: 1, angularMomentum: 7, massive: false, radialDirection: "ingoing"
-    });
-    const settings = { step: 0.01, maxLambda: 20, maxSteps: 2000, sampleEvery: 2000 };
-    P.integrateGeodesic(params, state, settings);
-    const start = performance.now();
-    const result = P.integrateGeodesic(params, state, settings);
-    const seconds = (performance.now() - start) / 1000;
-    return seconds > 0 ? Math.round(result.lambda / settings.step) / seconds : null;
-  }
-
-  // This simulator's numbers, measured on the page: from the scientific
-  // validation once it has run, and the step rate on this device.
-  function ownMetrics() {
-    const benchmark = (id) => validationResult?.geodesicCases.find((entry) => entry.id === id);
-    const measured = (entry, id) => entry?.measurements.find((measurement) => measurement.id === id)?.computed;
-    const infall = benchmark("radialInfall");
-    const inclined = benchmark("kerrNewmanInclined");
-    return [
-      { id: "ownOrder", value: measured(infall, "convergenceOrderFine"), digits: 3, where: "#scientific-validation" },
-      { id: "ownAnalyticError", value: measured(infall, "analyticalRadius"), where: "#scientific-validation" },
-      { id: "ownEnergyDrift", value: measured(inclined, "relativeEnergy"), where: "#scientific-validation" },
-      { id: "ownCarterDrift", value: measured(inclined, "carterConstant"), where: "#scientific-validation" },
-      { id: "ownStepTime", value: stepRate === null ? null : 1e6 / stepRate, digits: 1, unit: "µs" }
-    ];
-  }
-
-  function renderCodeMetrics() {
-    const copy = content().codeComparison;
-    if (!elements?.codeMetrics || !copy?.metricsColumns) return;
-    const columns = copy.metricsColumns;
-    const header = `<div class="validation-row validation-table-header" role="row">
-      ${["code", "quantity", "value", "conditions", "source"].map((key) => `<div role="columnheader">${columns[key]}</div>`).join("")}
-    </div>`;
-    const row = (name, metricId, value, source) => `<div class="validation-row" role="row">
-      ${validationCell(columns.code, `<strong>${name}</strong>`, "validation-check")}
-      ${validationCell(columns.quantity, `<span>${copy.metrics[metricId].quantity}</span>`)}
-      ${validationCell(columns.value, `<span>${value}</span>`)}
-      ${validationCell(columns.conditions, `<span>${copy.metrics[metricId].conditions}</span>`)}
-      ${validationCell(columns.source, `<span>${source}</span>`)}
-    </div>`;
-    const own = ownMetrics().map((metric) => row(
-      copy.rows.thisCode.name,
-      metric.id,
-      metric.value === undefined || metric.value === null
-        ? copy.measuring
-        : `${formatNumber(metric.value, metric.digits ?? 6)}${metric.unit ? ` ${metric.unit}` : ""}`,
-      metric.where ? `<a href="${metric.where}">${copy.measuredHere}</a>` : copy.measuredOnDevice
-    ));
-    const published = CODE_COMPARISON.flatMap((code) => code.metrics.map((metric) => row(
-      code.name,
-      metric.id,
-      copy.metrics[metric.id].value ?? metric.value,
-      externalLink(metric.source.url, `${metric.source.label}, ${metric.source.locator}`)
-    )));
-    elements.codeMetrics.innerHTML = `<div class="validation-table" role="table" aria-label="${copy.metricsTitle}">${header}${own.join("")}${published.join("")}</div>`;
-  }
 
   const externalLink = (url, label) => `<a href="${url}" target="_blank" rel="noopener">${label}</a>`;
 
@@ -993,51 +931,24 @@
     }
     if (!validationResult) {
       elements.validationStatus.className = "validation-status running";
-      elements.validationStatus.textContent = content().validationRunning || "Running validation…";
+      elements.validationStatus.innerHTML = `<span class="validation-spinner" aria-hidden="true"></span><span>${content().validationRunning || "Running validation…"}</span>`;
       elements.validationResults.hidden = true;
       return;
     }
 
     const result = validationResult;
+    const checks = [...result.analyticalCases, ...result.geodesicCases.flatMap((benchmark) => benchmark.measurements), ...result.shadowCases];
+    const passedCount = checks.filter((entry) => entry.passed).length;
     elements.validationStatus.className = `validation-status ${result.passed ? "passed" : "failed"}`;
-    elements.validationStatus.innerHTML = `<span class="validation-badge ${result.passed ? "pass" : "fail"}">${result.passed ? copy.pass : copy.fail}</span><span>${result.passed ? copy.overallPass : copy.overallFail}</span>`;
+    elements.validationStatus.innerHTML = `<span class="validation-badge ${result.passed ? "pass" : "fail"}">${result.passed ? copy.pass : copy.fail}</span><span>${passedCount}/${checks.length} ${copy.overall}</span>`;
 
-    const analyticalRow = (entry) => validationRow(
-      copy.benchmarks[entry.id],
-      scientificValue(entry.reference, entry.unit),
-      scientificValue(entry.computed, entry.unit),
-      `${scientificValue(entry.error)}; ${copy.tolerance} ≤ ${scientificValue(entry.tolerance)}`,
-      entry.passed
-    );
-    const analyticalRows = result.analyticalCases.map(analyticalRow);
-    const shadowRows = result.shadowCases.map(analyticalRow);
-    const familyRows = result.familyCases.map((entry) => validationRow(
-      copy.benchmarks[entry.id],
-      spacetimeDisplayName(entry.reference),
-      spacetimeDisplayName(entry.computed),
-      copy.exactMatch,
-      entry.passed
-    ));
-    const tensorRows = result.tensorCases.map((entry) => validationRow(
-      copy.benchmarks[entry.id],
-      scientificValue(entry.reference),
-      scientificValue(entry.computed),
-      `${scientificValue(entry.error)}; ${copy.tolerance} ≤ ${scientificValue(entry.tolerance)}`,
-      entry.passed
-    ));
+    const benchmarkRows = (entries) => entries.map((entry) => validationRow(copy.benchmarks[entry.id], entry));
     const geodesicGroups = result.geodesicCases.map((benchmark) => {
-      const rows = benchmark.measurements.map((entry) => validationRow(
-        copy.measurements[entry.id],
-        scientificValue(entry.reference),
-        scientificValue(entry.computed),
-        `${scientificValue(entry.error)}; ${copy.tolerance} ≤ ${scientificValue(entry.tolerance)}`,
-        entry.passed
-      ));
-      const note = copy.geodesicNotes?.[benchmark.id];
+      const rows = benchmark.measurements.map((entry) => validationRow(copy.measurements[entry.id], entry));
       const intervalState = benchmark.completed ? copy.completedInterval : copy.incompleteInterval;
       return `<article class="validation-geodesic">
         <div class="validation-geodesic-heading">
-          <div><h4>${copy.benchmarks[benchmark.id]}</h4>${note ? `<p>${note}</p>` : ""}</div>
+          <div><h4>${copy.benchmarks[benchmark.id]}</h4><p>${copy.geodesicNotes[benchmark.id]}</p></div>
           <p class="validation-metadata">Δλ = ${formatValidationNumber(benchmark.maxLambda)} · h = ${formatValidationNumber(benchmark.step)} · ${intervalState}</p>
         </div>
         ${validationTable(rows)}
@@ -1047,21 +958,11 @@
         ) : ""}
       </article>`;
     }).join("");
-    const lensingRows = result.lensingCases.map((entry) => validationRow(
-      copy.benchmarks[entry.id],
-      scientificValue(entry.weakFieldReference, "°"),
-      entry.deflection === null ? "N/A" : scientificValue(entry.deflection, "°"),
-      `${scientificValue(entry.relativeError)}; ${copy.tolerance} ≤ ${scientificValue(entry.tolerance)}`,
-      entry.passed
-    ));
 
     elements.validationResults.innerHTML = `
-      <section class="validation-group"><h3>${copy.analyticalTitle}</h3>${validationTable(analyticalRows)}</section>
-      <section class="validation-group"><h3>${copy.familyTitle}</h3>${validationTable(familyRows)}</section>
-      <section class="validation-group"><h3>${copy.tensorTitle}</h3><p>${copy.tensorPoint}</p>${validationTable(tensorRows)}</section>
+      <section class="validation-group"><h3>${copy.analyticalTitle}</h3>${validationTable(benchmarkRows(result.analyticalCases))}</section>
       <section class="validation-group"><h3>${copy.geodesicTitle}</h3>${geodesicGroups}</section>
-      <section class="validation-group"><h3>${copy.lensingTitle}</h3><p>${copy.lensingNote}</p>${validationTable(lensingRows)}</section>
-      <section class="validation-group"><h3>${copy.shadowTitle}</h3><p>${copy.shadowNote}</p>${validationTable(shadowRows)}</section>`;
+      <section class="validation-group"><h3>${copy.shadowTitle}</h3><p>${copy.shadowNote}</p>${validationTable(benchmarkRows(result.shadowCases))}</section>`;
     elements.validationResults.hidden = false;
   }
 
@@ -1076,15 +977,7 @@
           validationError = error;
         }
         renderScientificValidation();
-        renderCodeMetrics();
         resolve(validationResult);
-        // Measured after the validation so the two do not compete for the CPU.
-        const measure = () => {
-          stepRate = measureStepRate();
-          renderCodeMetrics();
-        };
-        if ("requestIdleCallback" in window) window.requestIdleCallback(measure, { timeout: 2000 });
-        else window.setTimeout(measure, 0);
       };
       if ("requestIdleCallback" in window) {
         window.requestIdleCallback(run, { timeout: 800 });
@@ -1140,15 +1033,16 @@
         const autoRun = comparable(config) === comparable(lastSuccessfulConfiguration);
         if (S.transferTo3D(config, autoRun)) return;
         event.preventDefault();
-        elements.status.textContent = content().threeD.storageError + " ";
         const link = document.createElement("a");
         link.href = "black-hole-simulator-3d.html?manual=1";
-        link.textContent = content().threeD.openManual;
-        elements.status.append(link);
+        showStatus((copy) => {
+          link.textContent = copy.threeD.openManual;
+          return [`${copy.threeD.storageError} `, link];
+        });
         link.focus();
       } catch (error) {
         event.preventDefault();
-        elements.status.textContent = `${content().initialConditionError}: ${localizedError(error)}`;
+        showError(error);
         elements.status.scrollIntoView({ block: "nearest" });
       }
     });
@@ -1164,84 +1058,43 @@
     const watchPixelRatio = () => window.matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`)
       .addEventListener("change", () => { scheduleShadowDraw(); watchPixelRatio(); }, { once: true });
     watchPixelRatio();
-    window.addEventListener("resize", () => {
-      if (currentParams) {
-        renderVisualization(lastSimulation, currentParams,
-          P.geometryProperties(currentParams, currentSpacetime));
-      }
-    });
   }
 
   function initialize() {
     if (!document.querySelector("[data-simulator-form]")) return;
     cacheElements();
     language = document.documentElement.lang || "it";
-    renderLists();
     renderCodeComparison();
-    renderCodeMetrics();
-    setInputValuesFromPhysical({
-      massSolar: DEFAULT_MASS_SOLAR,
-      chargeC: 0,
-      angularMomentum: P.angularMomentumForSpin(DEFAULT_MASS_SOLAR, DEFAULT_SPIN)
-    });
-    elements.preset.value = "photonCapture";
-    elements.object.value = "photon";
-    elements.radius.value = "12";
-    elements.energy.value = "1";
-    elements.lz.value = "2.5";
-    elements.direction.value = "ingoing";
-    activePreset = "photonCapture";
-    renderConfigurationState();
-    updateImpactParameter();
+    fillForm(S.presetConfiguration(activePreset, unitMode));
     updateUnitLabels();
     bindEvents();
     initialized = true;
     updateGeometry({ preserveTrajectory: false, quiet: true });
     const stored = S.load();
     if (stored.config) {
-      const config = stored.config;
-      lastSuccessfulConfiguration = config;
+      // A session may hold a preset saved with other values than today's.
+      const config = stored.config.preset
+        ? S.presetConfiguration(stored.config.preset, stored.config.unitMode) : stored.config;
       unitMode = config.unitMode;
-      setInputValuesFromPhysical(config.physical);
-      elements.object.value = config.initial.massive ? "massive" : "photon";
-      elements.radius.value = String(config.initial.radius);
-      elements.energy.value = String(config.initial.energy);
-      elements.lz.value = String(config.initial.angularMomentum);
-      elements.direction.value = config.initial.radialDirection;
-      activePreset = config.preset;
+      fillForm(config);
       setUnitMode(unitMode);
-      renderConfigurationState();
-      updateImpactParameter();
       runSimulation(null, config);
     } else if (stored.error) {
-      elements.status.textContent = content().threeD.storageError;
+      showStatus((copy) => copy.threeD.storageError);
     }
     scheduleScientificValidation();
   }
 
   window.updateBlackHoleSimulatorLanguage = function (nextLanguage) {
     language = nextLanguage;
-    renderLists();
     if (!initialized) return;
     renderScientificValidation();
     renderCodeComparison();
-    renderCodeMetrics();
-    renderShadow(currentParams);
     updateUnitLabels();
     renderConfigurationState();
-    if (currentParams) {
-      const properties = P.geometryProperties(currentParams, currentSpacetime);
-      renderProperties(currentParams, currentPhysical, properties);
-      renderMetric(currentParams, properties.spacetime);
-      renderVisualization(lastSimulation, currentParams, properties);
-      renderNumericalChecks(lastSimulation);
-      if (lastSimulation) {
-        renderCalculationDetails(lastSimulation);
-        elements.status.textContent = `${content().simulationReady} ${content().stopReasons[lastSimulation.result.stopReason] || lastSimulation.result.stopReason}`;
-      } else {
-        elements.status.textContent = content().geometryLive || "";
-      }
-    }
+    renderGeometry();
+    renderRun();
+    showStatus(statusMessage);
   };
 
   document.addEventListener("DOMContentLoaded", initialize);

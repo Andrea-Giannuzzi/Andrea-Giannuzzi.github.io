@@ -26,11 +26,6 @@ const seedFor = (params, isco) => {
 const defaultTables = {};
 const defaultTable = (cameraRadius) => (defaultTables[cameraRadius] ??= P.computeLensingTable(schwarzschild, { cameraRadius }));
 
-test('Scientific validation, including the new Kepler/redshift/lensing checks, passes', () => {
-  const report = P.runScientificValidation();
-  assert.equal(report.passed, true, JSON.stringify(report, null, 2));
-});
-
 test('Numeric ISCO/photon-sphere radii agree with the formatted circularOrbitInformation strings', () => {
   assert.equal(P.iscoRadius(schwarzschild), 6);
   assert.equal(P.photonSphereRadius(schwarzschild), 3);
@@ -304,8 +299,8 @@ test('circularOrbitFourVelocity at the Schwarzschild ISCO matches the closed-for
   // around this function).
   const state = P.circularOrbitFourVelocity(schwarzschild, 6, 'prograde');
   assert.ok(state, 'expected a valid circular orbit at the ISCO');
-  assert.ok(Math.abs(state.energy - (2 * Math.sqrt(2)) / 3) < 1e-9, state.energy);
-  assert.ok(Math.abs(state.angularMomentum - 2 * Math.sqrt(3)) < 1e-9, state.angularMomentum);
+  assert.ok(Math.abs(state.energy - (2 * Math.sqrt(2)) / 3) < 1e-12, state.energy);
+  assert.ok(Math.abs(state.angularMomentum - 2 * Math.sqrt(3)) < 1e-12, state.angularMomentum);
   assert.ok(Math.abs(P.diskRedshiftFactor(schwarzschild, 6) - 1 / state.uT) < 1e-12);
 
   // Kerr prograde ISCO must still return a physically valid, normalized

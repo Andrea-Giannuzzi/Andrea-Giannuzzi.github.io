@@ -3,12 +3,14 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const { assertClose } = require('./helpers.cjs');
 const context = vm.createContext({ window: {} });
 for (const file of ['black-hole-physics.js', 'content.js']) {
   vm.runInContext(fs.readFileSync(path.join(__dirname, '../assets/js', file), 'utf8'), context);
 }
 const P = context.window.KerrNewmanPhysics;
 const schwarzschild = { M: 1, a: 0, q: 0 };
+const GROUPS = ['analyticalCases', 'geodesicCases', 'shadowCases'];
 
 // Composite 20-point Gauss-Legendre quadrature for the exact references below.
 const gauss = (() => {
@@ -60,8 +62,7 @@ function exactSchwarzschildDeflection(constants, cameraRadius, finalRadius, angl
 
 test('Every scientific-validation entry has Italian and English labels', () => {
   const report = P.runScientificValidation();
-  const ids = ['analyticalCases', 'familyCases', 'tensorCases', 'geodesicCases', 'lensingCases', 'shadowCases']
-    .flatMap((group) => report[group].map((entry) => entry.id));
+  const ids = GROUPS.flatMap((group) => report[group].map((entry) => entry.id));
   for (const language of ['it', 'en']) {
     const copy = context.window.PORTFOLIO_CONTENT[language].blackHoleSimulator.validation;
     for (const id of ids) assert.ok(copy.benchmarks[id], `${language}: benchmarks.${id}`);
@@ -71,20 +72,89 @@ test('Every scientific-validation entry has Italian and English labels', () => {
         assert.ok(copy.measurements[measurement.id], `${language}: measurements.${measurement.id}`);
       }
     }
-    assert.ok(copy.lensingTitle && copy.lensingNote, `${language}: lensing copy`);
     assert.ok(copy.shadowTitle && copy.shadowNote, `${language}: shadow copy`);
     // Shown only when a benchmark throws, so the report above never lists it.
     assert.ok(copy.measurements.computationError, `${language}: measurements.computationError`);
   }
 });
 
-test('Weak-field deflection keeps its sign: the ray bends toward the hole', () => {
-  const [check] = P.runScientificValidation().lensingCases;
-  assert.ok(check.deflection < 0 && check.weakFieldReference < 0, `${check.deflection} vs ${check.weakFieldReference}`);
+test('The page validation passes', () => {
+  const report = P.runScientificValidation();
+  assert.equal(report.passed, true, JSON.stringify(report, null, 2));
+});
+
+test('Horizons are M ± sqrt(M^2 - a^2 - q^2) where the roots are exact', () => {
+  for (const [params, outer, inner] of [
+    [schwarzschild, 2, 0], [{ M: 1, a: 0, q: 0.6 }, 1.8, 0.2], [{ M: 1, a: 0.8, q: 0 }, 1.6, 0.4], [{ M: 1, a: 0.6, q: 0.48 }, 1.64, 0.36]
+  ]) {
+    const horizons = P.horizonData(params);
+    assertClose(horizons.outer, outer, 1e-14, `r+ for a ${params.a} q ${params.q}`);
+    assertClose(horizons.inner, inner, 1e-14, `r- for a ${params.a} q ${params.q}`);
+  }
+});
+
+test('The spacetime family follows from the charge and the spin', () => {
+  for (const [q, a, family] of [[0, 0, 'schwarzschild'], [0.2, 0, 'reissnerNordstrom'], [0, 0.7, 'kerr'], [0.2, 0.7, 'kerrNewman'], [-0.2, -0.7, 'kerrNewman']]) {
+    assert.equal(P.detectSpacetime({ M: 1, a, q }), family, `a ${a} q ${q}`);
+  }
+});
+
+test('Circular equatorial orbits have the closed-form angular velocity and redshift', () => {
+  // Omega = ± sqrt(M) / (r^1.5 ± a sqrt(M)); in Schwarzschild 1/u^t = sqrt(1 - 3M/r).
+  for (const r of [7, 10, 25]) {
+    for (const a of [0, 0.7]) {
+      assertClose(P.keplerianAngularVelocity({ M: 1, a, q: 0 }, r, 'prograde'), 1 / (r ** 1.5 + a), 1e-15, `prograde, a ${a} r ${r}`);
+      assertClose(P.keplerianAngularVelocity({ M: 1, a, q: 0 }, r, 'retrograde'), -1 / (r ** 1.5 - a), 1e-15, `retrograde, a ${a} r ${r}`);
+    }
+    assertClose(P.diskRedshiftFactor(schwarzschild, r), Math.sqrt(1 - 3 / r), 1e-14, `redshift at r ${r}`);
+  }
+});
+
+test('The Reissner-Nordstrom photon sphere holds a null circular orbit', () => {
+  for (const q of [0.3, 0.6, 0.95]) {
+    const params = { M: 1, a: 0, q };
+    const r = P.photonSphereRadius(params);
+    const g = P.metric(params, r, Math.PI / 2);
+    assertClose(g[0][0] + P.keplerianAngularVelocity(params, r) ** 2 * g[3][3], 0, 1e-14, `q ${q}`);
+  }
+});
+
+test('The inverse metric inverts the metric and the Christoffel symbols are symmetric', () => {
+  // An antisymmetric part would leave every geodesic unchanged, so no
+  // trajectory test can see it.
+  const params = { M: 1, a: 0.7, q: 0.2 };
+  for (const [r, theta] of [[3, 0.4], [10, Math.PI / 3], [10, Math.PI / 2]]) {
+    const g = P.metric(params, r, theta);
+    const inverse = P.inverseMetric(g);
+    const gamma = P.christoffelSymbols(params, r, theta);
+    for (let i = 0; i < 4; i += 1) for (let j = 0; j < 4; j += 1) {
+      const product = g[i].reduce((sum, value, k) => sum + value * inverse[k][j], 0);
+      assertClose(product, i === j ? 1 : 0, 1e-12, `g g^-1 [${i}][${j}] at r ${r}`);
+      for (let mu = 0; mu < 4; mu += 1) assertClose(gamma[mu][i][j], gamma[mu][j][i], 1e-14, `Gamma^${mu}_${i}${j} at r ${r}`);
+    }
+  }
+});
+
+test('An equatorial orbit stays exactly on the equator', () => {
+  for (const params of [schwarzschild, { M: 1, a: 0.7, q: 0.2 }]) {
+    const state = P.initialStateFromConstants(params, { radius: 10, energy: 0.98, angularMomentum: 3.8, massive: true, radialDirection: 'ingoing' });
+    const { checks } = P.integrateGeodesic(params, state, { step: 0.01, maxLambda: 20, maxSteps: 2000, sampleEvery: 2000 });
+    assertClose(checks.thetaDrift, 0, 1e-10, `a ${params.a}`);
+  }
+});
+
+test('Weak-field lensing bends the ray toward the hole by 4M/b', () => {
+  // Camera at 2000 M: b/r is small and 4M/b, itself only the leading order in
+  // M/b, is within 2 % (0.6 % measured). Toward the hole is negative here.
+  const [, sample] = P.computeLensingTable(schwarzschild, {
+    cameraRadius: 2000, samples: 2, maxAngle: 8, escapeRadius: 40000, maxLambda: 80000, step: 8, maxSteps: 40000
+  }).samples;
+  const reference = -4 / Math.abs(sample.impactParameter) * 180 / Math.PI;
+  assertClose(sample.deflection / reference, 1, 0.02, `deflection ${sample.deflection} over ${reference}`);
 });
 
 test('A check that throws fails on its own instead of aborting the validation run', () => {
-  // Make the local-frame launch throw: only the two checks that use it may fail.
+  // Make the local-frame launch throw: only the check that uses it may fail.
   const source = fs.readFileSync(path.join(__dirname, '../assets/js/black-hole-physics.js'), 'utf8');
   const signature = 'function initialStateFromLocal(params, options) {';
   assert.ok(source.includes(signature), 'initialStateFromLocal signature changed; update this test');
@@ -94,14 +164,12 @@ test('A check that throws fails on its own instead of aborting the validation ru
   ), broken);
   const report = broken.window.KerrNewmanPhysics.runScientificValidation();
   assert.equal(report.passed, false);
-  const failed = ['analyticalCases', 'familyCases', 'tensorCases', 'geodesicCases', 'lensingCases', 'shadowCases']
-    .flatMap((group) => report[group].filter((entry) => !entry.passed).map((entry) => entry.id));
+  const failed = GROUPS.flatMap((group) => report[group].filter((entry) => !entry.passed).map((entry) => entry.id));
   // Arrays built inside the vm context have another realm's prototype, so compare copies.
-  assert.deepEqual(Array.from(failed), ['kerrNewmanInclined', 'schwarzschildWeakFieldDeflection']);
+  assert.deepEqual(Array.from(failed), ['kerrNewmanInclined']);
   const inclined = report.geodesicCases.find((entry) => entry.id === 'kerrNewmanInclined');
   assert.equal(inclined.stopReason, 'invalidLocalFrame');
   assert.deepEqual(Array.from(inclined.measurements, (measurement) => measurement.id), ['computationError']);
-  assert.equal(report.lensingCases[0].stopReason, 'invalidLocalFrame');
 });
 
 test('Lensing table deflection matches the exact Schwarzschild value at RK4 order', () => {

@@ -913,6 +913,19 @@ code {
   font-size: clamp(3.4rem, 7vw, 6rem);
 }
 
+.report-errors {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  overflow-wrap: anywhere;
+}
+
+.report-errors a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
 .simulator-hero-diagram {
   position: relative;
   width: 280px;
@@ -1049,8 +1062,7 @@ code {
 
 .physics-layout,
 .method-columns,
-.limitations-layout,
-.roadmap-heading {
+.limitations-layout {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px;
@@ -1080,8 +1092,7 @@ code {
   margin: 20px 0 24px;
 }
 
-.state-component-grid,
-.state-dynamics {
+.state-component-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 32px;
@@ -1091,45 +1102,14 @@ code {
   margin: 0;
 }
 
-.polar-motion,
-.state-dynamics {
+.polar-motion {
   margin-top: 28px;
   padding-top: 24px;
   border-top: 1px solid var(--line);
 }
 
-.polar-motion .formula,
-.state-dynamics .formula {
+.polar-motion .formula {
   margin-top: 0;
-}
-
-.state-dynamics {
-  align-items: start;
-}
-
-.state-dynamics p:first-child {
-  margin-top: 0;
-}
-
-.state-workflow-title {
-  margin: 30px 0 12px;
-  color: var(--accent-strong);
-}
-
-.state-workflow {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 32px;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--line);
-  list-style-position: inside;
-}
-
-.state-workflow li {
-  padding: 12px 0;
-  border-bottom: 1px solid var(--line);
-  color: var(--muted);
 }
 
 .limiting-cases {
@@ -1539,8 +1519,7 @@ code {
 .numerical-method,
 .scientific-validation,
 .code-comparison,
-.simulator-limitations,
-.full-simulator-roadmap {
+.simulator-limitations {
   border-top: 1px solid var(--line);
 }
 
@@ -1596,13 +1575,11 @@ code {
 }
 
 .method-columns p,
-.method-initial-conditions p,
 .method-convergence p,
 .convergence-detail p,
 .validation-group > p,
 .validation-geodesic p,
-.limitations-list dd,
-.roadmap-heading > p {
+.limitations-list dd {
   color: var(--muted);
 }
 
@@ -1613,7 +1590,11 @@ code {
   box-shadow: none;
 }
 
-.method-initial-conditions,
+.method-formula + p,
+.method-formula + h3 {
+  margin-top: 18px;
+}
+
 .method-convergence {
   display: grid;
   grid-template-columns: minmax(180px, 0.55fr) minmax(0, 1fr);
@@ -1622,11 +1603,6 @@ code {
   margin: 34px 0 20px;
   padding-top: 26px;
   border-top: 1px solid var(--line);
-}
-
-.method-initial-conditions .formula {
-  grid-column: 2;
-  margin-top: -8px;
 }
 
 .method-convergence .formula.method-formula {
@@ -1662,11 +1638,11 @@ code {
   stroke-width: 1;
 }
 
-.cp-axis-text,
 .cp-legend {
   display: block;
 }
 
+.cp-axis-text,
 .cp-reference-label {
   fill: var(--muted);
   font-size: 11px;
@@ -1772,11 +1748,6 @@ code {
   .code-comparison .validation-row {
     grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.3fr) minmax(0, 0.85fr) minmax(0, 1.3fr) minmax(0, 1.1fr);
   }
-
-  /* Same guard for the numbers table: quantity and conditions get the room. */
-  .code-comparison .code-metrics .validation-row {
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.25fr) minmax(0, 0.75fr) minmax(0, 1.6fr) minmax(0, 1.1fr);
-  }
 }
 
 .validation-table-header {
@@ -1848,32 +1819,6 @@ code {
 
 .limitations-list dd {
   margin: 0;
-}
-
-.roadmap-heading {
-  align-items: end;
-}
-
-.roadmap-list {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0 34px;
-  margin: 30px 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.roadmap-list li {
-  padding: 12px 0 12px 22px;
-  border-top: 1px solid var(--line);
-  color: var(--muted);
-}
-
-.roadmap-list li::before {
-  margin-left: -22px;
-  padding-right: 11px;
-  color: var(--accent);
-  content: "—";
 }
 
 .formula {
@@ -1982,11 +1927,8 @@ code {
   .results-grid,
   .physics-layout,
   .state-component-grid,
-  .state-dynamics,
-  .state-workflow,
   .method-columns,
-  .limitations-layout,
-  .roadmap-heading {
+  .limitations-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1996,11 +1938,8 @@ code {
   .results-grid > *,
   .physics-layout > *,
   .state-component-grid > *,
-  .state-dynamics > *,
-  .state-workflow > *,
   .method-columns > *,
-  .limitations-layout > *,
-  .roadmap-heading > * {
+  .limitations-layout > * {
     min-width: 0;
   }
 
@@ -2170,15 +2109,8 @@ code {
     padding: 18px;
   }
 
-  .method-initial-conditions,
-  .method-convergence,
-  .roadmap-list {
+  .method-convergence {
     grid-template-columns: minmax(0, 1fr);
-  }
-
-  .method-initial-conditions .formula {
-    grid-column: 1;
-    margin-top: 0;
   }
 
   .method-pipeline {

@@ -214,10 +214,11 @@ window.PORTFOLIO_CONTENT = {
       downloadPdf: "Scarica PDF"
     },
     blackHoleSimulator: {
-      eyebrow: "Simulazione relativistica interattiva",
+      eyebrow: "Black Hole Simulator",
       title: "Kerr–Newman Black Hole Simulator",
       subtitle: "Simulatore relativistico interattivo per geometrie di buchi neri, geodetiche, traiettorie fotoniche e fenomeni di campo forte.",
-      launchDemo: "Full Simulator",
+      launchDemo: "Vai al simulatore 2D",
+      reportErrors: "Se notate errori, scrivetemi a",
       threeD: {
         "open": "Apri simulatore 3D",
         "title": "Black Hole 3D Simulator",
@@ -278,126 +279,82 @@ window.PORTFOLIO_CONTENT = {
       stateTangentText: "Le ultime quattro \\((v^t,v^r,v^\\theta,v^\\phi)\\) sono le componenti del vettore tangente. Per particelle massive si può scegliere \\(\\lambda=\\tau\\), ottenendo la quadrivelocità \\(v^\\mu=u^\\mu\\); per i fotoni \\(\\lambda\\) è un parametro affine e \\(v^\\mu\\) è un vettore tangente nullo.",
       geodesicsText: "La componente \\(v^\\theta\\) misura il moto polare. Le condizioni iniziali indicano che la traiettoria parte nel piano equatoriale senza moto polare iniziale.",
       fullStateText: "Il simulatore continua a integrare \\(\\theta\\), senza bloccarlo artificialmente: la conservazione numerica di \\(\\theta\\simeq\\pi/2\\) è usata come controllo di consistenza.",
-      stateDynamicsText: "Introducendo \\(v^\\mu\\), l'equazione geodetica del secondo ordine diventa un sistema del primo ordine per le otto componenti di \\(Y\\).",
-      stateFunctionText: "Le prime quattro componenti di \\(F(Y)\\) sono \\(v^\\mu\\); le ultime quattro sono le accelerazioni geodetiche \\(-\\Gamma^\\mu_{\\alpha\\beta}v^\\alpha v^\\beta\\). È questo il sistema avanzato numericamente da RK4.",
-      stateWorkflowTitle: "Dallo stato iniziale alla visualizzazione",
-      stateWorkflowStep1: "I parametri scelti e \\(E,L_z\\) determinano lo stato iniziale \\(Y_0\\).",
-      stateWorkflowStep2: "Si impongono \\(\\theta_0=\\pi/2\\) e \\(v^\\theta_0=0\\).",
-      stateWorkflowStep3: "RK4 avanza \\(Y_0\\to Y_1\\to Y_2\\to\\cdots\\).",
-      stateWorkflowStep4: "Le funzioni \\(r(\\lambda)\\) e \\(\\phi(\\lambda)\\) generano la traiettoria 2D.",
-      stateWorkflowStep5: "Lo stato completo permette di controllare normalizzazione, quantità conservate e drift equatoriale.",
-      methodEyebrow: "Implementazione trasparente",
       methodTitle: "Metodo numerico",
-      methodIntro: "Il simulatore web costruisce la dinamica direttamente dalla metrica completa, mantenendo leggibile ogni passaggio del calcolo relativistico.",
+      methodIntro: "Il simulatore web ricava le geodetiche direttamente dalla metrica completa, nei sei passaggi dello schema.",
       methodPipelineLabel: "Pipeline del metodo numerico",
       pipelineGeodesic: "Sistema geodetico",
       methodGeometryTitle: "Metrica, inversa e derivate analitiche",
       methodGeometryText: "La metrica completa di Kerr–Newman in coordinate di Boyer–Lindquist viene valutata dopo la conversione degli input in variabili geometrizzate adimensionali. Le derivate necessarie di \\(g_{\\mu\\nu}\\) sono implementate analiticamente, non mediante differenze finite.",
       inverseMetricMeaning: "La quantità \\(g^{\\mu\\nu}\\) non è una metrica fisica diversa: è la matrice inversa di \\(g_{\\mu\\nu}\\) e serve ad alzare gli indici tensoriali.",
-      christoffelRoleTitle: "A. Simboli di Christoffel",
+      christoffelRoleTitle: "Simboli di Christoffel",
       christoffelRoleText: "La metrica inversa alza il primo indice e consente di costruire, dalle derivate della metrica, i coefficienti di connessione richiesti dall'equazione geodetica.",
-      initialVectorRoleTitle: "B. Quadrivettore iniziale da \\(E\\) e \\(L_z\\)",
       covariantConstantsText: "Le quantità conservate sono naturalmente covarianti: \\(p_t=-E\\), \\(p_\\phi=L_z\\) e \\(p_\\mu=g_{\\mu\\nu}v^\\nu\\). L'inversa permette quindi di ricavare \\(v^\\mu=g^{\\mu\\nu}p_\\nu\\).",
       methodEvolutionTitle: "Sistema geodetico e RK4",
-      methodEvolutionText: "La connessione genera il sistema del primo ordine per lo stato completo. Il simulatore web usa il metodo classico Runge–Kutta del quarto ordine a passo fisso: una scelta trasparente per questa implementazione nel browser, non un integratore di produzione ad alta precisione.",
+      methodEvolutionText: "Con \\(v^\\mu\\) tra le incognite, l'equazione geodetica del secondo ordine diventa un sistema del primo ordine per le otto componenti di \\(Y\\). Il simulatore web lo integra con il metodo classico di Runge–Kutta del quarto ordine a passo fisso, non con un integratore di produzione ad alta precisione.",
       methodConvergenceTitle: "Passo RK4, ordine di convergenza e stima dell'errore",
       methodConvergenceText: "Ogni passo valuta quattro volte il secondo membro \\(F(Y)\\) del sistema geodetico. L'errore commesso in un singolo passo è \\(O(h^5)\\) e quello accumulato sull'intervallo è \\(O(h^4)\\): dimezzando \\(h\\) l'errore si riduce di circa 16 volte. Il simulatore lo verifica sulla traiettoria calcolata ripetendola con passi \\(2h\\) e \\(4h\\): confronta le posizioni agli stessi valori di \\(\\lambda\\) e ne ricava l'ordine osservato \\(p\\) e la stima di Richardson dell'errore rimasto al passo \\(h\\).",
       methodConvergenceLimits: "Due casi vanno letti a parte. Sulle orbite circolari esatte il secondo membro resta costante lungo l'orbita e RK4 lo integra senza errore di troncamento: le differenze tra i passi sono solo arrotondamento, e la pagina ne mostra il limite superiore. Le orbite fotoniche circolari però sono instabili: lo scarto di arrotondamento dallo stato circolare cresce in modo esponenziale lungo l'orbita, e lì la stima può risultare non affidabile. Gli arresti a un margine dall'orizzonte cadono a valori di \\(\\lambda\\) diversi per passi diversi, quindi il confronto si ferma prima dell'arresto più precoce.",
       methodInitialTitle: "Condizioni iniziali da \\(E\\) e \\(L_z\\)",
       methodInitialText: "Dopo aver ottenuto \\(v^t\\) e \\(v^\\phi\\), la componente radiale segue dalla normalizzazione; Entrante/Uscente seleziona il segno di \\(v^r\\).",
       openCalculationDetails: "Consulta i dettagli di calcolo del simulatore web",
-      validationEyebrow: "Benchmark controllati",
       validationTitle: "Validazione scientifica",
-      validationIntro: "Test analitici e di regressione eseguiti una sola volta con lo stesso core KerrNewmanPhysics usato dal simulatore web. Sono distinti dai controlli numerici della traiettoria scelta dall'utente.",
+      validationIntro: "Questi controlli usano le stesse funzioni che calcolano la traiettoria e i valori mostrati nella pagina: confrontano i risultati con valori noti o verificano che le quantità conservate restino costanti. Si eseguono una volta all'apertura della pagina e non dipendono dai parametri scelti.",
       validationRunning: "Validazione in corso…",
       validation: {
-        overallPass: "Tutti i benchmark soddisfano le tolleranze dichiarate.",
-        overallFail: "Uno o più benchmark non soddisfano le tolleranze dichiarate.",
+        overall: "controlli entro la tolleranza dichiarata.",
         unavailable: "La validazione non ha potuto essere completata.",
-        analyticalTitle: "Benchmark analitici",
-        familyTitle: "Regressione delle famiglie di spaziotempo",
-        tensorTitle: "Consistenza tensoriale",
-        tensorPoint: "Punto di prova: M = 1, a = 0,7, q = 0,2, r = 10, θ = π/3.",
+        analyticalTitle: "Formule: orizzonti, orbite fotoniche e ISCO",
         geodesicTitle: "Geodetiche integrate con RK4",
         geodesicNotes: {
-          photonCircular: "L'orbita fotonica di Schwarzschild a r = 3M è instabile; il test usa intenzionalmente un intervallo affine breve e controllato.",
-          massiveCircular: "Orbita circolare timelike di Schwarzschild a r = 8M con le condizioni analitiche E e L_z.",
-          radialInfall: "Caduta da fermo all'infinito (E = 1, L_z = 0): r(τ) e t(τ) sono noti in forma chiusa, quindi il test misura l'errore di troncamento di RK4. L'ordine osservato confronta i passi 4h, 2h e h; il grafico aggiunge il passo 8h.",
-          kerrNewmanInclined: "Orbita massiva non equatoriale da r = 12M, latitudine 23°: non esiste una forma chiusa, ma E, L_z, la costante di Carter Q e la normalizzazione sono invarianti esatti."
+          radialInfall: "Caduta da fermo all'infinito (E = 1, L_z = 0): r(τ) e t(τ) sono noti in forma chiusa, quindi il test misura l'errore di troncamento di RK4. L'ordine osservato confronta i passi 2h e h; il grafico aggiunge 4h e 8h.",
+          kerrNewmanInclined: "Orbita di una particella massiva fuori dal piano equatoriale, da r = 12M e latitudine 23°. La soluzione esatta richiede integrali ellittici e qui non è usata: il test controlla che E, L_z, la costante di Carter 𝒬 e la normalizzazione restino costanti."
         },
-        lensingTitle: "Lensing gravitazionale",
-        lensingNote: "Il riferimento −4M/b vale al primo ordine in M/b, con sorgente e osservatore all'infinito; il segno negativo indica che il raggio piega verso il buco nero. Lo scarto misurato riflette queste approssimazioni, non l'errore di integrazione, e per questo la tolleranza relativa è del 2%.",
-        shadowTitle: "Ombra di un osservatore lontano",
-        shadowNote: "Bordi del contorno α(β) disegnato nel pannello dell'ombra, per un osservatore sul piano equatoriale (θₒ = π/2, dove α = −ξ), confrontati con formule chiuse: il raggio 3√3 M di Schwarzschild; per Reissner–Nordström con q² = 5/8 l'orbita fotonica cade a 2,5 M e il raggio vale rₚ/√f(rₚ); per Kerr i due bordi vengono dalle orbite fotoniche circolari equatoriali di Bardeen.",
+        shadowTitle: "Ombra vista da un osservatore lontano",
+        shadowNote: "Bordi del contorno α(β) disegnato nel pannello dell'ombra, per un osservatore sul piano equatoriale (θₒ = π/2, dove α = −ξ), confrontati con formule chiuse: il raggio dell'ombra di Schwarzschild, 3√3 M; per Reissner–Nordström con q² = 5/8 l'orbita fotonica cade a 2,5 M e il raggio vale rₚ/√f(rₚ); per Kerr i due bordi vengono dalle orbite fotoniche circolari equatoriali di Bardeen.",
         checkColumn: "Controllo / quantità",
         referenceColumn: "Valore di riferimento",
         computedColumn: "Valore calcolato",
-        errorColumn: "Errore / residuo",
-        statusColumn: "Stato",
+        errorColumn: "Errore",
+        toleranceColumn: "Tolleranza",
         pass: "Superato",
         fail: "Fallito",
-        tolerance: "tolleranza",
-        exactMatch: "corrispondenza esatta",
         completedInterval: "intervallo completato",
         incompleteInterval: "intervallo non completato",
         benchmarks: {
-          schwarzschildHorizon: "Orizzonte di Schwarzschild",
-          schwarzschildPhotonOrbit: "Orbita fotonica di Schwarzschild (proprietà analitica)",
-          schwarzschildIsco: "ISCO di Schwarzschild",
-          kerrHorizon: "Orizzonte di Kerr, a* = 0,7",
-          reissnerNordstromOuterHorizon: "Orizzonte esterno di Reissner–Nordström, q = 0,6",
-          reissnerNordstromInnerHorizon: "Orizzonte interno di Reissner–Nordström, q = 0,6",
           kerrNewmanOuterHorizon: "Orizzonte esterno di Kerr–Newman, a = 0,6, q = 0,48",
           kerrNewmanInnerHorizon: "Orizzonte interno di Kerr–Newman, a = 0,6, q = 0,48",
-          reissnerNordstromPhotonSphere: "Sfera fotonica di Reissner–Nordström, q = 0,6: g_tt + 2Ω g_tφ + Ω² g_φφ",
           reissnerNordstromPhotonSphereRadius25: "Raggio della sfera fotonica di Reissner–Nordström, q² = 5/8",
           kerrPhotonSpherePrograde: "Sfera fotonica prograda di Kerr, a* = 0,7: g_tt + 2Ω g_tφ + Ω² g_φφ",
           kerrPhotonSphereRetrograde: "Sfera fotonica retrograda di Kerr, a* = 0,7: g_tt + 2Ω g_tφ + Ω² g_φφ",
           kerrNewmanPhotonSpherePrograde: "Orbita fotonica prograda di Kerr–Newman, a = 0,6, q = 0,48: g_tt + 2Ω g_tφ + Ω² g_φφ",
           kerrNewmanPhotonSphereRetrograde: "Orbita fotonica retrograda di Kerr–Newman, a = 0,6, q = 0,48: g_tt + 2Ω g_tφ + Ω² g_φφ",
-          schwarzschildKeplerOmega: "Velocità angolare kepleriana Ω, Schwarzschild r = 10M",
-          kerrKeplerOmegaPrograde: "Velocità angolare kepleriana Ω prograda, Kerr a* = 0,7, r = 10M",
-          kerrKeplerOmegaRetrograde: "Velocità angolare kepleriana Ω retrograda, Kerr a* = 0,7, r = 10M",
-          schwarzschildIscoRedshift: "Fattore di redshift g = √(1 − 3M/r) all'ISCO di Schwarzschild",
           kerrNewmanStaticLimit: "Ergosfera: g_tt = 0 sul limite statico, Kerr–Newman a = 0,6, q = 0,48, θ = 60°",
-          schwarzschildIscoEnergy: "Energia E all'ISCO di Schwarzschild",
-          schwarzschildIscoAngularMomentum: "Momento angolare L_z all'ISCO di Schwarzschild",
           kerrIscoEnergyPrograde: "ISCO prograda di Kerr, a* = 0,7: E = √(1 − 2M/3r)",
           kerrIscoEnergyRetrograde: "ISCO retrograda di Kerr, a* = 0,7: E = √(1 − 2M/3r)",
+          reissnerNordstromIsco: "ISCO di Reissner–Nordström, q = 0,6: dE/dr delle orbite circolari",
+          kerrNewmanIscoPrograde: "ISCO prograda di Kerr–Newman, a = 0,6, q = 0,48: dE/dr delle orbite circolari",
+          kerrNewmanIscoRetrograde: "ISCO retrograda di Kerr–Newman, a = 0,6, q = 0,48: dE/dr delle orbite circolari",
           schwarzschildShadowRadius: "Raggio dell'ombra di Schwarzschild",
           reissnerNordstromShadowRadius: "Raggio dell'ombra di Reissner–Nordström, q² = 5/8",
           kerrShadowProgradeEdge: "Bordo dell'ombra di Kerr, a* = 0,9, lato co-rotante (α < 0)",
           kerrShadowRetrogradeEdge: "Bordo dell'ombra di Kerr, a* = 0,9, lato contro-rotante (α > 0)",
-          schwarzschildFamily: "Q = 0, a = 0",
-          reissnerNordstromFamily: "q = 0,2, a = 0",
-          kerrFamily: "q = 0, a = 0,7",
-          kerrNewmanFamily: "q = 0,2, a = 0,7",
-          metricInverse: "Residuo massimo di g_μα g^αν − δ_μ^ν",
-          christoffelSymmetry: "Simmetria Γ^μ_αβ = Γ^μ_βα",
-          photonCircular: "Fotone circolare — Schwarzschild r = 3M",
-          massiveCircular: "Orbita massiva circolare — Schwarzschild r = 8M",
           radialInfall: "Caduta radiale libera — Schwarzschild da r = 10M",
-          kerrNewmanInclined: "Orbita massiva inclinata — Kerr–Newman a = 0,7, q = 0,2",
-          schwarzschildWeakFieldDeflection: "Deflessione in campo debole — Schwarzschild, camera a r = 2000M, 8°"
+          kerrNewmanInclined: "Orbita inclinata di una particella massiva — Kerr–Newman a = 0,7, q = 0,2"
         },
         measurements: {
-          relativeRadialDrift: "Drift radiale relativo massimo",
           normalization: "Errore massimo di normalizzazione",
           relativeEnergy: "ΔE relativo massimo",
           relativeAngularMomentum: "ΔL_z relativo massimo",
-          equatorialDrift: "Drift equatoriale massimo",
           analyticalRadius: "Errore relativo massimo di r rispetto alla forma chiusa r(τ)",
           analyticalCoordinateTime: "Errore relativo massimo di t rispetto alla forma chiusa t(τ)",
-          convergenceOrderCoarse: "Ordine osservato p = log₂[e(4h)/e(2h)]",
-          convergenceOrderFine: "Ordine osservato p = log₂[e(2h)/e(h)]",
-          carterConstant: "ΔQ di Carter massimo, scalato su max(1, |Q₀|)",
+          convergenceOrder: "Ordine osservato p = log₂[e(2h)/e(h)]",
+          carterConstant: "Δ𝒬 di Carter massimo, scalato su max(1, |𝒬₀|)",
           computationError: "Calcolo interrotto da un errore"
         }
       },
       codeComparison: {
-        eyebrow: "Codici di riferimento",
         title: "Confronto con codici pubblici",
-        intro: "Il simulatore web è affiancato a codici pubblici affermati per geodetiche in Kerr e ray tracing relativistico. La prima tabella confronta scopo e metodo; la seconda affianca i numeri di accuratezza e prestazioni pubblicati dagli autori di ciascun codice a quelli misurati in questa pagina. Non è stata eseguita nessuna misura comparativa sugli stessi problemi.",
+        intro: "Il simulatore web è affiancato a codici pubblici affermati per geodetiche in Kerr e ray tracing relativistico. La tabella confronta metodo d'integrazione, coordinate, calcolo dell'ombra e supporto della carica, non accuratezza né velocità.",
         sourcesNote: "Dati tratti dai repository e dagli articoli originali, consultati il 18 ottobre 2026.",
         tableLabel: "Confronto tra codici",
         columns: {
@@ -451,115 +408,14 @@ window.PORTFOLIO_CONTENT = {
             shadow: "Immagini con trasporto radiativo da una griglia della camera (α, β)",
             kerrNewman: "No: Kerr senza carica"
           }
-        },
-        metricsTitle: "Numeri dichiarati e misurati",
-        metricsIntro: "Per gli altri codici sono riportati i valori pubblicati dai loro autori, copiati come sono scritti e con la posizione esatta nella fonte; per questo simulatore i valori sono misurati in questa pagina. Problemi di prova, passi, tolleranze e hardware sono diversi: i numeri dicono che cosa ciascun metodo ottiene nelle condizioni indicate, non stilano una classifica.",
-        metricsColumns: {
-          code: "Codice",
-          quantity: "Grandezza",
-          value: "Valore",
-          conditions: "Condizioni",
-          source: "Fonte"
-        },
-        measuring: "misura in corso…",
-        measuredHere: "misurato in questa pagina (validazione)",
-        measuredOnDevice: "misurato sul tuo dispositivo",
-        metrics: {
-          ownOrder: {
-            quantity: "Ordine di convergenza osservato",
-            conditions: "Caduta radiale in Schwarzschild, passi 0,02 e 0,01, contro la soluzione in forma chiusa"
-          },
-          ownAnalyticError: {
-            quantity: "Errore relativo massimo su r(τ)",
-            conditions: "Caduta radiale in Schwarzschild da r = 10M, passo 0,01, 1200 passi"
-          },
-          ownEnergyDrift: {
-            quantity: "Variazione relativa massima dell'energia E",
-            conditions: "Particella massiva su orbita inclinata in Kerr–Newman (a = 0,7, Q = 0,2), passo 0,01, 2000 passi"
-          },
-          ownCarterDrift: {
-            quantity: "Variazione massima della costante di Carter, scalata su max(1, |Q₀|)",
-            conditions: "Stessa orbita inclinata in Kerr–Newman, passo 0,01, 2000 passi"
-          },
-          ownStepTime: {
-            quantity: "Tempo per passo RK4 di un raggio",
-            conditions: "Fotone in Kerr–Newman, 2000 passi da 0,01 dopo un'esecuzione di riscaldamento; ogni passo include i controlli degli invarianti; JavaScript nel browser, dipende da dispositivo e browser"
-          },
-          fantasyCircular: {
-            quantity: "Conservazione delle costanti del moto su orbite circolari",
-            value: "alla precisione di macchina",
-            conditions: "Integratore FANTASY usato da EinsteinPy; ISCO in Schwarzschild e orbita circolare in Kerr con a = 0,5; nessun valore numerico riportato"
-          },
-          fantasyOrder: {
-            quantity: "Ordine di convergenza dell'errore sulla costante di Carter",
-            conditions: "Schemi FANTASY di secondo e quarto ordine su un'orbita generica in Kerr con a = 0,5; pendenze confrontate con le rette Δt² e Δt⁴"
-          },
-          gyotoInvariants: {
-            quantity: "Conservazione delle costanti K₁ e K₂ (Walker–Penrose)",
-            conditions: "GYOTO 2.0, geodetiche nulle specifiche in Kerr, parametri d'integrazione predefiniti; la fonte non dice se l'errore è relativo o assoluto"
-          },
-          gyotoImageTime: {
-            quantity: "Tempo di calcolo di un'immagine",
-            conditions: "1000 × 1000 pixel, osservatore a r = 100 M, un core di un Intel Core 2 Duo a 2,4 GHz; versione del 2011"
-          },
-          geokerrDigits: {
-            quantity: "Cifre significative concordi tra le due inversioni (I_μ = I_u)",
-            conditions: "Verifica interna della soluzione semi-analitica \"in tutti i casi\"; nessuna integrazione a passi"
-          },
-          geokerrSpeedup: {
-            quantity: "Accelerazione rispetto all'integrazione numerica",
-            conditions: "Contro un integratore Bulirsch–Stoer degli autori; dipende soprattutto dall'applicazione; hardware non indicato"
-          },
-          gray2Order: {
-            quantity: "Ordine di convergenza osservato",
-            conditions: "Errore sulla normalizzazione u² per sei orbite fotoniche sferiche instabili in Kerr con soluzione analitica, Δλ da 1/4 a 1/1024; ordine letto dalle pendenze"
-          },
-          gray2StepCpu: {
-            quantity: "Tempo per passo RK4 di un raggio",
-            conditions: "Doppia precisione, coordinate di Kerr–Schild, CPU mobile Intel i7-3720QM (4 core); raggi da r = 1024M verso a = 0,999M"
-          },
-          gray2StepGpu: {
-            quantity: "Tempo per passo RK4 di un raggio",
-            conditions: "Stesso test in doppia precisione su una GPU NVIDIA Titan Black"
-          },
-          raptorOrder: {
-            quantity: "Ordine di convergenza degli errori su E, L e Q",
-            conditions: "Geodetica in Kerr con a = 0,998 e inclinazione 90°; norme L1 al tempo finale confrontate con rette di pendenza −2 e −4"
-          },
-          raptorCpu: {
-            quantity: "Geodetiche integrate al secondo",
-            conditions: "Trasporto radiativo in uno snapshot GRMHD (non solo geodetiche), 512 × 512 pixel, RK2, passo 0,03, precisione singola; 10 core Intel i7-6950X a 3,0 GHz"
-          },
-          raptorGpu: {
-            quantity: "Geodetiche integrate al secondo",
-            conditions: "Stesso test su una GPU GeForce GTX 1080"
-          },
-          raptorCrossCode: {
-            quantity: "Discrepanza relativa del flusso totale tra codici (verifica incrociata EHT)",
-            conditions: "Cinque test d'immagine standard; sette codici: BHOSS, GRTRANS, IPOLE, ODYSSEY, RAIKOU, RAPTOR e VRT2"
-          }
-        },
-        differencesTitle: "Differenze principali",
-        differences: {
-          scopeTitle: "Scopo",
-          scopeText: "GYOTO e RAPTOR producono immagini per la ricerca; GRay2 è un integratore di geodetiche per GPU e CPU; geokerr ed EinsteinPy forniscono geodetiche come libreria. Questo simulatore è didattico: rende ispezionabili nel browser metrica, inversa, derivate e simboli di Christoffel, e non include trasporto radiativo.",
-          methodTitle: "Metodo d'integrazione",
-          methodText: "Qui RK4 classico a passo fisso avanza il sistema del primo ordine per \\((x^\\mu,v^\\mu)\\), senza stima dell'errore locale; anche GRay2 usa per default RK4 classico, ma in coordinate di Kerr–Schild cartesiane. geokerr evita l'integrazione passo-passo con integrali ellittici; GYOTO usa per default un Runge–Kutta–Fehlberg adattivo; RAPTOR adatta il passo a posizione e velocità; EinsteinPy usa un integratore simplettico hamiltoniano.",
-          kerrNewmanTitle: "Carica del buco nero",
-          kerrNewmanText: "Tra i codici confrontati, solo questo simulatore ed EinsteinPy accettano la carica \\(Q\\) insieme alla rotazione, cioè la metrica di Kerr–Newman; nel repository principale GYOTO offre la carica solo senza rotazione (Reissner–Nordström), mentre geokerr, GRay2 e RAPTOR sono descritti per Kerr. Questo simulatore integra particelle neutre; la classe KerrNewman di EinsteinPy include anche la forza di Lorentz su una particella carica, che il suo modulo Geodesic non usa.",
-          coordinatesTitle: "Coordinate e orizzonte",
-          coordinatesText: "Questo simulatore usa soltanto Boyer–Lindquist, singolari all'orizzonte, e si arresta a un margine dall'orizzonte esterno. GYOTO, GRay2 e RAPTOR offrono coordinate di Kerr–Schild, regolari attraverso l'orizzonte.",
-          shadowTitle: "Ombra e lensing",
-          shadowText: "geokerr, GYOTO e RAPTOR partono dal piano dell'immagine \\((\\alpha,\\beta)\\). Qui il contorno dell'ombra \\(\\alpha(\\beta)\\) visto da un osservatore lontano è calcolato dalle orbite fotoniche sferiche di Kerr–Newman e disegnato sotto la visualizzazione geodetica, per l'inclinazione scelta, senza tracciare raggi; la tabella di lensing del 3D è unidimensionale ed equatoriale: una deflessione per angolo, senza dipendenza dall'inclinazione; ne ricava l'immagine primaria e quella secondaria di ogni stella, non quelle di ordine superiore."
         }
       },
-      limitationsEyebrow: "Scelte del modello",
       limitationsTitle: "Limiti del simulatore 2D",
       limitationsIntro: "Questi limiti riguardano il simulatore 2D. Il simulatore 3D integra le stesse equazioni con lo stesso solver, quindi valgono anche per lui, tranne le condizioni iniziali equatoriali: può partire da qualsiasi latitudine e in qualsiasi direzione.",
       webScopeTitle: "Modello fisico",
       beyondScopeTitle: "Coordinate ed effetti esclusi",
       testParticleTitle: "Approssimazione di particella di prova",
-      testParticleText: "La traiettoria non modifica lo sfondo di Kerr–Newman.",
+      testParticleText: "La particella non modifica lo spaziotempo di Kerr–Newman: backreaction, self-force e reazione di radiazione non sono incluse.",
       stationaryGeometryTitle: "Geometria stazionaria fissata",
       stationaryGeometryText: "Non è un'evoluzione di relatività numerica di uno spaziotempo dinamico.",
       neutralParticlesTitle: "Particelle di prova neutre",
@@ -568,14 +424,10 @@ window.PORTFOLIO_CONTENT = {
       equatorialConditionsText: "Nel simulatore 2D si impongono \\(\\theta_0=\\pi/2\\) e \\(v^\\theta_0=0\\); lo stato coordinato completo viene integrato e la conservazione del piano è monitorata numericamente.",
       coordinatesTitle: "Coordinate di Boyer–Lindquist",
       coordinatesText: "Sono naturali per la geometria stazionaria di Kerr–Newman ma presentano una singolarità coordinata agli orizzonti; il solver si arresta vicino all'orizzonte esterno e non implica che la particella termini fisicamente lì.",
-      backreactionTitle: "Nessuna self-force o backreaction",
-      backreactionText: "Non sono incluse reazione di radiazione, self-force o modifiche dello spaziotempo di fondo.",
       coordinatePlotTitle: "Visualizzazione coordinata",
       coordinatePlotText: "Il grafico \\(x=r\\cos\\phi\\), \\(y=r\\sin\\phi\\) non è un embedding euclideo dello spaziotempo curvo, e non lo è nemmeno la scena 3D.",
-      theoryEyebrow: "Documentazione teorica",
       theoryTitle: "Fondamenti teorici",
-      theoryIntro: "Partendo da massa, carica e momento angolare, questo documento sviluppa il percorso attraverso la teoria di Einstein–Maxwell fino a Reissner–Nordström, Kerr, le coordinate di Boyer–Lindquist e, infine, la geometria di Kerr–Newman.",
-      theoryDetails: "Titolo ufficiale: «Mass, Charge, and Angular Momentum: From Einstein–Maxwell to the Kerr–Newman Metric». La trattazione comprende orizzonti, ergoregione, geodetiche e integrazione numerica.",
+      theoryIntro: "«Mass, Charge, and Angular Momentum: From Einstein–Maxwell to the Kerr–Newman Metric» parte da massa, carica e momento angolare e arriva alla metrica di Kerr–Newman attraverso Einstein–Maxwell, Reissner–Nordström, Kerr e le coordinate di Boyer–Lindquist. Tratta anche orizzonti, ergoregione, geodetiche e integrazione numerica.",
       theoryDocumentLabel: "PDF in inglese · 86 pagine",
       theoryDocumentDescription: "Documenta le formule, le convenzioni, le unità e le quantità fisiche effettivamente utilizzate dal simulatore.",
       demoEyebrow: "Simulatore 2D",
@@ -640,6 +492,7 @@ window.PORTFOLIO_CONTENT = {
       isco: "ISCO equatoriale",
       photonOrbit: "Orbita/regione fotonica equatoriale",
       notAvailable: "Non disponibile nel simulatore web",
+      horizonAbsent: "Assente",
       prograde: "prograda",
       retrograde: "retrograda",
       overExtremalWarning: "I parametri selezionati sono sovra-estremali: M² < a² + Q². Non descrivono un buco nero con orizzonte degli eventi; la visualizzazione degli orizzonti è disattivata.",
@@ -739,6 +592,7 @@ window.PORTFOLIO_CONTENT = {
         singularState: "Avvicinamento allo stato singolare",
         escapedToLarge: "Fuga a grande distanza: raggiunto il raggio di fuga impostato",
         invalidMetric: "Stato metrico singolare o non valido",
+        steppedPastCenter: "Arresto: un passo d'integrazione ha scavalcato r = 0. Il passo fisso è troppo lungo per questo moto, vicino a una singolarità senza orizzonte o a energia molto alta",
         nonFinite: "Valori numerici non finiti"
       }
     },
@@ -1500,10 +1354,11 @@ window.PORTFOLIO_CONTENT = {
       downloadPdf: "Download PDF"
     },
     blackHoleSimulator: {
-      eyebrow: "Interactive relativistic simulation",
+      eyebrow: "Black Hole Simulator",
       title: "Kerr–Newman Black Hole Simulator",
       subtitle: "An interactive relativistic simulator for black-hole geometries, geodesics, photon trajectories, and strong-field phenomena.",
-      launchDemo: "Full Simulator",
+      launchDemo: "Go to the 2D simulator",
+      reportErrors: "If you notice any errors, write to me at",
       threeD: {
         "open": "Open 3D simulator",
         "title": "Black Hole 3D Simulator",
@@ -1564,126 +1419,82 @@ window.PORTFOLIO_CONTENT = {
       stateTangentText: "The final four \\((v^t,v^r,v^\\theta,v^\\phi)\\) are the components of the tangent vector. For massive particles one may choose \\(\\lambda=\\tau\\), giving the four-velocity \\(v^\\mu=u^\\mu\\); for photons \\(\\lambda\\) is an affine parameter and \\(v^\\mu\\) is a null tangent vector.",
       geodesicsText: "The component \\(v^\\theta\\) measures polar motion. The initial conditions mean that the trajectory starts in the equatorial plane with no initial polar motion.",
       fullStateText: "The simulator continues to integrate \\(\\theta\\) rather than clamping it artificially: numerical preservation of \\(\\theta\\simeq\\pi/2\\) is used as a consistency check.",
-      stateDynamicsText: "Introducing \\(v^\\mu\\) converts the second-order geodesic equation into a first-order system for the eight components of \\(Y\\).",
-      stateFunctionText: "The first four components of \\(F(Y)\\) are \\(v^\\mu\\); the final four are the geodesic accelerations \\(-\\Gamma^\\mu_{\\alpha\\beta}v^\\alpha v^\\beta\\). This is the system advanced numerically by RK4.",
-      stateWorkflowTitle: "From initial state to visualization",
-      stateWorkflowStep1: "The selected parameters and \\(E,L_z\\) determine the initial state \\(Y_0\\).",
-      stateWorkflowStep2: "The initial conditions are \\(\\theta_0=\\pi/2\\) and \\(v^\\theta_0=0\\).",
-      stateWorkflowStep3: "RK4 advances \\(Y_0\\to Y_1\\to Y_2\\to\\cdots\\).",
-      stateWorkflowStep4: "The functions \\(r(\\lambda)\\) and \\(\\phi(\\lambda)\\) generate the 2D trajectory.",
-      stateWorkflowStep5: "The complete state supports checks of normalization, conserved quantities, and equatorial drift.",
-      methodEyebrow: "Transparent implementation",
       methodTitle: "Numerical Method",
-      methodIntro: "The web simulator constructs the dynamics directly from the complete metric, keeping every stage of the relativistic calculation readable.",
+      methodIntro: "The web simulator derives the geodesics directly from the complete metric, in the six stages of the diagram.",
       methodPipelineLabel: "Numerical-method pipeline",
       pipelineGeodesic: "Geodesic system",
       methodGeometryTitle: "Metric, inverse, and analytic derivatives",
       methodGeometryText: "The complete Boyer–Lindquist Kerr–Newman metric is evaluated after converting the inputs to dimensionless geometrized variables. The required derivatives of \\(g_{\\mu\\nu}\\) are implemented analytically rather than through finite differences.",
       inverseMetricMeaning: "The quantity \\(g^{\\mu\\nu}\\) is not a different physical metric: it is the inverse matrix of \\(g_{\\mu\\nu}\\) and is used to raise tensor indices.",
-      christoffelRoleTitle: "A. Christoffel symbols",
+      christoffelRoleTitle: "Christoffel symbols",
       christoffelRoleText: "The inverse metric raises the first index and allows the connection coefficients required by the geodesic equation to be constructed from metric derivatives.",
-      initialVectorRoleTitle: "B. Initial four-vector from \\(E\\) and \\(L_z\\)",
       covariantConstantsText: "The conserved quantities are naturally covariant: \\(p_t=-E\\), \\(p_\\phi=L_z\\), and \\(p_\\mu=g_{\\mu\\nu}v^\\nu\\). The inverse therefore gives \\(v^\\mu=g^{\\mu\\nu}p_\\nu\\).",
       methodEvolutionTitle: "Geodesic system and RK4",
-      methodEvolutionText: "The connection generates the first-order system for the complete state. The web simulator uses classical fixed-step fourth-order Runge–Kutta: a transparent choice for this browser implementation, not a high-precision production integrator.",
+      methodEvolutionText: "With \\(v^\\mu\\) among the unknowns, the second-order geodesic equation becomes a first-order system for the eight components of \\(Y\\). The web simulator integrates it with classical fixed-step fourth-order Runge–Kutta, not with a high-precision production integrator.",
       methodConvergenceTitle: "RK4 step, order of convergence and error estimate",
       methodConvergenceText: "Each step evaluates the right-hand side \\(F(Y)\\) of the geodesic system four times. The error made in a single step is \\(O(h^5)\\) and the error accumulated over the interval is \\(O(h^4)\\): halving \\(h\\) reduces the error by about 16 times. The simulator checks this on the computed trajectory by repeating it with steps \\(2h\\) and \\(4h\\): it compares the positions at the same values of \\(\\lambda\\) and derives the observed order \\(p\\) and Richardson's estimate of the error left at step \\(h\\).",
       methodConvergenceLimits: "Two cases need a separate reading. On exact circular orbits the right-hand side stays constant along the orbit and RK4 integrates it with no truncation error: the differences between the steps are pure round-off, and the page shows their upper bound. Circular photon orbits, however, are unstable: the round-off departure from the circular state grows exponentially along the orbit, and there the estimate can turn out unreliable. Stops at a margin from the horizon fall at different values of \\(\\lambda\\) for different steps, so the comparison ends before the earliest stop.",
       methodInitialTitle: "Initial conditions from \\(E\\) and \\(L_z\\)",
       methodInitialText: "After obtaining \\(v^t\\) and \\(v^\\phi\\), the radial component follows from normalization; Ingoing/Outgoing selects the sign of \\(v^r\\).",
       openCalculationDetails: "See the web simulator calculation details",
-      validationEyebrow: "Controlled benchmarks",
       validationTitle: "Scientific Validation",
-      validationIntro: "Analytical and regression tests run once with the same KerrNewmanPhysics core used by the web simulator. They are distinct from diagnostics of the trajectory selected by the visitor.",
+      validationIntro: "These checks use the same functions that compute the trajectory and the values shown on this page: they compare the results with known values or check that the conserved quantities stay constant. They run once when the page opens and do not depend on the chosen parameters.",
       validationRunning: "Running validation…",
       validation: {
-        overallPass: "All benchmarks satisfy the stated tolerances.",
-        overallFail: "One or more benchmarks do not satisfy the stated tolerances.",
+        overall: "checks within the stated tolerance.",
         unavailable: "Validation could not be completed.",
-        analyticalTitle: "Analytical benchmarks",
-        familyTitle: "Spacetime-family regression",
-        tensorTitle: "Tensor consistency",
-        tensorPoint: "Test point: M = 1, a = 0.7, q = 0.2, r = 10, θ = π/3.",
+        analyticalTitle: "Formulas: horizons, photon orbits, and ISCO",
         geodesicTitle: "RK4-integrated geodesics",
         geodesicNotes: {
-          photonCircular: "The Schwarzschild photon orbit at r = 3M is unstable; the test deliberately uses a short, controlled affine interval.",
-          massiveCircular: "Schwarzschild timelike circular orbit at r = 8M with analytical E and L_z initial conditions.",
-          radialInfall: "Fall from rest at infinity (E = 1, L_z = 0): r(τ) and t(τ) are known in closed form, so the test measures the RK4 truncation error. The observed order compares steps 4h, 2h and h; the plot adds step 8h.",
-          kerrNewmanInclined: "Non-equatorial massive orbit from r = 12M, latitude 23°: there is no closed form, but E, L_z, the Carter constant Q and the normalization are exact invariants."
+          radialInfall: "Fall from rest at infinity (E = 1, L_z = 0): r(τ) and t(τ) are known in closed form, so the test measures the RK4 truncation error. The observed order compares steps 2h and h; the plot adds 4h and 8h.",
+          kerrNewmanInclined: "Orbit of a massive particle outside the equatorial plane, from r = 12M and latitude 23°. The exact solution requires elliptic integrals and is not used here: the test checks that E, L_z, the Carter constant 𝒬 and the normalization stay constant."
         },
-        lensingTitle: "Gravitational lensing",
-        lensingNote: "The −4M/b reference holds to first order in M/b, with source and observer at infinity; the negative sign means the ray bends toward the black hole. The measured gap reflects these approximations, not the integration error, which is why the relative tolerance is 2%.",
         shadowTitle: "Shadow seen by a distant observer",
-        shadowNote: "Edges of the α(β) contour drawn in the shadow panel, for an observer in the equatorial plane (θₒ = π/2, where α = −ξ), against closed forms: the Schwarzschild radius 3√3 M; for Reissner–Nordström with q² = 5/8 the photon orbit lies at 2.5 M and the radius is rₚ/√f(rₚ); for Kerr both edges come from Bardeen's equatorial circular photon orbits.",
+        shadowNote: "Edges of the α(β) contour drawn in the shadow panel, for an observer in the equatorial plane (θₒ = π/2, where α = −ξ), against closed forms: the Schwarzschild shadow radius, 3√3 M; for Reissner–Nordström with q² = 5/8 the photon orbit lies at 2.5 M and the radius is rₚ/√f(rₚ); for Kerr both edges come from Bardeen's equatorial circular photon orbits.",
         checkColumn: "Check / quantity",
         referenceColumn: "Reference value",
         computedColumn: "Computed value",
-        errorColumn: "Error / residual",
-        statusColumn: "Status",
+        errorColumn: "Error",
+        toleranceColumn: "Tolerance",
         pass: "Pass",
         fail: "Fail",
-        tolerance: "tolerance",
-        exactMatch: "exact match",
         completedInterval: "interval completed",
         incompleteInterval: "interval not completed",
         benchmarks: {
-          schwarzschildHorizon: "Schwarzschild horizon",
-          schwarzschildPhotonOrbit: "Schwarzschild photon orbit (analytical property)",
-          schwarzschildIsco: "Schwarzschild ISCO",
-          kerrHorizon: "Kerr horizon, a* = 0.7",
-          reissnerNordstromOuterHorizon: "Reissner–Nordström outer horizon, q = 0.6",
-          reissnerNordstromInnerHorizon: "Reissner–Nordström inner horizon, q = 0.6",
           kerrNewmanOuterHorizon: "Kerr–Newman outer horizon, a = 0.6, q = 0.48",
           kerrNewmanInnerHorizon: "Kerr–Newman inner horizon, a = 0.6, q = 0.48",
-          reissnerNordstromPhotonSphere: "Reissner–Nordström photon sphere, q = 0.6: g_tt + 2Ω g_tφ + Ω² g_φφ",
           reissnerNordstromPhotonSphereRadius25: "Reissner–Nordström photon sphere radius, q² = 5/8",
           kerrPhotonSpherePrograde: "Kerr prograde photon sphere, a* = 0.7: g_tt + 2Ω g_tφ + Ω² g_φφ",
           kerrPhotonSphereRetrograde: "Kerr retrograde photon sphere, a* = 0.7: g_tt + 2Ω g_tφ + Ω² g_φφ",
           kerrNewmanPhotonSpherePrograde: "Kerr–Newman prograde photon orbit, a = 0.6, q = 0.48: g_tt + 2Ω g_tφ + Ω² g_φφ",
           kerrNewmanPhotonSphereRetrograde: "Kerr–Newman retrograde photon orbit, a = 0.6, q = 0.48: g_tt + 2Ω g_tφ + Ω² g_φφ",
-          schwarzschildKeplerOmega: "Keplerian angular velocity Ω, Schwarzschild r = 10M",
-          kerrKeplerOmegaPrograde: "Prograde Keplerian angular velocity Ω, Kerr a* = 0.7, r = 10M",
-          kerrKeplerOmegaRetrograde: "Retrograde Keplerian angular velocity Ω, Kerr a* = 0.7, r = 10M",
-          schwarzschildIscoRedshift: "Redshift factor g = √(1 − 3M/r) at the Schwarzschild ISCO",
           kerrNewmanStaticLimit: "Ergosphere: g_tt = 0 on the static limit, Kerr–Newman a = 0.6, q = 0.48, θ = 60°",
-          schwarzschildIscoEnergy: "Energy E at the Schwarzschild ISCO",
-          schwarzschildIscoAngularMomentum: "Angular momentum L_z at the Schwarzschild ISCO",
           kerrIscoEnergyPrograde: "Prograde Kerr ISCO, a* = 0.7: E = √(1 − 2M/3r)",
           kerrIscoEnergyRetrograde: "Retrograde Kerr ISCO, a* = 0.7: E = √(1 − 2M/3r)",
+          reissnerNordstromIsco: "Reissner–Nordström ISCO, q = 0.6: dE/dr of the circular orbits",
+          kerrNewmanIscoPrograde: "Kerr–Newman prograde ISCO, a = 0.6, q = 0.48: dE/dr of the circular orbits",
+          kerrNewmanIscoRetrograde: "Kerr–Newman retrograde ISCO, a = 0.6, q = 0.48: dE/dr of the circular orbits",
           schwarzschildShadowRadius: "Schwarzschild shadow radius",
           reissnerNordstromShadowRadius: "Reissner–Nordström shadow radius, q² = 5/8",
           kerrShadowProgradeEdge: "Kerr shadow edge, a* = 0.9, co-rotating side (α < 0)",
           kerrShadowRetrogradeEdge: "Kerr shadow edge, a* = 0.9, counter-rotating side (α > 0)",
-          schwarzschildFamily: "Q = 0, a = 0",
-          reissnerNordstromFamily: "q = 0.2, a = 0",
-          kerrFamily: "q = 0, a = 0.7",
-          kerrNewmanFamily: "q = 0.2, a = 0.7",
-          metricInverse: "Maximum residual of g_μα g^αν − δ_μ^ν",
-          christoffelSymmetry: "Symmetry Γ^μ_αβ = Γ^μ_βα",
-          photonCircular: "Circular photon — Schwarzschild r = 3M",
-          massiveCircular: "Circular massive orbit — Schwarzschild r = 8M",
           radialInfall: "Free radial fall — Schwarzschild from r = 10M",
-          kerrNewmanInclined: "Inclined massive orbit — Kerr–Newman a = 0.7, q = 0.2",
-          schwarzschildWeakFieldDeflection: "Weak-field deflection — Schwarzschild, camera at r = 2000M, 8°"
+          kerrNewmanInclined: "Inclined orbit of a massive particle — Kerr–Newman a = 0.7, q = 0.2"
         },
         measurements: {
-          relativeRadialDrift: "Maximum relative radial drift",
           normalization: "Maximum normalization error",
           relativeEnergy: "Maximum relative ΔE",
           relativeAngularMomentum: "Maximum relative ΔL_z",
-          equatorialDrift: "Maximum equatorial drift",
           analyticalRadius: "Maximum relative error of r against the closed form r(τ)",
           analyticalCoordinateTime: "Maximum relative error of t against the closed form t(τ)",
-          convergenceOrderCoarse: "Observed order p = log₂[e(4h)/e(2h)]",
-          convergenceOrderFine: "Observed order p = log₂[e(2h)/e(h)]",
-          carterConstant: "Maximum Carter ΔQ, scaled by max(1, |Q₀|)",
+          convergenceOrder: "Observed order p = log₂[e(2h)/e(h)]",
+          carterConstant: "Maximum Carter Δ𝒬, scaled by max(1, |𝒬₀|)",
           computationError: "Computation stopped by an error"
         }
       },
       codeComparison: {
-        eyebrow: "Reference codes",
         title: "Comparison with Public Codes",
-        intro: "The web simulator is set beside established public codes for Kerr geodesics and relativistic ray tracing. The first table compares scope and method; the second sets the accuracy and performance numbers published by each code's authors beside those measured on this page. No comparative measurement on the same problems has been made.",
+        intro: "The web simulator is set beside established public codes for Kerr geodesics and relativistic ray tracing. The table compares integration method, coordinates, shadow computation and support for charge, not accuracy or speed.",
         sourcesNote: "Data taken from the original repositories and papers, consulted on 18 October 2026.",
         tableLabel: "Code comparison",
         columns: {
@@ -1737,115 +1548,14 @@ window.PORTFOLIO_CONTENT = {
             shadow: "Radiative-transfer images from a camera grid (α, β)",
             kerrNewman: "No: uncharged Kerr"
           }
-        },
-        metricsTitle: "Published and measured numbers",
-        metricsIntro: "For the other codes the table gives the values published by their authors, copied as written and with the exact place in the source; for this simulator the values are measured on this page. Test problems, steps, tolerances and hardware differ: the numbers say what each method achieves under the stated conditions, they do not make a ranking.",
-        metricsColumns: {
-          code: "Code",
-          quantity: "Quantity",
-          value: "Value",
-          conditions: "Conditions",
-          source: "Source"
-        },
-        measuring: "measuring…",
-        measuredHere: "measured on this page (validation)",
-        measuredOnDevice: "measured on your device",
-        metrics: {
-          ownOrder: {
-            quantity: "Observed order of convergence",
-            conditions: "Schwarzschild radial infall, steps 0.02 and 0.01, against the closed-form solution"
-          },
-          ownAnalyticError: {
-            quantity: "Maximum relative error in r(τ)",
-            conditions: "Schwarzschild radial infall from r = 10M, step 0.01, 1200 steps"
-          },
-          ownEnergyDrift: {
-            quantity: "Maximum relative change of the energy E",
-            conditions: "Massive particle on an inclined Kerr–Newman orbit (a = 0.7, Q = 0.2), step 0.01, 2000 steps"
-          },
-          ownCarterDrift: {
-            quantity: "Maximum change of the Carter constant, scaled by max(1, |Q₀|)",
-            conditions: "Same inclined Kerr–Newman orbit, step 0.01, 2000 steps"
-          },
-          ownStepTime: {
-            quantity: "Time per RK4 step of one ray",
-            conditions: "Kerr–Newman photon, 2000 steps of 0.01 after a warm-up run; each step includes the invariant checks; JavaScript in the browser, depends on device and browser"
-          },
-          fantasyCircular: {
-            quantity: "Conservation of the constants of motion on circular orbits",
-            value: "to machine accuracy",
-            conditions: "FANTASY integrator used by EinsteinPy; Schwarzschild ISCO and a circular orbit in Kerr with a = 0.5; no numerical value given"
-          },
-          fantasyOrder: {
-            quantity: "Order of convergence of the Carter-constant error",
-            conditions: "Second- and fourth-order FANTASY schemes on a generic orbit in Kerr with a = 0.5; slopes compared with Δt² and Δt⁴ lines"
-          },
-          gyotoInvariants: {
-            quantity: "Conservation of the constants K₁ and K₂ (Walker–Penrose)",
-            conditions: "GYOTO 2.0, specific null geodesics in Kerr, default integration parameters; the source does not say whether the error is relative or absolute"
-          },
-          gyotoImageTime: {
-            quantity: "Computing time of one image",
-            conditions: "1000 × 1000 pixels, observer at r = 100 M, one core of a 2.4 GHz Intel Core 2 Duo; 2011 version"
-          },
-          geokerrDigits: {
-            quantity: "Significant digits agreeing between the two inversions (I_μ = I_u)",
-            conditions: "Internal check of the semi-analytic solution \"in all cases\"; no step-by-step integration"
-          },
-          geokerrSpeedup: {
-            quantity: "Speed-up over numerical integration",
-            conditions: "Against the authors' Bulirsch–Stoer integrator; depends mostly on the application; hardware not stated"
-          },
-          gray2Order: {
-            quantity: "Observed order of convergence",
-            conditions: "Error in the normalization u² for six unstable spherical photon orbits in Kerr with analytic solutions, Δλ from 1/4 to 1/1024; order read from the slopes"
-          },
-          gray2StepCpu: {
-            quantity: "Time per RK4 step of one ray",
-            conditions: "Double precision, Kerr–Schild coordinates, Intel i7-3720QM mobile CPU (4 cores); rays from r = 1024M toward a = 0.999M"
-          },
-          gray2StepGpu: {
-            quantity: "Time per RK4 step of one ray",
-            conditions: "Same double-precision test on an NVIDIA Titan Black GPU"
-          },
-          raptorOrder: {
-            quantity: "Order of convergence of the errors in E, L and Q",
-            conditions: "Geodesic in Kerr with a = 0.998 and inclination 90°; L1 norms at the final time compared with slope −2 and −4 lines"
-          },
-          raptorCpu: {
-            quantity: "Geodesics integrated per second",
-            conditions: "Radiative transfer through a GRMHD snapshot (not geodesics alone), 512 × 512 pixels, RK2, step 0.03, single precision; 10 cores of an Intel i7-6950X at 3.0 GHz"
-          },
-          raptorGpu: {
-            quantity: "Geodesics integrated per second",
-            conditions: "Same test on a GeForce GTX 1080 GPU"
-          },
-          raptorCrossCode: {
-            quantity: "Relative total-flux discrepancy among codes (EHT cross-code verification)",
-            conditions: "Five standardized image tests; seven codes: BHOSS, GRTRANS, IPOLE, ODYSSEY, RAIKOU, RAPTOR and VRT2"
-          }
-        },
-        differencesTitle: "Main differences",
-        differences: {
-          scopeTitle: "Scope",
-          scopeText: "GYOTO and RAPTOR produce images for research; GRay2 is a geodesic integrator for GPUs and CPUs; geokerr and EinsteinPy provide geodesics as a library. This simulator is educational: it makes the metric, its inverse, its derivatives and the Christoffel symbols inspectable in the browser, and it includes no radiative transfer.",
-          methodTitle: "Integration method",
-          methodText: "Here classical fixed-step RK4 advances the first-order system for \\((x^\\mu,v^\\mu)\\), with no local error estimate; GRay2 also uses classical RK4 by default, but in Cartesian Kerr–Schild coordinates. geokerr avoids step-by-step integration through elliptic integrals; GYOTO uses an adaptive Runge–Kutta–Fehlberg scheme by default; RAPTOR adapts the step to position and velocity; EinsteinPy uses a symplectic Hamiltonian integrator.",
-          kerrNewmanTitle: "Black-hole charge",
-          kerrNewmanText: "Among the codes compared, only this simulator and EinsteinPy accept the charge \\(Q\\) together with spin, i.e. the Kerr–Newman metric; in its main repository GYOTO offers charge only without spin (Reissner–Nordström), while geokerr, GRay2 and RAPTOR are described for Kerr. This simulator integrates neutral particles; EinsteinPy's KerrNewman class also includes the Lorentz force on a charged particle, which its Geodesic module does not use.",
-          coordinatesTitle: "Coordinates and horizon",
-          coordinatesText: "This simulator uses Boyer–Lindquist coordinates only, which are singular at the horizon, and stops at a margin from the outer horizon. GYOTO, GRay2 and RAPTOR offer Kerr–Schild coordinates, which are regular across the horizon.",
-          shadowTitle: "Shadow and lensing",
-          shadowText: "geokerr, GYOTO and RAPTOR start from the image plane \\((\\alpha,\\beta)\\). Here the shadow contour \\(\\alpha(\\beta)\\) seen by a distant observer is computed from the Kerr–Newman spherical photon orbits and drawn below the geodesic visualization, for the chosen inclination, without tracing rays; the 3D lensing table is one-dimensional and equatorial: one deflection per angle, with no inclination dependence; it gives each star its primary and secondary image, not the higher-order ones."
         }
       },
-      limitationsEyebrow: "Modelling choices",
       limitationsTitle: "Limitations of the 2D simulator",
       limitationsIntro: "These limitations concern the 2D simulator. The 3D simulator integrates the same equations with the same solver, so they hold for it too, except the equatorial initial conditions: it can start from any latitude and in any direction.",
       webScopeTitle: "Physical model",
       beyondScopeTitle: "Coordinates and omitted effects",
       testParticleTitle: "Test-particle approximation",
-      testParticleText: "The trajectory does not modify the Kerr–Newman background.",
+      testParticleText: "The particle does not modify the Kerr–Newman spacetime: backreaction, self-force, and radiation reaction are not included.",
       stationaryGeometryTitle: "Fixed stationary geometry",
       stationaryGeometryText: "This is not a numerical-relativity evolution of a dynamical spacetime.",
       neutralParticlesTitle: "Neutral test particles",
@@ -1854,14 +1564,10 @@ window.PORTFOLIO_CONTENT = {
       equatorialConditionsText: "In the 2D simulator the initial state uses \\(\\theta_0=\\pi/2\\) and \\(v^\\theta_0=0\\); the complete coordinate state is integrated and preservation of the plane is monitored numerically.",
       coordinatesTitle: "Boyer–Lindquist coordinates",
       coordinatesText: "They are natural for stationary Kerr–Newman geometry but have a coordinate singularity at the horizons; the solver stops near the outer horizon and does not imply that the physical particle ends there.",
-      backreactionTitle: "No self-force or backreaction",
-      backreactionText: "Radiation reaction, self-force, and modification of the background spacetime are not included.",
       coordinatePlotTitle: "Coordinate visualization",
       coordinatePlotText: "The plot \\(x=r\\cos\\phi\\), \\(y=r\\sin\\phi\\) is not a Euclidean embedding of curved spacetime, and neither is the 3D scene.",
-      theoryEyebrow: "Theoretical documentation",
       theoryTitle: "Theoretical Background",
-      theoryIntro: "Starting from mass, charge, and angular momentum, this document develops the path through Einstein–Maxwell theory to Reissner–Nordström, Kerr, Boyer–Lindquist coordinates, and finally the Kerr–Newman geometry.",
-      theoryDetails: "Official title: “Mass, Charge, and Angular Momentum: From Einstein–Maxwell to the Kerr–Newman Metric”. It covers horizons, the ergoregion, geodesics, and numerical integration.",
+      theoryIntro: "“Mass, Charge, and Angular Momentum: From Einstein–Maxwell to the Kerr–Newman Metric” starts from mass, charge, and angular momentum and reaches the Kerr–Newman metric through Einstein–Maxwell, Reissner–Nordström, Kerr, and Boyer–Lindquist coordinates. It also covers horizons, the ergoregion, geodesics, and numerical integration.",
       theoryDocumentLabel: "English PDF · 86 pages",
       theoryDocumentDescription: "It documents the formulas, conventions, units, and physical quantities actually used by the simulator.",
       demoEyebrow: "2D Simulator",
@@ -1926,6 +1632,7 @@ window.PORTFOLIO_CONTENT = {
       isco: "Equatorial ISCO",
       photonOrbit: "Equatorial photon orbit/region",
       notAvailable: "Not available in web simulator",
+      horizonAbsent: "None",
       prograde: "prograde",
       retrograde: "retrograde",
       overExtremalWarning: "The selected parameters are over-extremal: M² < a² + Q². They do not describe a black hole with an event horizon; horizon visualization is disabled.",
@@ -2025,6 +1732,7 @@ window.PORTFOLIO_CONTENT = {
         singularState: "Approach to the singular state",
         escapedToLarge: "Escaped to large distance: the set escape radius was reached",
         invalidMetric: "Singular or invalid metric state",
+        steppedPastCenter: "Stopped: one integration step jumped past r = 0. The fixed step is too long for this motion, close to a singularity without a horizon or at a very high energy",
         nonFinite: "Non-finite numerical values"
       }
     },

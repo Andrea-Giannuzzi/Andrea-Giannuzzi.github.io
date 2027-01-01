@@ -82,6 +82,8 @@ test('The final state is appended once, and only when it is finite and outside m
     'final state within 1e-9 of the last sample');
   assert.deepEqual(lambdas(C.trajectorySamples(result(ten.slice(0, 4), state(6.5), 3.4, 'nonFinite'))), [0, 1, 2, 3],
     'nonFinite stop');
+  assert.deepEqual(lambdas(C.trajectorySamples(result(ten.slice(0, 4), state(-0.34), 3.4, 'steppedPastCenter'))), [0, 1, 2, 3],
+    'final state past the center');
   assert.deepEqual(lambdas(C.trajectorySamples(result(ten.slice(0, 4), [0, NaN, 1, 0, 1, 0, 0, 0], 3.4))), [0, 1, 2, 3],
     'NaN final state');
   assert.deepEqual(lambdas(C.trajectorySamples(result(ten.slice(0, 4), state(6.5), 3.4))), [0, 1, 2, 3, 3.4],
