@@ -1,8 +1,8 @@
 /* The 3D view's logic that needs neither the DOM nor WebGL, kept apart from
  * black-hole-3d.js so the tests can load it in node: sampling a solved
  * trajectory for the scene, interpolating along it in lambda, the lensed
- * images of the star field, the requests for lensing tables and the status
- * line. Scene axes follow three.js: y is the spin axis (theta = 0), x-z the
+ * images of the star field, the requests for lensing tables, the status line
+ * and whether a launch is equatorial. Scene axes follow three.js: y is the spin axis (theta = 0), x-z the
  * equatorial plane, 1 M = 1 scene unit.
  */
 (function () {
@@ -292,8 +292,14 @@
     return message;
   }
 
+  // A launch from the equatorial plane and along it stays there, with a Carter
+  // constant that is zero whatever the solver does: its change checks nothing.
+  function isEquatorial([, , theta, , , , thetaVelocity]) {
+    return Math.abs(theta - Math.PI / 2) < 1e-12 && Math.abs(thetaVelocity) < 1e-12;
+  }
+
   window.BlackHole3DCore = Object.freeze({
     scenePosition, trajectorySamples, sampleCursor, lensingImageMap, lensedImage, lensStarField, skyPositions, lensingTraceRadius,
-    lensingTables, statusMessage
+    lensingTables, statusMessage, isEquatorial
   });
 }());
