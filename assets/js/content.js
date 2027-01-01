@@ -198,7 +198,6 @@ window.PORTFOLIO_CONTENT = {
       documentStatusLabel: "Stato del documento"
     },
     research: {
-      eyebrow: "Research",
       title: "Research",
       intro: "Lavori di ricerca in corso, progetti teorici e note analitiche, presentati senza confonderli con pubblicazioni.",
       dateLabel: "Data",
@@ -1350,7 +1349,6 @@ window.PORTFOLIO_CONTENT = {
       documentStatusLabel: "Document status"
     },
     research: {
-      eyebrow: "Research",
       title: "Research",
       intro: "Ongoing research work, theoretical projects, and analytical notes, presented without conflating them with publications.",
       dateLabel: "Date",
