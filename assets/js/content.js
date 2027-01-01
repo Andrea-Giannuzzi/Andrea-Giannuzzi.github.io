@@ -620,7 +620,7 @@ window.PORTFOLIO_CONTENT = {
         {
           meta: "2026 – in corso · Supervisione della prof.ssa Noemi Frusciante",
           title: "Buchi neri in gravità modificata e parametrizzazione di Rezzolla–Zhidenko",
-          description: "Lavoro preparatorio a uno studio di famiglie di azioni di gravità modificata le cui soluzioni di buco nero si descrivono con la parametrizzazione di Rezzolla–Zhidenko. Una prima nota, completata, mostra che nella parametrizzazione troncata a un ordine qualsiasi le equazioni di Einstein nel vuoto ammettono soltanto Schwarzschild: coefficienti di deviazione non nulli richiedono un'altra azione. Una seconda nota, in corso, estende a metriche statiche e sfericamente simmetriche la costruzione di Emparan e Martínez per la fusione degli orizzonti nel limite di rapporto di massa estremo, con le correzioni al primo ordine attorno a Schwarzschild e le condizioni sotto cui descrive una fusione reale in gravità modificata.",
+          description: "Studio delle degenerazioni tra gravità modificata ed effetti del mezzo sulla propagazione dei fotoni, con la parametrizzazione di Rezzolla–Zhidenko e famiglie di azioni. Una prima nota, completata, mostra che nella parametrizzazione troncata a un ordine qualsiasi le equazioni di Einstein nel vuoto ammettono soltanto Schwarzschild: coefficienti di deviazione non nulli richiedono un'altra azione. Una seconda nota, in corso, estende a metriche statiche e sfericamente simmetriche la costruzione di Emparan e Martínez per la fusione degli orizzonti nel limite di rapporto di massa estremo, con le correzioni al primo ordine attorno a Schwarzschild e le condizioni sotto cui descrive una fusione reale in gravità modificata.",
           notes: ["truncated-rezzolla-zhidenko-vacuum", "emr-horizon-mergers-null-geodesics"]
         },
         {
@@ -648,7 +648,7 @@ window.PORTFOLIO_CONTENT = {
       additionalTitle: "Additional interests",
       additionalText: "Scacchi; storia; LLM.",
       curiositiesTitle: "Curiosità su di me",
-      curiositiesText: "Socio di Mensa Italia dal 2025, con un QI di 151 (99,97° percentile).",
+      curiositiesText: "Socio di Mensa Italia dal 2025, con un QI di 151 sulla scala WAIS (deviazione standard 15).",
       viewProject: "Apri progetto"
     },
     contact: {
@@ -1770,7 +1770,7 @@ window.PORTFOLIO_CONTENT = {
         {
           meta: "2026 – ongoing · Supervised by Prof. Noemi Frusciante",
           title: "Black Holes in Modified Gravity and the Rezzolla–Zhidenko Parametrization",
-          description: "Preparatory work for a study of families of modified-gravity actions whose black-hole solutions are described with the Rezzolla–Zhidenko parametrization. A first note, completed, shows that with the parametrization truncated at any order the vacuum Einstein equations admit only Schwarzschild: nonzero deviation coefficients require a different action. A second note, ongoing, extends the Emparan–Martínez construction of horizon mergers in the extreme mass-ratio limit to static, spherically symmetric metrics, with the first-order corrections around Schwarzschild and the conditions under which it describes an actual merger in modified gravity.",
+          description: "Study of the degeneracies between modified gravity and medium-induced effects on photon propagation, with the Rezzolla–Zhidenko parametrization and families of actions. A first note, completed, shows that with the parametrization truncated at any order the vacuum Einstein equations admit only Schwarzschild: nonzero deviation coefficients require a different action. A second note, ongoing, extends the Emparan–Martínez construction of horizon mergers in the extreme mass-ratio limit to static, spherically symmetric metrics, with the first-order corrections around Schwarzschild and the conditions under which it describes an actual merger in modified gravity.",
           notes: ["truncated-rezzolla-zhidenko-vacuum", "emr-horizon-mergers-null-geodesics"]
         },
         {
@@ -1798,7 +1798,7 @@ window.PORTFOLIO_CONTENT = {
       additionalTitle: "Additional interests",
       additionalText: "Chess; history; LLMs.",
       curiositiesTitle: "Fun facts about me",
-      curiositiesText: "Member of Mensa Italia since 2025, with an IQ of 151 (99.97th percentile).",
+      curiositiesText: "Member of Mensa Italia since 2025, with an IQ of 151 on the WAIS (SD 15).",
       viewProject: "Open project"
     },
     contact: {
