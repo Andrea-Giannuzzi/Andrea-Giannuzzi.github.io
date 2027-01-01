@@ -297,7 +297,7 @@ window.PORTFOLIO_CONTENT = {
       methodInitialText: "Dopo aver ottenuto \\(v^t\\) e \\(v^\\phi\\), la componente radiale segue dalla normalizzazione; Entrante/Uscente seleziona il segno di \\(v^r\\).",
       openCalculationDetails: "Consulta i dettagli di calcolo del simulatore web",
       validationTitle: "Validazione scientifica",
-      validationIntro: "Questi controlli usano le stesse funzioni che calcolano la traiettoria e i valori mostrati nella pagina: confrontano i risultati con valori noti o verificano che le quantità conservate restino costanti. Si eseguono una volta all'apertura della pagina e non dipendono dai parametri scelti.",
+      validationIntro: "Questi controlli usano le stesse funzioni che calcolano la traiettoria e i valori mostrati nella pagina: confrontano i risultati con valori noti o verificano che le quantità conservate restino costanti. Si eseguono una volta all'apertura della pagina e non dipendono dai parametri scelti. Un errore «< 1e-15» è al livello dell'arrotondamento: il computer conserva circa 16 cifre.",
       validationRunning: "Validazione in corso…",
       validation: {
         overall: "controlli entro la tolleranza dichiarata.",
@@ -534,7 +534,6 @@ window.PORTFOLIO_CONTENT = {
       normalizationError: "Errore di normalizzazione massimo",
       energyChange: "ΔE relativo massimo",
       momentumChange: "ΔL_z relativo massimo",
-      thetaDrift: "Drift equatoriale massimo |θ − π/2|",
       stopReason: "Arresto integrazione",
       calculationDetails: "Dettagli di calcolo",
       currentMetric: "Metrica al punto iniziale",
@@ -1447,7 +1446,7 @@ window.PORTFOLIO_CONTENT = {
       methodInitialText: "After obtaining \\(v^t\\) and \\(v^\\phi\\), the radial component follows from normalization; Ingoing/Outgoing selects the sign of \\(v^r\\).",
       openCalculationDetails: "See the web simulator calculation details",
       validationTitle: "Scientific Validation",
-      validationIntro: "These checks use the same functions that compute the trajectory and the values shown on this page: they compare the results with known values or check that the conserved quantities stay constant. They run once when the page opens and do not depend on the chosen parameters.",
+      validationIntro: "These checks use the same functions that compute the trajectory and the values shown on this page: they compare the results with known values or check that the conserved quantities stay constant. They run once when the page opens and do not depend on the chosen parameters. An error “< 1e-15” is at round-off level: the computer keeps about 16 digits.",
       validationRunning: "Running validation…",
       validation: {
         overall: "checks within the stated tolerance.",
@@ -1684,7 +1683,6 @@ window.PORTFOLIO_CONTENT = {
       normalizationError: "Maximum normalization error",
       energyChange: "Maximum relative ΔE",
       momentumChange: "Maximum relative ΔL_z",
-      thetaDrift: "Maximum equatorial drift |θ − π/2|",
       stopReason: "Integration stop",
       calculationDetails: "Calculation details",
       currentMetric: "Metric at the initial point",

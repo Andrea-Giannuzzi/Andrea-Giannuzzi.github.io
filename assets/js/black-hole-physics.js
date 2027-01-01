@@ -22,19 +22,12 @@
     singularityRadius: 5e-2
   });
 
-  // Central tolerances for controlled regression checks. They are deliberately
-  // looser than machine precision while remaining strict for the current RK4.
+  // Largest error a row of the validation may show, the same for all of them.
+  // The least accurate is the time of the fall from rest, 1.5e-12 of RK4
+  // truncation; an ISCO off by 1e-8 M or a third-order integrator (~1e-9) is
+  // already past the bound.
   const VALIDATION_TOLERANCES = Object.freeze({
-    analyticalAbsolute: 1e-12,
-    // dE/dr of the circular orbits at the ISCO, from a five-point difference:
-    // within 3e-13 of zero, while an ISCO off by 1e-8 M is already past this.
-    iscoEnergySlope: 1e-11,
-    normalization: 1e-10,
-    relativeConservation: 1e-10,
-    // RK4 at VALIDATION_INTEGRATION.infallStep (0.01) lands at 2.5e-13 (r) and
-    // 1.5e-12 (t) against the radial infall closed form; a third-order method
-    // reaches ~1e-9 and fails here. Re-measure this bound if that step changes.
-    analyticalInfallRelative: 1e-11,
+    error: 1e-11,
     // Observed order log2(e(2h)/e(h)) must lie within 4 ± 0.5 for RK4.
     convergenceOrder: 0.5
   });
@@ -1171,7 +1164,7 @@
     return entries;
   }
 
-  function validationMeasurement(id, computed, tolerance, reference = 0) {
+  function validationMeasurement(id, computed, reference = 0, tolerance = VALIDATION_TOLERANCES.error) {
     const error = Math.abs(computed - reference);
     return {
       id,
@@ -1207,13 +1200,9 @@
 
   function invariantMeasurements(checks) {
     return [
-      validationMeasurement("normalization", checks.normalizationError, VALIDATION_TOLERANCES.normalization),
-      validationMeasurement("relativeEnergy", checks.relativeEnergyChange, VALIDATION_TOLERANCES.relativeConservation),
-      validationMeasurement(
-        "relativeAngularMomentum",
-        checks.relativeAngularMomentumChange,
-        VALIDATION_TOLERANCES.relativeConservation
-      )
+      validationMeasurement("normalization", checks.normalizationError),
+      validationMeasurement("relativeEnergy", checks.relativeEnergyChange),
+      validationMeasurement("relativeAngularMomentum", checks.relativeAngularMomentumChange)
     ];
   }
 
@@ -1268,13 +1257,13 @@
     });
     const errors = results.map((result) => Math.abs(result.finalState[1] - radiusAt(result.lambda)));
     const measurements = [
-      validationMeasurement("analyticalRadius", radialError, VALIDATION_TOLERANCES.analyticalInfallRelative),
-      validationMeasurement("analyticalCoordinateTime", timeError, VALIDATION_TOLERANCES.analyticalInfallRelative),
+      validationMeasurement("analyticalRadius", radialError),
+      validationMeasurement("analyticalCoordinateTime", timeError),
       validationMeasurement(
         "convergenceOrder",
         Math.log2(errors[2] / errors[3]),
-        VALIDATION_TOLERANCES.convergenceOrder,
-        4
+        4,
+        VALIDATION_TOLERANCES.convergenceOrder
       )
     ];
     return {
@@ -1285,7 +1274,7 @@
 
   // Non-equatorial orbit around a rotating, charged hole: there is no closed
   // form, but E, L_z, the Carter constant and the normalization are exact
-  // invariants. A first-order integrator drifts far outside these tolerances.
+  // invariants. A first-order integrator drifts far outside the tolerance.
   function runInvariantBenchmark(configuration) {
     const { id, params, initial, maxLambda } = configuration;
     // Only the invariant checks are read, and integrateGeodesic tracks those
@@ -1296,11 +1285,7 @@
     );
     const measurements = [
       ...invariantMeasurements(result.checks),
-      validationMeasurement(
-        "carterConstant",
-        result.checks.scaledCarterChange,
-        VALIDATION_TOLERANCES.relativeConservation
-      )
+      validationMeasurement("carterConstant", result.checks.scaledCarterChange)
     ];
     return geodesicBenchmarkResult(id, [result], maxLambda, measurements);
   }
@@ -1329,12 +1314,7 @@
     const reissnerNordstrom = { M: 1, a: 0, q: 0.6 };
     const kerrNewman = { M: 1, a: 0.6, q: 0.48 };
     const analyticalMeasurement = (entry) => ({
-      ...validationMeasurement(
-        entry.id,
-        isolated(entry.computed, () => NaN),
-        entry.tolerance ?? VALIDATION_TOLERANCES.analyticalAbsolute,
-        entry.reference
-      ),
+      ...validationMeasurement(entry.id, isolated(entry.computed, () => NaN), entry.reference),
       unit: entry.unit
     });
     const analyticalCases = [
@@ -1413,7 +1393,6 @@
         id,
         reference: 0,
         computed: () => circularOrbitEnergySlope(params, iscoRadius(params, sense), sense),
-        tolerance: VALIDATION_TOLERANCES.iscoEnergySlope,
         unit: "M⁻¹"
       }))
     ].map(analyticalMeasurement);

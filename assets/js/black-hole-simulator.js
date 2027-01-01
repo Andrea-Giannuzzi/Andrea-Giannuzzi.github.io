@@ -40,6 +40,11 @@
     return value.toFixed(digits).replace(/\.?0+$/, "");
   };
 
+  // Below 1e-15 an error is the rounding of numbers stored with about 16
+  // digits: 0 and 2e-16 say the same thing, so both read "< 1e-15".
+  const errorText = (value, format = formatNumber) =>
+    Math.abs(value) < 1e-15 ? "&lt; 1e-15" : format(value);
+
   function content() {
     return window.PORTFOLIO_CONTENT?.[language]?.blackHoleSimulator || {};
   }
@@ -648,14 +653,13 @@
     const stop = simulation?.result.stopReason;
     const momentumValue = checks
       ? checks.angularMomentumIsZero
-        ? `N/A (|ΔL_z| = ${formatNumber(checks.absoluteAngularMomentumChange)})`
-        : formatNumber(checks.relativeAngularMomentumChange)
+        ? `N/A (|ΔL_z| ${checks.absoluteAngularMomentumChange < 1e-15 ? "" : "= "}${errorText(checks.absoluteAngularMomentumChange)})`
+        : errorText(checks.relativeAngularMomentumChange)
       : "—";
     const rows = [
-      [copy.normalizationError, checks ? formatNumber(checks.normalizationError) : "—"],
-      [copy.energyChange, checks ? formatNumber(checks.relativeEnergyChange) : "—"],
+      [copy.normalizationError, checks ? errorText(checks.normalizationError) : "—"],
+      [copy.energyChange, checks ? errorText(checks.relativeEnergyChange) : "—"],
       [copy.momentumChange, momentumValue],
-      [copy.thetaDrift, checks ? formatNumber(checks.thetaDrift) : "—"],
       [copy.stopReason, stop ? copy.stopReasons[stop] || stop : "—"],
       ...convergenceRows(simulation)
     ];
@@ -810,7 +814,7 @@
       ${validationCell(copy.checkColumn, `<strong>${name}</strong>`, "validation-check")}
       ${validationCell(copy.referenceColumn, scientificValue(entry.reference, entry.unit))}
       ${validationCell(copy.computedColumn, scientificValue(entry.computed, entry.unit))}
-      ${validationCell(copy.errorColumn, `<span>${scientificValue(entry.error)}${failure}</span>`)}
+      ${validationCell(copy.errorColumn, `<span>${errorText(entry.error, scientificValue)}${failure}</span>`)}
       ${validationCell(copy.toleranceColumn, scientificValue(entry.tolerance))}
     </div>`;
   }

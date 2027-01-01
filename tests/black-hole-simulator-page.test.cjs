@@ -308,6 +308,29 @@ test('The validation states its outcome once and marks only the rows that fail',
   }
 });
 
+test('An error at round-off level reads "< 1e-15", never 0, in the validation and in the numerical checks', () => {
+  const page = openPage();
+  page.runIdle();
+  const errors = [...page.$('[data-validation-results]').innerHTML.split('<div class="validation-row" role="row">').slice(1)]
+    .map((row) => row.match(/<span>(.*?)<\/span>/)[1]);
+  assert.equal(errors.length, 24);
+  assert.ok(errors.includes('&lt; 1e-15'));
+  for (const error of errors) assert.ok(error === '&lt; 1e-15' || parseFloat(error) >= 1e-15, error);
+
+  const checks = () => page.$('[data-numerical-checks]').innerHTML;
+  const copy = page.copy('it');
+  const value = (label) => checks().split(`<dt>${label}</dt><dd>`)[1].split('</dd>')[0];
+  page.type('#bh-preset', 'photonCircular');
+  page.run();
+  for (const label of [copy.normalizationError, copy.energyChange, copy.momentumChange]) {
+    assert.equal(value(label), '&lt; 1e-15', label);
+  }
+  page.type('#bh-preset', 'massiveChargedInfall');
+  page.run();
+  assert.equal(value(copy.momentumChange), 'N/A (|ΔL_z| &lt; 1e-15)');
+  assert.ok(parseFloat(value(copy.energyChange)) > 1e-15);
+});
+
 test('A validation run that stops early fails all its rows', () => {
   // Too few steps for the inclined orbit (2000) but enough for the fall (1200).
   const page = openPage('it', null, (source) => source.replace('maxSteps: 4000\n', 'maxSteps: 1500\n'));
