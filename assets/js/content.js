@@ -198,9 +198,8 @@ window.PORTFOLIO_CONTENT = {
       documentStatusLabel: "Stato del documento"
     },
     research: {
-      eyebrow: "Research",
       title: "Research",
-      intro: "Lavori di ricerca in corso, progetti teorici e note analitiche, presentati senza confonderli con pubblicazioni.",
+      intro: "Progetti di ricerca e note teoriche, in corso o completati. Non sono articoli pubblicati.",
       dateLabel: "Data",
       statusLabel: "Stato",
       contextTitle: "Contesto / problema di ricerca",
@@ -653,7 +652,6 @@ window.PORTFOLIO_CONTENT = {
       viewProject: "Apri progetto"
     },
     contact: {
-      eyebrow: "Contact",
       title: "Contact",
       intro: "Per contatti accademici o informazioni sui progetti, puoi usare una delle email qui sotto o visitare il mio profilo GitHub.",
       academicEmail: "Academic email",
@@ -1350,9 +1348,8 @@ window.PORTFOLIO_CONTENT = {
       documentStatusLabel: "Document status"
     },
     research: {
-      eyebrow: "Research",
       title: "Research",
-      intro: "Ongoing research work, theoretical projects, and analytical notes, presented without conflating them with publications.",
+      intro: "Research projects and theoretical notes, ongoing or completed. They are not published papers.",
       dateLabel: "Date",
       statusLabel: "Status",
       contextTitle: "Context / Research problem",
@@ -1805,7 +1802,6 @@ window.PORTFOLIO_CONTENT = {
       viewProject: "Open project"
     },
     contact: {
-      eyebrow: "Contact",
       title: "Contact",
       intro: "For academic contact or information about projects, you can use one of the emails below or visit my GitHub profile.",
       academicEmail: "Academic email",
