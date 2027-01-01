@@ -21,7 +21,7 @@ Project pages live in `projects/`, notes and their PDFs in `notes/`, one article
 
 The simulator integrates geodesics of photons and neutral massive test particles around a black hole of mass M, charge Q and angular momentum J, entirely in the browser. Inputs can be given in physical units or in geometrized units (G = c = 4πε₀ = 1).
 
-**2D view.** Equatorial orbits with presets for circular orbits, the ISCO, the photon sphere, capture, scattering and infall. The page also draws the black hole shadow α(β) for a chosen inclination, runs a validation suite against closed-form results and conserved quantities, estimates the convergence of the computed trajectory, and compares the solver with published geodesic codes.
+**2D view.** Equatorial orbits with presets for circular orbits, the ISCO, the photon sphere, capture, scattering and infall. The page also draws the black hole shadow α(β) for a chosen inclination, runs a validation suite against closed-form results and conserved quantities, estimates the convergence of the computed trajectory, and compares the solver with public geodesic codes, with the errors on published test problems (see [`comparison/`](comparison/README.md)).
 
 **3D view.** Built with three.js. A particle can be launched from any latitude, with direction and speed measured by a local zero-angular-momentum observer (ZAMO): azimuth 0° points radially outward, 90° along the rotation and 180° inward; positive elevation points north. Massive particles take 0 ≤ v/c < 1, photons v/c = 1; energy, axial angular momentum and the Carter constant follow from the launch. The scene shows the horizon, the ergosphere, the photon rings and an accretion disk starting at the ISCO, with a Novikov–Thorne-shaped temperature profile, gravitational and orbital redshift and Doppler beaming. The star field is lensed with a deflection table traced from backward photon geodesics: each star is drawn at its primary and secondary image. The stars lie at infinity, as the table assumes: each is a fixed direction on the sky, drawn far behind the scene around the camera, so the sky shows no parallax and the stars keep their directions and size at any zoom; only the lensing around the hole changes with the distance. The table is traced in a Web Worker for each new black hole and again when the camera distance changes; until it arrives, the stars are drawn at their true positions.
 
@@ -42,6 +42,7 @@ assets/js/black-hole-3d-core.js      3D logic independent of the DOM and WebGL
 assets/js/black-hole-lensing-worker.js  Background retracing of the lensing table
 assets/css/                          Styles
 assets/vendor/three/                 three.js
+comparison/                          Errors of the solver and of EinsteinPy on published test problems: scripts and results
 tests/                               Tests for the physics and the simulator logic
 ```
 
