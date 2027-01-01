@@ -608,7 +608,6 @@ window.PORTFOLIO_CONTENT = {
       }
     },
     cv: {
-      eyebrow: "CV / Resume",
       title: "CV accademico",
       intro: "Una sintesi del percorso accademico, della ricerca e dei principali progetti. Il PDF completo resta disponibile per il download.",
       downloadDisabled: "PDF CV non ancora caricato",
@@ -1758,7 +1757,6 @@ window.PORTFOLIO_CONTENT = {
       }
     },
     cv: {
-      eyebrow: "CV / Resume",
       title: "Academic CV",
       intro: "A concise overview of my academic path, research, and principal projects. The complete PDF remains available for download.",
       downloadDisabled: "PDF CV not uploaded yet",
